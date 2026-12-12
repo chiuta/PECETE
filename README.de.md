@@ -8,7 +8,7 @@
 
 PECETE signiert alle Ihre GitHub-Apps für jedes Betriebssystem und führt sie dann in vorsichtigen Wellen in die App-Stores. Kostenlos, lokal und quelloffen.
 
-**[PECETE holen](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Handbuch lesen](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=de)
+**[PECETE holen](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Handbuch lesen](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=de)
 
 ## Was PECETE tut
 

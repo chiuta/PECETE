@@ -8,7 +8,7 @@
 
 PECETE signs all your GitHub apps for every operating system, then walks them into the app stores in careful waves. Free, local and open source.
 
-**[Get PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Read the manual](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=en)
+**[Get PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Read the manual](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=en)
 
 ## What PECETE does
 

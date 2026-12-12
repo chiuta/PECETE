@@ -8,7 +8,7 @@
 
 PECETE-ը ստորագրում է ձեր բոլոր GitHub-ի հավելվածները յուրաքանչյուր օպերացիոն համակարգի համար, ապա զգույշ ալիքներով տանում խանութներ։ Անվճար, տեղային և բաց կոդով։
 
-**[Ստանալ PECETE-ը](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Կարդալ ձեռնարկը](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=hy)
+**[Ստանալ PECETE-ը](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Կարդալ ձեռնարկը](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=hy)
 
 ## Ինչ է անում PECETE-ը
 

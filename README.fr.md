@@ -8,7 +8,7 @@
 
 PECETE signe toutes vos applications GitHub pour chaque système d’exploitation, puis les conduit vers les boutiques par vagues prudentes. Gratuit, local et libre.
 
-**[Obtenir PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Lire le manuel](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=fr)
+**[Obtenir PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Lire le manuel](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=fr)
 
 ## Ce que fait PECETE
 

@@ -10,7 +10,7 @@ import { B } from './strings-b.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const argv = process.argv.slice(2), opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
-const SITE = opt('--site', 'https://chiuta.github.io/pecete/').replace(/\/?$/, '/');
+const SITE = opt('--site', 'https://pecete.chiuta.ro/').replace(/\/?$/, '/');
 const REPO = 'https://github.com/chiuta/pecete';
 const S = { ...A, ...B };
 export const LANGS = [

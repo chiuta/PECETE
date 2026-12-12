@@ -8,7 +8,7 @@
 
 PECETE потписује све ваше апликације са GitHub-а за сваки оперативни систем, а затим их опрезним таласима води у продавнице. Бесплатно, локално и отвореног кода.
 
-**[Преузмите PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Прочитајте приручник](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=sr)
+**[Преузмите PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Прочитајте приручник](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=sr)
 
 ## Шта ради PECETE
 

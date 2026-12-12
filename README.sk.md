@@ -8,7 +8,7 @@
 
 PECETE podpíše všetky vaše aplikácie z GitHubu pre každý operačný systém a potom ich opatrnými vlnami zavedie do obchodov. Zadarmo, lokálne a s otvoreným kódom.
 
-**[Získať PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Prečítať príručku](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=sk)
+**[Získať PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Prečítať príručku](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=sk)
 
 ## Čo PECETE robí
 

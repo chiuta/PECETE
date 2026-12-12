@@ -8,7 +8,7 @@
 
 A PECETE minden GitHub-alkalmazásodat aláírja minden operációs rendszerre, majd óvatos hullámokban viszi az áruházakba. Ingyenes, helyi és nyílt forráskódú.
 
-**[PECETE letöltése](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [A kézikönyv elolvasása](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=hu)
+**[PECETE letöltése](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [A kézikönyv elolvasása](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=hu)
 
 ## Mit csinál a PECETE
 

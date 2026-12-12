@@ -8,7 +8,7 @@
 
 O PECETE semninel savore tire aplikaciji andar o GitHub vaś sako operativno sistemo, pale len andi dukjanja pe sigurne valuri. Bi love, lokalno thaj putardo kodo.
 
-**[Le o PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Genin o manuali](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=rmy)
+**[Le o PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Genin o manuali](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=rmy)
 
 ## So kerel o PECETE
 

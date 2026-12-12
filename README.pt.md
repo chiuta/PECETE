@@ -8,7 +8,7 @@
 
 O PECETE assina todas as suas apps do GitHub para cada sistema operativo e leva-as às lojas em ondas cuidadosas. Gratuito, local e de código aberto.
 
-**[Obter o PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Ler o manual](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=pt)
+**[Obter o PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Ler o manual](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=pt)
 
 ## O que o PECETE faz
 

@@ -8,7 +8,7 @@
 
 PECETE підписує всі ваші застосунки з GitHub для кожної операційної системи, а потім обережними хвилями веде їх до магазинів. Безкоштовно, локально й з відкритим кодом.
 
-**[Отримати PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Читати посібник](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=uk)
+**[Отримати PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Читати посібник](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=uk)
 
 ## Що робить PECETE
 

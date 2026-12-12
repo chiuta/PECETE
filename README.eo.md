@@ -8,7 +8,7 @@
 
 PECETE subskribas ĉiujn viajn GitHub-aplikaĵojn por ĉiu operaciumo, kaj poste kondukas ilin al la vendejoj per singardaj ondoj. Senpage, loke kaj malfermkode.
 
-**[Akiru PECETE-n](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Legu la manlibron](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=eo)
+**[Akiru PECETE-n](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Legu la manlibron](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=eo)
 
 ## Kion faras PECETE
 

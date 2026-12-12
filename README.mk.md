@@ -8,7 +8,7 @@
 
 PECETE ги потпишува сите ваши апликации од GitHub за секој оперативен систем, а потоа со претпазливи бранови ги води кон продавниците. Бесплатно, локално и со отворен код.
 
-**[Преземете го PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Прочитајте го прирачникот](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=mk)
+**[Преземете го PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Прочитајте го прирачникот](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=mk)
 
 ## Што прави PECETE
 

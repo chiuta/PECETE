@@ -8,7 +8,7 @@
 
 PECETE bütün GitHub ilovelerinizni er bir operatsion sistema içün imzalay, soñra olarnı ihtiyatlı dalğalarnen mağazalarğa alıp bara. Parasız, mahalliy ve açıq kodlı.
 
-**[PECETE'ni alıñız](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Qılavuznı oquñız](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=crh)
+**[PECETE'ni alıñız](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Qılavuznı oquñız](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=crh)
 
 ## PECETE ne yapa
 
