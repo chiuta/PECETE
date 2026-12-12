@@ -25,8 +25,10 @@ const run = (c, a, o = {}) => execFileSync(c, a, { stdio: ['ignore', 'inherit', 
 async function nodeVersion() {
   if (opt('--node')) return opt('--node');
   const idx = await (await fetch('https://nodejs.org/dist/index.json')).json();
-  const v = idx[0].version; // cel mai recent
-  if (Number(v.slice(1).split('.')[0]) < 24) throw new Error(`Node ${v} e sub 24`);
+  // cel mai recent Node.js STABIL: index.json conține și versiuni alpha/nightly (v27.0.0-alpha…), care nu au arhive pe toate platformele
+  const stable = idx.map((x) => x.version).filter((v) => /^v\d+\.\d+\.\d+$/.test(v));
+  const v = stable[0];
+  if (!v || Number(v.slice(1).split('.')[0]) < 24) throw new Error(`Nu găsesc un Node.js stabil >= 24 (primul: ${v})`);
   return v;
 }
 async function fetchNode(nv, plat, ext, binInArchive, tmp) {
