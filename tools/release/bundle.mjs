@@ -40,8 +40,16 @@ async function fetchNode(nv, plat, ext, binInArchive, tmp) {
   if (ext === 'zip') run('unzip', ['-q', '-o', arch, `${name}/${binInArchive}`, '-d', tmp]); else run('tar', ['-xf', arch, '-C', tmp, `${name}/${binInArchive}`]);
   return join(dest, binInArchive);
 }
-function copyKit(dest) {
-  cpSync(root, dest, { recursive: true, filter: (s) => { const b = s.split(/[\\/]/).pop(); return !EXCLUDE.has(b) || s === root; } });
+function copyKit(dest) { // copiere recursivă proprie: --out poate fi chiar în depozit (dist/), iar cpSync refuză să copieze un dosar în el însuși
+  const walk = (from, to) => {
+    mkdirSync(to, { recursive: true });
+    for (const e of readdirSync(from, { withFileTypes: true })) {
+      if (EXCLUDE.has(e.name) || e.isSymbolicLink()) continue;
+      const a = join(from, e.name), b = join(to, e.name);
+      if (e.isDirectory()) walk(a, b); else cpSync(a, b);
+    }
+  };
+  walk(root, dest);
 }
 
 mkdirSync(out, { recursive: true });

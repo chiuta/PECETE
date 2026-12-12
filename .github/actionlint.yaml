@@ -1,3 +1,9 @@
 self-hosted-runner:
   labels:
     - ubuntu-26.04
+# Observații shellcheck de nivel „info” (stil): `ls` în scripturi simple și intervale de litere. Nu sunt erori.
+paths:
+  'templates/**/*.yml':
+    ignore: ['SC2012:info', 'SC2018:info', 'SC2019:info']
+  '.github/workflows/*.yml':
+    ignore: ['SC2012:info']

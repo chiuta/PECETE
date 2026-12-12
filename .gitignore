@@ -8,3 +8,4 @@ android.json.enc
 .pecete/
 *.log
 .DS_Store
+dist/

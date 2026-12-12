@@ -24,7 +24,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
-        with: { node-version: 'node' }   # cel mai recent Node.js (kitul cere 24 sau mai nou)
+        with: { node-version: '>=24', check-latest: true }   # cel mai recent Node.js stabil (kitul cere 24 sau mai nou)
       - name: Versiunea
         id: v
         env:
