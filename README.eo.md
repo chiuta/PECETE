@@ -8,7 +8,7 @@
 
 PECETE subskribas ĉiujn viajn GitHub-aplikaĵojn por ĉiu operaciumo, kaj poste kondukas ilin al la vendejoj per singardaj ondoj. Senpage, loke kaj malfermkode.
 
-**[Akiru PECETE-n](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Legu la manlibron](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/eo/)
+**[Akiru PECETE-n](https://github.com/chiuta/pecete/releases/latest)** · [Legu la manlibron](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/eo/)
 
 ## Kion faras PECETE
 
@@ -26,6 +26,22 @@ PECETE subskribas ĉiujn viajn GitHub-aplikaĵojn por ĉiu operaciumo, kaj poste
 [![PECETE](docs/film/pecete-eo.jpg)](docs/film/pecete-eo.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Elŝuti PECETE
+
+Elektu vian sistemon. Ĉiu pakaĵo jam enhavas Node.js, do nenio alia instalenda.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefono kaj tabulkomputilo** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Fontkodo](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256-sumoj](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Ĉiuj eldonoj en GitHub](https://github.com/chiuta/pecete/releases) · [Instala gvidilo](INSTALL.md) |
+
+Ne ekzistas denaska aplikaĵo: PECETE malfermas lokan interfacon en la retumilo. Ankoraŭ ne provita en vera telefono aŭ Codespace.
+
+> La pakaĵoj ne estas subskribitaj per aĉetita atestilo, do Windows aŭ macOS povas peti konfirmon ĉe la unua lanĉo. Kontrolu la dosieron per la SHA-256-sumoj kaj la GitHub-atesto.
 
 ## Komencu per tri paŝoj
 

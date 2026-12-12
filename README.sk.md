@@ -8,7 +8,7 @@
 
 PECETE podpíše všetky vaše aplikácie z GitHubu pre každý operačný systém a potom ich opatrnými vlnami zavedie do obchodov. Zadarmo, lokálne a s otvoreným kódom.
 
-**[Získať PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Prečítať príručku](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/sk/)
+**[Získať PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Prečítať príručku](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/sk/)
 
 ## Čo PECETE robí
 
@@ -26,6 +26,22 @@ PECETE podpíše všetky vaše aplikácie z GitHubu pre každý operačný syst�
 [![PECETE](docs/film/pecete-sk.jpg)](docs/film/pecete-sk.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Stiahnuť PECETE
+
+Vyberte svoj systém. Každý balík už obsahuje Node.js, takže netreba inštalovať nič ďalšie.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefón a tablet** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Zdrojový kód](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Súčty SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Všetky vydania na GitHube](https://github.com/chiuta/pecete/releases) · [Návod na inštaláciu](INSTALL.md) |
+
+Natívna aplikácia neexistuje: PECETE otvorí lokálne rozhranie v prehliadači. Zatiaľ nevyskúšané na skutočnom telefóne ani Codespace.
+
+> Balíky nie sú podpísané zakúpeným certifikátom, preto môže Windows alebo macOS pri prvom spustení žiadať potvrdenie. Súbor overte pomocou súčtov SHA-256 a atestácie GitHub.
 
 ## Začnite v troch krokoch
 

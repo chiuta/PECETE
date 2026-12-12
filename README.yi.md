@@ -8,7 +8,7 @@
 
 PECETE אונטערשרײַבט אַלע אײַערע GitHub־אַפּס פֿאַר יעדן אָפּערירן־סיסטעם, און פֿירט זײ דערנאָך אין די קראָמען אין אָפּגעהיטענע כװאַליעס. פֿרײַ, לאָקאַל און מיט אָפֿענעם קאָד.
 
-**[באַקומט PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [לײענט דעם הנהגה־בוך](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/yi/)
+**[באַקומט PECETE](https://github.com/chiuta/pecete/releases/latest)** · [לײענט דעם הנהגה־בוך](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/yi/)
 
 ## װאָס PECETE טוט
 
@@ -26,6 +26,22 @@ PECETE אונטערשרײַבט אַלע אײַערע GitHub־אַפּס פֿא�
 [![PECETE](docs/film/pecete-yi.jpg)](docs/film/pecete-yi.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## אַראָפּלאָדן PECETE
+
+קלײַבט אױס אײַער סיסטעם. יעדער פּעקל האַלט שױן Node.js, אַזױ אַז מען דאַרף גאָרנישט מער אינסטאַלירן.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **טעלעפֿאָן און טאַבלעט** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [מקור־קאָד](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256 סומעס](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [אַלע ווערסיעס אױף GitHub](https://github.com/chiuta/pecete/releases) · [אינסטאַלאַציע־פֿירער](INSTALL.md) |
+
+עס איז נישטאָ קײן נאַטיװע אַפּ: PECETE עפֿנט אַ לאָקאַלן אינטערפֿייס אין דעם בלעטערער. נאָך נישט פּרוּװט אױף אַן אמתן טעלעפֿאָן אָדער Codespace.
+
+> די פּעקלעך זענען נישט אונטערגעשריבן מיט אַ געקױפֿטן סערטיפֿיקאַט, דערפֿאַר קען Windows אָדער macOS בעטן באַשטעטיקן דעם ערשטן סטאַרט. פּרוּווט די טעקע מיט די SHA-256 סומעס און דער GitHub אַטעסטאַציע.
 
 ## הײבט אָן אין דרײַ שריט
 

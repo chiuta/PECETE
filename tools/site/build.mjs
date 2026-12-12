@@ -9,6 +9,8 @@ import { A } from './strings-a.mjs';
 import { B } from './strings-b.mjs';
 import { SA } from './steps-a.mjs';
 import { SB } from './steps-b.mjs';
+import { DL } from './strings-dl.mjs';
+import { readFileSync } from 'node:fs';
 import { readdirSync } from 'node:fs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -17,7 +19,16 @@ const argv = process.argv.slice(2), opt = (n, d) => (argv.includes(n) ? argv[arg
 const SITE = opt('--site', 'https://pecete.chiuta.ro/').replace(/\/?$/, '/');
 const REPO = 'https://github.com/chiuta/pecete';
 const S0 = { ...A, ...B }, ST = { ...SA, ...SB };
-const S = Object.fromEntries(Object.keys(S0).map((c) => [c, { ...S0[c], ...ST[c] }]));
+const S = Object.fromEntries(Object.keys(S0).map((c) => [c, { ...S0[c], ...ST[c], ...DL[c] }]));
+const V = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+const BASE = `${REPO}/releases/download/v${V}/`;
+const PLAT = [
+  ['win', 'Windows', [['x64', `PECETE-${V}-windows-x64.zip`], ['ARM64', `PECETE-${V}-windows-arm64.zip`]]],
+  ['mac', 'macOS', [['Apple Silicon', `PECETE-${V}-macos-arm64.tar.gz`], ['Intel', `PECETE-${V}-macos-x64.tar.gz`]]],
+  ['lin', 'Linux', [['x64', `PECETE-${V}-linux-x64.tar.gz`], ['ARM64', `PECETE-${V}-linux-arm64.tar.gz`]]],
+];
+const CODESPACES = 'https://codespaces.new/chiuta/PECETE';
+const INSTALL = `${REPO}/blob/main/INSTALL.md`;
 export const LANGS = [
   ['ro', 'Română'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['hu', 'Magyar'],
   ['uk', 'Українська'], ['ru', 'Русский'], ['bg', 'Български'], ['sr', 'Српски'], ['mk', 'Македонски'], ['pl', 'Polski'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
@@ -67,7 +78,7 @@ ${switcher(code)}
 
 ${t.le}
 
-**[${t.c1}](${REPO}/archive/refs/heads/main.zip)** · [${t.c2}](MANUAL.md) · [${new URL(SITE).host}${new URL(SITE).pathname.replace(/\/$/, '')}](${SITE}${code}/)
+**[${t.c1}](${REPO}/releases/latest)** · [${t.c2}](MANUAL.md) · [${new URL(SITE).host}${new URL(SITE).pathname.replace(/\/$/, '')}](${SITE}${code}/)
 
 ## ${t.sd}
 
@@ -78,6 +89,20 @@ ${CARDS.map((i) => `- **${t[`k${i}t`]}**. ${t[`k${i}d`]}`).join('\n')}
 [![PECETE](docs/film/pecete-${code}.jpg)](docs/film/pecete-${code}.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## ${t.dl}
+
+${t.dn}
+
+| | |
+|---|---|
+${PLAT.map(([, n, fs]) => `| **${n}** | ${fs.map(([a, f]) => `[${a}](${BASE}${f})`).join(' · ')} |`).join('\n')}
+| **${t.dm}** | [Android · Termux](${INSTALL}) · [iPhone · iPad · Codespaces](${CODESPACES}) |
+| | [${t.dsrc}](${BASE}PECETE-${V}-source.zip) · [${t.dsum}](${BASE}SHA256SUMS) · [${t.dall}](${REPO}/releases) · [${t.di}](INSTALL.md) |
+
+${t.dmn}
+
+> ${t.dw}
 
 ## ${t.ss}
 
@@ -182,10 +207,22 @@ ol.steps{counter-reset:s}ol.steps p{margin:6px 0 8px}ol.steps pre{grid-column:2}
 .honest{max-width:46rem;background:var(--sheet);border:1px solid var(--rule);border-inline-start:5px solid var(--ok);border-radius:8px;padding:6px clamp(18px,3vw,30px)}
 .honest ul{margin:0;padding:0;list-style:none}.honest li{padding:14px 0;border-bottom:1px solid var(--rule)}.honest li:last-child{border:0}
 video.film{display:block;width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border-radius:12px;border:1px solid var(--rule);margin:0 0 20px}.show{position:relative;max-width:960px}.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:thin;border-radius:12px}.slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden}.slide img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top}.slide figcaption{padding:14px 18px 16px;font-size:1.02rem;line-height:1.5;color:var(--mute)}.slide figcaption b{color:var(--ink);font:600 1.15rem var(--serif);display:block;margin-bottom:2px}.slide figcaption i{display:block;margin-top:6px;font-size:.85rem;font-style:normal}.nav{display:flex;gap:10px;margin-top:12px}.nav button{font:600 1.4rem/1 var(--sans);width:48px;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}.nav button:hover{border-color:var(--wax);color:var(--wax)}
+.dn{max-width:46rem;color:var(--mute);margin:-10px 0 24px}
+.dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.pk{background:var(--sheet);border:1px solid var(--rule);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.pk.sug{border:2px solid var(--wax);padding:17px}
+.pk h3{font:600 1.3rem/1.2 var(--serif);margin:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}
+.rec{font:600 .78rem/1.2 var(--sans);color:var(--wax)}
+.get{display:flex;flex-direction:column;gap:2px;padding:11px 14px;border-radius:8px;border:1.5px solid var(--wax);text-decoration:none;color:var(--wax)}
+.get:hover{background:var(--wax);color:#fff}.get:hover code{color:#fff}
+.get b{font-weight:600}.get code{font:.78rem/1.3 var(--mono);color:var(--mute);overflow-wrap:anywhere}
+.mn{margin:2px 0 0;font-size:.88rem;color:var(--mute)}
+.more{display:flex;flex-wrap:wrap;gap:6px 24px;margin:0 0 22px}
 footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--mute);font-size:.95rem}
 footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 [dir=rtl] .seal{right:auto;left:-2%}[dir=rtl] .hint{right:auto;left:2%;text-align:left}
-@media (max-width:820px){.hero{grid-template-columns:1fr}.stage{order:-1;width:min(86%,340px)}.ledger{grid-template-columns:1fr}.stage{margin-bottom:34px}.hint{top:auto;bottom:-34px;right:4%;left:4%;text-align:center;max-width:none}.ok{bottom:-8px}[dir=rtl] .hint{left:4%;text-align:center}}
+@media (max-width:1000px){.dl{grid-template-columns:1fr 1fr}}
+@media (max-width:820px){.dl{grid-template-columns:1fr}.hero{grid-template-columns:1fr}.stage{order:-1;width:min(86%,340px)}.ledger{grid-template-columns:1fr}.stage{margin-bottom:34px}.hint{top:auto;bottom:-34px;right:4%;left:4%;text-align:center;max-width:none}.ok{bottom:-8px}[dir=rtl] .hint{left:4%;text-align:center}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -197,7 +234,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 <div>
 <h1 data-i="tg">${esc(T.tg)}</h1>
 <p class="lead" data-i="le">${esc(T.le)}</p>
-<div class="cta"><a class="btn p" href="${REPO}/archive/refs/heads/main.zip" data-i="c1">${esc(T.c1)}</a><a class="btn s" href="${REPO}/blob/main/MANUAL.md" data-i="c2">${esc(T.c2)}</a></div>
+<div class="cta"><a class="btn p" href="#download" data-i="c1">${esc(T.c1)}</a><a class="btn s" href="${REPO}/blob/main/MANUAL.md" data-i="c2">${esc(T.c2)}</a></div>
 <pre class="cmd" dir="ltr">${esc(CLONE)}</pre>
 </div>
 <div class="stage" id="stage"><div class="doc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
@@ -206,6 +243,11 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 <div class="ok" id="ok" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="oktxt" data-i="so">${esc(T.so)}</span></div>
 <div class="hint" id="hint" data-i="sh1">${esc(T.sh1)}</div></div>
 </div>
+<section id="download" aria-labelledby="h-dl"><h2 id="h-dl" data-i="dl">${esc(T.dl)}</h2><p class="dn" data-i="dn">${esc(T.dn)}</p>
+<div class="dl">${PLAT.map(([id, n, fs]) => `<div class="pk" data-os="${id}"><h3>${n}<span class="rec" data-i="dr" hidden>${esc(T.dr)}</span></h3>${fs.map(([a, f]) => `<a class="get" href="${BASE}${f}" download><b>${a}</b><code dir="ltr">${f.replace(`PECETE-${V}-`, '')}</code></a>`).join('')}</div>`).join('')}
+<div class="pk" data-os="mob"><h3><span data-i="dm">${esc(T.dm)}</span><span class="rec" data-i="dr" hidden>${esc(T.dr)}</span></h3><a class="get" href="${INSTALL}"><b>Android</b><code dir="ltr">Termux</code></a><a class="get" href="${CODESPACES}"><b>iPhone · iPad</b><code dir="ltr">Codespaces</code></a><p class="mn" data-i="dmn">${esc(T.dmn)}</p></div></div>
+<p class="more"><a href="${BASE}PECETE-${V}-source.zip" data-i="dsrc">${esc(T.dsrc)}</a><a href="${BASE}SHA256SUMS" data-i="dsum">${esc(T.dsum)}</a><a href="${REPO}/releases" data-i="dall">${esc(T.dall)}</a><a href="${INSTALL}" data-i="di">${esc(T.di)}</a></p>
+<div class="honest"><ul><li data-i="dw">${esc(T.dw)}</li></ul></div></section>
 <section aria-labelledby="h-fl"><h2 id="h-fl" data-i="k6t">${esc(T.k6t)}</h2>
 <video id="film" class="film" controls playsinline preload="none" poster="film/pecete-en.jpg" src="film/pecete-en.mp4" aria-label="${esc(T.ti)}"></video>
 <div class="show" role="group" aria-roledescription="carousel" aria-label="${esc(T.k6t)}"><div class="track" id="track" tabindex="0">${SHOTS.map((f, i) => { const n = Number(f.match(/\d+/)[0]); return `<figure class="slide"><img ${i ? 'loading="lazy" ' : ''}src="shots/${f}" width="1280" height="800" alt=""><figcaption><b data-i="s${n}t">${esc(T[`s${n}t`])}</b> <span data-i="s${n}d">${esc(T[`s${n}d`])}</span> <i dir="ltr">${i + 1} / ${SHOTS.length}</i></figcaption></figure>`; }).join('')}</div>
@@ -238,6 +280,9 @@ function stamp(){st.classList.remove('on','rest');void st.offsetWidth;st.classLi
 if(rm){st.classList.add('rest')}else{setTimeout(stamp,500)}
 document.getElementById('seal').addEventListener('click',function(){if(rm){st.classList.add('rest');return}st.classList.remove('on');void st.offsetWidth;setTimeout(stamp,60)});
 })();
+</script>
+<script>
+(function(){var u=navigator.userAgent||'',k=/Android|iPhone|iPad|iPod/.test(u)?'mob':/Windows/.test(u)?'win':/Mac/.test(u)?'mac':/Linux|X11|CrOS/.test(u)?'lin':'';if(!k)return;var c=document.querySelector('.pk[data-os="'+k+'"]');if(!c)return;c.classList.add('sug');var r=c.querySelector('.rec');if(r)r.hidden=false})();
 </script>
 </body>
 </html>

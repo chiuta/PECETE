@@ -8,7 +8,7 @@
 
 PECETE signe toutes vos applications GitHub pour chaque système d’exploitation, puis les conduit vers les boutiques par vagues prudentes. Gratuit, local et libre.
 
-**[Obtenir PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Lire le manuel](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/fr/)
+**[Obtenir PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Lire le manuel](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/fr/)
 
 ## Ce que fait PECETE
 
@@ -26,6 +26,22 @@ PECETE signe toutes vos applications GitHub pour chaque système d’exploitatio
 [![PECETE](docs/film/pecete-fr.jpg)](docs/film/pecete-fr.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Télécharger PECETE
+
+Choisissez votre système. Chaque paquet contient déjà Node.js : rien d’autre à installer.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Téléphone et tablette** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Code source](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Sommes SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Toutes les versions sur GitHub](https://github.com/chiuta/pecete/releases) · [Guide d’installation](INSTALL.md) |
+
+Il n’y a pas d’application native : PECETE ouvre une interface locale dans le navigateur. Pas encore essayé sur un vrai téléphone ni un vrai Codespace.
+
+> Les paquets ne sont pas signés avec un certificat acheté ; Windows ou macOS peut donc demander de confirmer le premier lancement. Vérifiez le fichier avec les sommes SHA-256 et l’attestation GitHub.
 
 ## Démarrer en trois étapes
 

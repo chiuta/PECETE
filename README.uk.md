@@ -8,7 +8,7 @@
 
 PECETE підписує всі ваші застосунки з GitHub для кожної операційної системи, а потім обережними хвилями веде їх до магазинів. Безкоштовно, локально й з відкритим кодом.
 
-**[Отримати PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Читати посібник](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/uk/)
+**[Отримати PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Читати посібник](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/uk/)
 
 ## Що робить PECETE
 
@@ -26,6 +26,22 @@ PECETE підписує всі ваші застосунки з GitHub для к
 [![PECETE](docs/film/pecete-uk.jpg)](docs/film/pecete-uk.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Завантажити PECETE
+
+Оберіть свою систему. Кожен пакет уже містить Node.js, тож більше нічого встановлювати не потрібно.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Телефон і планшет** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Вихідний код](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Суми SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Усі випуски на GitHub](https://github.com/chiuta/pecete/releases) · [Посібник зі встановлення](INSTALL.md) |
+
+Рідного застосунку немає: PECETE відкриває локальний інтерфейс у браузері. Ще не пробували на справжньому телефоні чи Codespace.
+
+> Пакети не підписані придбаним сертифікатом, тому Windows або macOS можуть попросити підтвердити перший запуск. Перевірте файл за сумами SHA-256 і атестацією GitHub.
 
 ## Почніть за три кроки
 

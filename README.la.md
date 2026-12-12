@@ -8,7 +8,7 @@
 
 PECETE omnia tua programmata ex GitHub pro omni systemate operativo subscribit, deinde ea cautis undis ad tabernas ducit. Gratis, localiter et aperto codice.
 
-**[PECETE accipe](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Librum lege](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/la/)
+**[PECETE accipe](https://github.com/chiuta/pecete/releases/latest)** · [Librum lege](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/la/)
 
 ## Quid PECETE faciat
 
@@ -26,6 +26,22 @@ PECETE omnia tua programmata ex GitHub pro omni systemate operativo subscribit, 
 [![PECETE](docs/film/pecete-la.jpg)](docs/film/pecete-la.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## PECETE deferre
+
+Systema tuum elige. Omne fasciculum Node.js iam continet, itaque nihil aliud instituendum est.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telephonum et tabula** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Codex fontis](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Summae SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Omnes editiones in GitHub](https://github.com/chiuta/pecete/releases) · [Ductus institutionis](INSTALL.md) |
+
+Applicatio nativa non est: PECETE interfaciem localem in navigatro aperit. Nondum in vero telephono vel Codespace temptatum.
+
+> Fasciculi certificato empto non subscripti sunt; Windows vel macOS igitur primum initium confirmari postulare possunt. Tabellam per summas SHA-256 et testimonium GitHub proba.
 
 ## Tribus gradibus incipe
 

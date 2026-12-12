@@ -8,7 +8,7 @@
 
 O PECETE semninel savore tire aplikaciji andar o GitHub vaś sako operativno sistemo, pale len andi dukjanja pe sigurne valuri. Bi love, lokalno thaj putardo kodo.
 
-**[Le o PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Genin o manuali](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/rmy/)
+**[Le o PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Genin o manuali](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/rmy/)
 
 ## So kerel o PECETE
 
@@ -26,6 +26,22 @@ O PECETE semninel savore tire aplikaciji andar o GitHub vaś sako operativno sis
 [![PECETE](docs/film/pecete-rmy.jpg)](docs/film/pecete-rmy.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Zlav o PECETE
+
+Ister o sistema. Sako paketo si les dži o Node.js, ni si so aver te instalines.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefono thaj tableto** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Kodo kotar iril](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256 sume](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Sa e verzije pe GitHub](https://github.com/chiuta/pecete/releases) · [Vodičo vaš instalacija](INSTALL.md) |
+
+Naj nativno aplikacija: o PECETE phravel lokalno interfejso ando brauzeri. Ni sas probirime pe čačuno telefono vaj Codespace.
+
+> O paketi naj thodine e kinde certifikatosa, vaš kodi o Windows vaj o macOS šaj mangel te anes pe lav o prvo startišagi. Dikh o fajlo e SHA-256 sumenca thaj e GitHub atestacijasa.
 
 ## Cher ando trin hapi
 

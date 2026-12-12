@@ -8,7 +8,7 @@
 
 PECETE подписва всичките ви приложения от GitHub за всяка операционна система, после ги води към магазините на внимателни вълни. Безплатно, локално и с отворен код.
 
-**[Вземете PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Прочетете ръководството](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/bg/)
+**[Вземете PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Прочетете ръководството](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/bg/)
 
 ## Какво прави PECETE
 
@@ -26,6 +26,22 @@ PECETE подписва всичките ви приложения от GitHub �
 [![PECETE](docs/film/pecete-bg.jpg)](docs/film/pecete-bg.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Изтегляне на PECETE
+
+Изберете вашата система. Всеки пакет вече съдържа Node.js, така че няма какво друго да инсталирате.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Телефон и таблет** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Изходен код](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Суми SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Всички версии в GitHub](https://github.com/chiuta/pecete/releases) · [Ръководство за инсталиране](INSTALL.md) |
+
+Няма родно приложение: PECETE отваря локален интерфейс в браузъра. Все още не е изпробвано на истински телефон или Codespace.
+
+> Пакетите не са подписани с купен сертификат, затова Windows или macOS може да поискат потвърждение при първото стартиране. Проверете файла със сумите SHA-256 и атестацията на GitHub.
 
 ## Започнете в три стъпки
 

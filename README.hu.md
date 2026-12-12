@@ -8,7 +8,7 @@
 
 A PECETE minden GitHub-alkalmazásodat aláírja minden operációs rendszerre, majd óvatos hullámokban viszi az áruházakba. Ingyenes, helyi és nyílt forráskódú.
 
-**[PECETE letöltése](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [A kézikönyv elolvasása](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/hu/)
+**[PECETE letöltése](https://github.com/chiuta/pecete/releases/latest)** · [A kézikönyv elolvasása](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/hu/)
 
 ## Mit csinál a PECETE
 
@@ -26,6 +26,22 @@ A PECETE minden GitHub-alkalmazásodat aláírja minden operációs rendszerre, 
 [![PECETE](docs/film/pecete-hu.jpg)](docs/film/pecete-hu.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## A PECETE letöltése
+
+Válaszd ki a rendszeredet. Minden csomag tartalmazza a Node.js-t, nincs mit másat telepíteni.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefon és tablet** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Forráskód](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256 összegek](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Minden kiadás a GitHubon](https://github.com/chiuta/pecete/releases) · [Telepítési útmutató](INSTALL.md) |
+
+Nincs natív alkalmazás: a PECETE helyi felületet nyit a böngészőben. Valódi telefonon vagy Codespace-en még nem próbáltuk ki.
+
+> A csomagok nincsenek megvásárolt tanúsítvánnyal aláírva, ezért a Windows vagy a macOS kérheti az első indítás megerősítését. Ellenőrizd a fájlt az SHA-256 összegekkel és a GitHub-tanúsítvánnyal.
 
 ## Indulás három lépésben
 

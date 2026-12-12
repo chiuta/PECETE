@@ -8,7 +8,7 @@
 
 PECETE nënshkruan të gjitha aplikacionet tuaja nga GitHub për çdo sistem operativ, pastaj i çon në dyqane me vala të kujdesshme. Falas, lokal dhe me kod të hapur.
 
-**[Merrni PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Lexoni manualin](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/sq/)
+**[Merrni PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Lexoni manualin](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/sq/)
 
 ## Çfarë bën PECETE
 
@@ -26,6 +26,22 @@ PECETE nënshkruan të gjitha aplikacionet tuaja nga GitHub për çdo sistem ope
 [![PECETE](docs/film/pecete-sq.jpg)](docs/film/pecete-sq.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Shkarko PECETE
+
+Zgjidh sistemin tënd. Çdo paketë përmban tashmë Node.js, kështu që nuk ka gjë tjetër për të instaluar.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefon dhe tablet** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Kodi burimor](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Shumat SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Të gjitha botimet në GitHub](https://github.com/chiuta/pecete/releases) · [Udhëzues instalimi](INSTALL.md) |
+
+Nuk ka aplikacion vendas: PECETE hap një ndërfaqe lokale në shfletues. Ende nuk është provuar në telefon ose Codespace të vërtetë.
+
+> Paketat nuk janë nënshkruar me certifikatë të blerë, ndaj Windows ose macOS mund të kërkojë konfirmim në nisjen e parë. Kontrolloje skedarin me shumat SHA-256 dhe dëshminë e GitHub.
 
 ## Filloni në tre hapa
 

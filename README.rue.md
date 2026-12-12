@@ -8,7 +8,7 @@
 
 PECETE підписує вшыткы вашы аплікації з GitHub про каждый операчный систем, потім їх обачливыма вогнями веде до крамів. Безплатно, локално і з одкрытым кодом.
 
-**[Достати PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Прочітати порадник](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/rue/)
+**[Достати PECETE](https://github.com/chiuta/pecete/releases/latest)** · [Прочітати порадник](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/rue/)
 
 ## Што робить PECETE
 
@@ -26,6 +26,22 @@ PECETE підписує вшыткы вашы аплікації з GitHub пр�
 [![PECETE](docs/film/pecete-rue.jpg)](docs/film/pecete-rue.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Скачати PECETE
+
+Выберьте свою сістему. Кажде пакеты уж міст Node.js, тому нич друге не треба інсталовати.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Телефон і планшет** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Выхідный код](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Суммы SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Вшыткы выданя на GitHub](https://github.com/chiuta/pecete/releases) · [Порадник з інсталації](INSTALL.md) |
+
+Рідной апликації нєт: PECETE одкрывать локалный інтерфейс у проглядачу. Ищі не пробуваны на правдивім телефонї або Codespace.
+
+> Пакеты не підписаны куплёным сертіфікатом, тому Windows або macOS можуть попросити потвердити перше пущіня. Перевірьте файл суммами SHA-256 і атестаціёв GitHub.
 
 ## Зачніт в трёх кроках
 

@@ -8,7 +8,7 @@
 
 PECETE bütün GitHub ilovelerinizni er bir operatsion sistema içün imzalay, soñra olarnı ihtiyatlı dalğalarnen mağazalarğa alıp bara. Parasız, mahalliy ve açıq kodlı.
 
-**[PECETE'ni alıñız](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Qılavuznı oquñız](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/crh/)
+**[PECETE'ni alıñız](https://github.com/chiuta/pecete/releases/latest)** · [Qılavuznı oquñız](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/crh/)
 
 ## PECETE ne yapa
 
@@ -26,6 +26,22 @@ PECETE bütün GitHub ilovelerinizni er bir operatsion sistema içün imzalay, s
 [![PECETE](docs/film/pecete-crh.jpg)](docs/film/pecete-crh.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## PECETE’ni yükle
+
+Sistemñizni sayñız. Er paket Node.js’ni içine ala, başqa bir şey kurmağa kerek yoq.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefon ve tablet** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Menba kodu](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256 summaları](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [GitHub’taki barça neşirler](https://github.com/chiuta/pecete/releases) · [Kurulış rehberi](INSTALL.md) |
+
+Yerli ilâve yoq: PECETE brauzerde mahalliy arayüz aça. Aqiqiy telefonda yaki Codespace’te daa sınalmağan.
+
+> Paketler satın alınğan şahadetname ile imzalanmağan, şuña körä Windows yaki macOS ilk açılışta tasdıq isteyip bile. Dosyanı SHA-256 summaları ve GitHub tasdığı ile teşkeriñiz.
 
 ## Üç adımda başlañız
 

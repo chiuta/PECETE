@@ -8,7 +8,7 @@
 
 PECETE, tüm GitHub uygulamalarınızı her işletim sistemi için imzalar, sonra onları temkinli dalgalarla mağazalara taşır. Ücretsiz, yerel ve açık kaynaklı.
 
-**[PECETE'yi edinin](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Kılavuzu okuyun](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/tr/)
+**[PECETE'yi edinin](https://github.com/chiuta/pecete/releases/latest)** · [Kılavuzu okuyun](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/tr/)
 
 ## PECETE ne yapar
 
@@ -26,6 +26,22 @@ PECETE, tüm GitHub uygulamalarınızı her işletim sistemi için imzalar, sonr
 [![PECETE](docs/film/pecete-tr.jpg)](docs/film/pecete-tr.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## PECETE’yi indir
+
+Sisteminizi seçin. Her paket Node.js’i zaten içerir, başka bir şey kurmanız gerekmez.
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Telefon ve tablet** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Kaynak kod](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256 toplamları](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [GitHub’daki tüm sürümler](https://github.com/chiuta/pecete/releases) · [Kurulum kılavuzu](INSTALL.md) |
+
+Yerel uygulama yoktur: PECETE tarayıcıda yerel bir arayüz açar. Gerçek bir telefonda veya Codespace’te henüz denenmedi.
+
+> Paketler satın alınmış bir sertifikayla imzalanmadığından Windows veya macOS ilk açılışta onay isteyebilir. Dosyayı SHA-256 toplamları ve GitHub doğrulamasıyla denetleyin.
 
 ## Üç adımda başlayın
 

@@ -8,7 +8,7 @@
 
 PECETE-ը ստորագրում է ձեր բոլոր GitHub-ի հավելվածները յուրաքանչյուր օպերացիոն համակարգի համար, ապա զգույշ ալիքներով տանում խանութներ։ Անվճար, տեղային և բաց կոդով։
 
-**[Ստանալ PECETE-ը](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Կարդալ ձեռնարկը](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/hy/)
+**[Ստանալ PECETE-ը](https://github.com/chiuta/pecete/releases/latest)** · [Կարդալ ձեռնարկը](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/hy/)
 
 ## Ինչ է անում PECETE-ը
 
@@ -26,6 +26,22 @@ PECETE-ը ստորագրում է ձեր բոլոր GitHub-ի հավելվածն
 [![PECETE](docs/film/pecete-hy.jpg)](docs/film/pecete-hy.mp4)
 
 <p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
+## Ներբեռնել PECETE-ը
+
+Ընտրեք ձեր համակարգը։ Յուրաքանչյուր փաթեթ արդեն պարունակում է Node.js, ուստի այլ բան տեղադրել պետք չէ։
+
+| | |
+|---|---|
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Հեռախոս և պլանշետ** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
+| | [Սկզբնական կոդ](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [SHA-256 գումարներ](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Բոլոր թողարկումները GitHub-ում](https://github.com/chiuta/pecete/releases) · [Տեղադրման ուղեցույց](INSTALL.md) |
+
+Բնիկ հավելված չկա. PECETE-ը բացում է տեղային միջերես դիտարկիչում։ Դեռ չի փորձարկվել իրական հեռախոսի կամ Codespace-ի վրա։
+
+> Փաթեթները ստորագրված չեն գնված վկայականով, ուստի Windows-ը կամ macOS-ը կարող են առաջին գործարկման հաստատում խնդրել։ Ստուգեք ֆայլը SHA-256 գումարներով և GitHub-ի ատեստացիայով։
 
 ## Սկսեք երեք քայլով
 
