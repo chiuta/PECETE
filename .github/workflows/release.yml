@@ -4,6 +4,8 @@ name: Release
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  release:
+    types: [published]   # release creat din interfața GitHub: arhivele se atașează la el
   workflow_dispatch:
     inputs:
       version:
@@ -25,9 +27,11 @@ jobs:
         with: { node-version: 'node' }   # cel mai recent Node.js (kitul cere 24 sau mai nou)
       - name: Versiunea
         id: v
-        env: { INPUT_VERSION: '${{ inputs.version }}' }
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+          TAG_NAME: ${{ github.event.release.tag_name || github.ref_name }}
         run: |
-          V="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          V="${INPUT_VERSION:-${TAG_NAME#v}}"
           [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versiune invalidă: $V"; exit 1; }
           echo "version=$V" >> "$GITHUB_OUTPUT"
       - run: npm test
@@ -45,5 +49,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: v${{ steps.v.outputs.version }}
         run: |
-          sed "s/{{VERSION}}/${{ steps.v.outputs.version }}/g" tools/release/notes.md > /tmp/notes.md
-          gh release create "$TAG" dist/* --verify-tag --title "PECETE ${{ steps.v.outputs.version }}" --notes-file /tmp/notes.md
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber   # release creat deja (din interfață): doar atașăm arhivele
+          else
+            sed "s/{{VERSION}}/${{ steps.v.outputs.version }}/g" tools/release/notes.md > /tmp/notes.md
+            gh release create "$TAG" dist/* --verify-tag --title "PECETE ${{ steps.v.outputs.version }}" --notes-file /tmp/notes.md
+          fi
