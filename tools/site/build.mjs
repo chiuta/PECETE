@@ -288,7 +288,10 @@ document.getElementById('seal').addEventListener('click',function(){if(rm){st.cl
 </html>
 `;
   const alts = LANGS.map(([c]) => `<link rel="alternate" hreflang="${c}" href="${SITE}${c}/">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}">`;
-  let out = html.replace('<link rel="icon"', `${alts}<link rel="canonical" href="${SITE}${sub ? lang + '/' : ''}"><link rel="icon"`);
+  const pageUrl = `${SITE}${sub ? lang + '/' : ''}`;
+  const ld = JSON.stringify({ '@context': 'https://schema.org', '@type': 'SoftwareApplication', name: 'PECETE', description: T.de, url: SITE, applicationCategory: 'DeveloperApplication', operatingSystem: 'Windows, macOS, Linux (Node.js 24+)', inLanguage: lang, isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'EUR' }, license: 'https://github.com/chiuta/PECETE/blob/main/LICENSE', author: { '@type': 'Person', name: 'Alexandru-Ionuț Chiuță', alternateName: 'Alexio', url: 'https://chiuta.ro/' } }).replace(/</g, '\\u003c');
+  const seo = `<meta property="og:url" content="${pageUrl}"><meta property="og:site_name" content="PECETE"><script type="application/ld+json">${ld}</script>`;
+  let out = html.replace('<link rel="icon"', `${alts}<link rel="canonical" href="${pageUrl}">${seo}<link rel="icon"`);
   if (!sub) return out;
   const P = '../';
   out = out.replace('href="seal.svg"', `href="${P}seal.svg"`).replaceAll('href="shots/', `href="${P}shots/`).replaceAll('src="shots/', `src="${P}shots/`)
