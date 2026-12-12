@@ -44,4 +44,4 @@ PECETE, tüm GitHub uygulamalarınızı her işletim sistemi için imzalar, sonr
 
 ---
 
-Apache-2.0 lisanslı özgür yazılım. İzleme yok, çerez yok, dış istek yok. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Apache-2.0 lisanslı özgür yazılım. İzleme yok, çerez yok, dış istek yok. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

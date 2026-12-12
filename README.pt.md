@@ -44,4 +44,4 @@ O PECETE assina todas as suas apps do GitHub para cada sistema operativo e leva-
 
 ---
 
-Software livre sob Apache-2.0. Sem rastreio, sem cookies, sem pedidos externos. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Software livre sob Apache-2.0. Sem rastreio, sem cookies, sem pedidos externos. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

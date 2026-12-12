@@ -44,4 +44,4 @@ PECETE підписує вшыткы вашы аплікації з GitHub пр�
 
 ---
 
-Вільне програмове забезпечіня з ліцензіёв Apache-2.0. Без слідованя, без cookie, без внішніх запросів. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Вільне програмове забезпечіня з ліцензіёв Apache-2.0. Без слідованя, без cookie, без внішніх запросів. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

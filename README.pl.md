@@ -44,4 +44,4 @@ PECETE podpisuje wszystkie Twoje aplikacje z GitHuba dla każdego systemu operac
 
 ---
 
-Wolne oprogramowanie na licencji Apache-2.0. Bez śledzenia, bez cookies, bez zewnętrznych zapytań. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Wolne oprogramowanie na licencji Apache-2.0. Bez śledzenia, bez cookies, bez zewnętrznych zapytań. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

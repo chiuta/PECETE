@@ -44,4 +44,4 @@ A PECETE minden GitHub-alkalmazásodat aláírja minden operációs rendszerre, 
 
 ---
 
-Szabad szoftver Apache-2.0 licenccel. Nincs követés, nincs süti, nincs külső kérés. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Szabad szoftver Apache-2.0 licenccel. Nincs követés, nincs süti, nincs külső kérés. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

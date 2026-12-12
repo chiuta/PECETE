@@ -44,4 +44,4 @@ PECETE omnia tua programmata ex GitHub pro omni systemate operativo subscribit, 
 
 ---
 
-Programmata libera sub Apache-2.0. Sine vestigio, sine crustulis, sine petitionibus externis. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Programmata libera sub Apache-2.0. Sine vestigio, sine crustulis, sine petitionibus externis. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

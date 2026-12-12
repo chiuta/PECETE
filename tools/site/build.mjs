@@ -7,18 +7,24 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { A } from './strings-a.mjs';
 import { B } from './strings-b.mjs';
+import { SA } from './steps-a.mjs';
+import { SB } from './steps-b.mjs';
+import { readdirSync } from 'node:fs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+export const SHOTS = readdirSync(join(root, 'docs', 'shots')).filter((f) => /^gui-\d+[a-z]?\.png$/.test(f)).sort();
 const argv = process.argv.slice(2), opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
 const SITE = opt('--site', 'https://pecete.chiuta.ro/').replace(/\/?$/, '/');
 const REPO = 'https://github.com/chiuta/pecete';
-const S = { ...A, ...B };
+const S0 = { ...A, ...B }, ST = { ...SA, ...SB };
+const S = Object.fromEntries(Object.keys(S0).map((c) => [c, { ...S0[c], ...ST[c] }]));
 export const LANGS = [
   ['ro', 'Română'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['hu', 'Magyar'],
   ['uk', 'Українська'], ['ru', 'Русский'], ['bg', 'Български'], ['sr', 'Српски'], ['mk', 'Македонски'], ['pl', 'Polski'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
   ['hr', 'Hrvatski'], ['sq', 'Shqip'], ['el', 'Ελληνικά'], ['hy', 'Հայերեն'], ['tr', 'Türkçe'], ['crh', 'Qırımtatarca'], ['rmy', 'Romani čhib'], ['rue', 'Русиньскый язык'],
   ['yi', 'ייִדיש'], ['eo', 'Esperanto'], ['la', 'Latina'],
 ];
+export const STRINGS = S;
 const RTL = new Set(['yi']);
 if (LANGS.length !== 27 || LANGS.some(([c]) => !S[c])) throw new Error('Lipsesc limbi');
 const KEYS = Object.keys(S.en);
@@ -90,7 +96,7 @@ ${CARDS.map((i) => `- **${t[`k${i}t`]}**. ${t[`k${i}d`]}`).join('\n')}
 
 ---
 
-${t.ft} [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+${t.ft} [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
 `;
 }
 
@@ -107,6 +113,7 @@ const ICON = {
 };
 const entry = (i) => `<li class="entry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg><div><h3 data-i="k${i}t">${esc(T[`k${i}t`])}</h3><p data-i="k${i}d">${esc(T[`k${i}d`])}</p></div></li>`;
 let T = S.en;
+const JSBTN = `var tr=document.getElementById('track');function go(d){var w=tr.clientWidth+16;tr.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}document.getElementById('pv').onclick=function(){go(RTLD?1:-1)};document.getElementById('nx').onclick=function(){go(RTLD?-1:1)};tr.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(RTLD?-1:1);e.preventDefault()}if(e.key==='ArrowLeft'){go(RTLD?1:-1);e.preventDefault()}});`;
 export function pageHtml(lang = 'en', sub = false) {
   T = S[lang];
   const data = JSON.stringify(Object.fromEntries(LANGS.map(([c]) => [c, S[c]]))).replace(/</g, '\\u003c');
@@ -174,7 +181,7 @@ ol.steps>li::before{content:counter(s);counter-increment:s;font:600 2.4rem/1 var
 ol.steps{counter-reset:s}ol.steps p{margin:6px 0 8px}ol.steps pre{grid-column:2}
 .honest{max-width:46rem;background:var(--sheet);border:1px solid var(--rule);border-inline-start:5px solid var(--ok);border-radius:8px;padding:6px clamp(18px,3vw,30px)}
 .honest ul{margin:0;padding:0;list-style:none}.honest li{padding:14px 0;border-bottom:1px solid var(--rule)}.honest li:last-child{border:0}
-video.film{display:block;width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border-radius:12px;border:1px solid var(--rule);margin:0 0 20px}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.shots img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--rule)}.shots a{display:block}@media (max-width:820px){.shots{grid-template-columns:repeat(2,1fr)}}
+video.film{display:block;width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border-radius:12px;border:1px solid var(--rule);margin:0 0 20px}.show{position:relative;max-width:960px}.track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:16px;scrollbar-width:thin;border-radius:12px}.slide{flex:0 0 100%;min-width:0;margin:0;scroll-snap-align:start;background:var(--sheet);border:1px solid var(--rule);border-radius:12px;overflow:hidden}.slide img{display:block;width:100%;height:auto;aspect-ratio:8/5;object-fit:cover;object-position:top}.slide figcaption{padding:14px 18px 16px;font-size:1.02rem;line-height:1.5;color:var(--mute)}.slide figcaption b{color:var(--ink);font:600 1.15rem var(--serif);display:block;margin-bottom:2px}.slide figcaption i{display:block;margin-top:6px;font-size:.85rem;font-style:normal}.nav{display:flex;gap:10px;margin-top:12px}.nav button{font:600 1.4rem/1 var(--sans);width:48px;height:44px;border-radius:10px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);cursor:pointer}.nav button:hover{border-color:var(--wax);color:var(--wax)}
 footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--mute);font-size:.95rem}
 footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 [dir=rtl] .seal{right:auto;left:-2%}[dir=rtl] .hint{right:auto;left:2%;text-align:left}
@@ -201,7 +208,9 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 </div>
 <section aria-labelledby="h-fl"><h2 id="h-fl" data-i="k6t">${esc(T.k6t)}</h2>
 <video id="film" class="film" controls playsinline preload="none" poster="film/pecete-en.jpg" src="film/pecete-en.mp4" aria-label="${esc(T.ti)}"></video>
-<div class="shots">${['03','02','04','05','09','10'].map((n) => `<a href="shots/gui-${n}.png"><img loading="lazy" src="shots/gui-${n}.png" width="1280" height="800" alt=""></a>`).join('')}</div></section>
+<div class="show" role="group" aria-roledescription="carousel" aria-label="${esc(T.k6t)}"><div class="track" id="track" tabindex="0">${SHOTS.map((f, i) => { const n = Number(f.match(/\d+/)[0]); return `<figure class="slide"><img ${i ? 'loading="lazy" ' : ''}src="shots/${f}" width="1280" height="800" alt=""><figcaption><b data-i="s${n}t">${esc(T[`s${n}t`])}</b> <span data-i="s${n}d">${esc(T[`s${n}d`])}</span> <i dir="ltr">${i + 1} / ${SHOTS.length}</i></figcaption></figure>`; }).join('')}</div>
+<div class="nav"><button type="button" id="pv" data-ia="pv" aria-label="${esc(T.pv)}">‹</button><button type="button" id="nx" data-ia="nx" aria-label="${esc(T.nx)}">›</button></div></div>
+</section>
 <section aria-labelledby="h-do"><h2 id="h-do" data-i="sd">${esc(T.sd)}</h2><ul class="ledger">${CARDS.map(entry).join('')}</ul></section>
 <section aria-labelledby="h-st"><h2 id="h-st" data-i="ss">${esc(T.ss)}</h2><ol class="steps">
 <li><p data-i="p1">${esc(T.p1)}</p></li>
@@ -219,11 +228,11 @@ Object.keys(N).forEach(function(c){var o=document.createElement('option');o.valu
 function pick(){var u=new URLSearchParams(location.search).get('lang');if(u&&D[u])return u;try{var s=localStorage.getItem('pecete-lang');if(s&&D[s])return s}catch(e){}
 var l=(navigator.languages||[navigator.language||'en']);for(var i=0;i<l.length;i++){var b=String(l[i]).toLowerCase().split('-')[0];if(D[b])return b}return 'en'}
 function apply(c){var t=D[c];document.documentElement.lang=c;document.documentElement.dir=RTL[c]?'rtl':'ltr';sel.value=c;sel.setAttribute('aria-label',t.lg);
-document.querySelectorAll('[data-i]').forEach(function(e){var v=t[e.getAttribute('data-i')];if(v)e.textContent=v});document.title=t.ti;var f=document.getElementById('film');if(f&&f.getAttribute('data-l')!==c){var was=!f.paused;f.setAttribute('data-l',c);f.poster='film/pecete-'+c+'.jpg';f.src='film/pecete-'+c+'.mp4';f.setAttribute('aria-label',t.ti);if(was)f.play().catch(function(){})};
+document.querySelectorAll('[data-i]').forEach(function(e){var v=t[e.getAttribute('data-i')];if(v)e.textContent=v});document.querySelectorAll('[data-ia]').forEach(function(e){var v=t[e.getAttribute('data-ia')];if(v)e.setAttribute('aria-label',v)});document.title=t.ti;var f=document.getElementById('film');if(f&&f.getAttribute('data-l')!==c){var was=!f.paused;f.setAttribute('data-l',c);f.poster='film/pecete-'+c+'.jpg';f.src='film/pecete-'+c+'.mp4';f.setAttribute('aria-label',t.ti);if(was)f.play().catch(function(){})};
 var m=document.querySelector('meta[name=description]');if(m)m.setAttribute('content',t.de)}
-sel.addEventListener('change',function(){apply(sel.value);try{localStorage.setItem('pecete-lang',sel.value)}catch(e){}
+var RTLD=false;var tr=document.getElementById('track');function go(d){var w=tr.clientWidth+16;tr.scrollBy({left:d*w,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}document.getElementById('pv').onclick=function(){go(RTLD?1:-1)};document.getElementById('nx').onclick=function(){go(RTLD?-1:1)};tr.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(RTLD?-1:1);e.preventDefault()}if(e.key==='ArrowLeft'){go(RTLD?1:-1);e.preventDefault()}});sel.addEventListener('change',function(){apply(sel.value);RTLD=!!RTL[sel.value];try{localStorage.setItem('pecete-lang',sel.value)}catch(e){}
 try{var u=new URL(location.href);u.searchParams.set('lang',sel.value);history.replaceState(null,'',u)}catch(e){}});
-apply(pick());
+apply(pick());RTLD=document.documentElement.dir==='rtl';
 var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function stamp(){st.classList.remove('on','rest');void st.offsetWidth;st.classList.add('on')}
 if(rm){st.classList.add('rest')}else{setTimeout(stamp,500)}
@@ -241,7 +250,7 @@ document.getElementById('seal').addEventListener('click',function(){if(rm){st.cl
     .replace('poster="film/pecete-en.jpg" src="film/pecete-en.mp4"', `poster="${P}film/pecete-${lang}.jpg" src="${P}film/pecete-${lang}.mp4"`)
     .replace(/<script type="application\/json" id="i18n">[\s\S]*?<\/script>\n<script>[\s\S]*?<\/script>/, () => `<script>
 (function(){var N=${names},sel=document.getElementById('lang'),st=document.getElementById('stage');
-Object.keys(N).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=N[c];sel.appendChild(o)});sel.value='${lang}';
+Object.keys(N).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=N[c];sel.appendChild(o)});sel.value='${lang}';var RTLD=${RTL.has(lang)};${JSBTN}
 sel.addEventListener('change',function(){try{localStorage.setItem('pecete-lang',sel.value)}catch(e){}location.href='../'+sel.value+'/'});
 var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function stamp(){st.classList.remove('on','rest');void st.offsetWidth;st.classList.add('on')}

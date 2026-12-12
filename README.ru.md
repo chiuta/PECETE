@@ -44,4 +44,4 @@ PECETE подписывает все ваши приложения с GitHub д�
 
 ---
 
-Свободное ПО по лицензии Apache-2.0. Без слежки, без cookie, без внешних запросов. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Свободное ПО по лицензии Apache-2.0. Без слежки, без cookie, без внешних запросов. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

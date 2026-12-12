@@ -44,4 +44,4 @@ PECETE signs all your GitHub apps for every operating system, then walks them in
 
 ---
 
-Free software under Apache-2.0. No tracking, no cookies, no external requests. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Free software under Apache-2.0. No tracking, no cookies, no external requests. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

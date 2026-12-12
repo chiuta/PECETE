@@ -7,7 +7,7 @@ root = pathlib.Path(__file__).resolve().parents[2]
 D = json.loads(subprocess.check_output(['node', str(root/'tools/site/dump.mjs')], cwd=root))
 only = sys.argv[1:]
 RTL = {'yi'}
-W, H, SL, XF = 1280, 720, 4.2, 0.7
+W, H, SL, XF = 1280, 720, 3.8, 0.6
 def b64(p): return 'data:image/png;base64,' + base64.b64encode(open(root/'docs/shots'/p,'rb').read()).decode()
 SHOTS = {n: b64(n) for n in os.listdir(root/'docs/shots') if n.endswith('.png')}
 CSS = """
@@ -33,12 +33,15 @@ def page(lang, body):
     return f"<!doctype html><html lang='{lang}' dir='{'rtl' if lang in RTL else 'ltr'}'><meta charset=utf-8><style>{CSS}</style><body dir='{'rtl' if lang in RTL else 'ltr'}'>{body}</body></html>"
 def split(t, k, shot):
     return f"<div class=brand>PECETE</div><div class=split><div><h2>{t['k'+k+'t']}</h2><p>{t['k'+k+'d']}</p></div><div class=win><div class=bar><i></i><i></i><i></i></div><img src='{SHOTS[shot]}'></div></div>"
+SH = {1:'gui-01.png',2:'gui-02b.png',3:'gui-03b.png',4:'gui-04a.png',5:'gui-05b.png',6:'gui-06b.png',7:'gui-07a.png',8:'gui-08b.png',9:'gui-09a.png',10:'gui-10a.png'}
+def stepslide(t, n, shot):
+    return f"<div class=brand>PECETE</div><div class=split><div><h2>{t['s%dt'%n]}</h2><p>{t['s%dd'%n]}</p></div><div class=win><div class=bar><i></i><i></i><i></i></div><img src='{SHOTS[shot]}'></div></div>"
 def slides(lang):
     t = D['S'][lang]
     return [
       f"<div class=c><div style='width:250px'>{D['seal']}</div><h1 class=serif>{t['tg']}</h1></div>",
       f"<div class=brand>PECETE</div><div class=c><p class=l>{t['le']}</p></div>",
-      split(t,'1','gui-03.png'), split(t,'2','gui-02.png'), split(t,'4','gui-04.png'), split(t,'8','gui-05.png'), split(t,'7','gui-09.png'),
+      *[stepslide(t, n, SH[n]) for n in range(1, 11)],
       f"<div class=brand>PECETE</div><div class=c><h1 class=serif style='font-size:48px;margin:0 0 28px'>{t['sh']}</h1><div class=bd><ul><li>{t['h1']}</li><li>{t['h2']}</li><li>{t['h3']}</li></ul></div></div>",
       f"<div class=c><div style='width:170px'>{D['seal']}</div><h1 class=serif style='font-size:54px'>{t['tg']}</h1><div class=btn>{t['c1']}</div><code>github.com/chiuta/PECETE</code></div>",
     ]

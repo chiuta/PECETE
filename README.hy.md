@@ -44,4 +44,4 @@ PECETE-ը ստորագրում է ձեր բոլոր GitHub-ի հավելվածն
 
 ---
 
-Ազատ ծրագրակազմ՝ Apache-2.0 արտոնագրով։ Առանց հետևման, առանց cookie-ների, առանց արտաքին հարցումների։ [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Ազատ ծրագրակազմ՝ Apache-2.0 արտոնագրով։ Առանց հետևման, առանց cookie-ների, առանց արտաքին հարցումների։ [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

@@ -11,6 +11,12 @@ import { fileURLToPath } from 'node:url';
 import { seal, unseal } from '../seal.mjs';
 import { secure } from '../secure.mjs';
 import { Registry, keyIdOfPub } from '../keys.mjs';
+
+// Acces din telefon sau tabletă prin GitHub Codespaces: adresa redirecționată a portului (privat, cu autentificare GitHub) e singura gazdă în plus acceptată.
+// Cheia de lansare și cookie-ul de sesiune rămân obligatorii. Apare doar când rulezi în Codespaces (variabilele sunt setate de GitHub).
+const esc2 = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const FWD_HOST_RE = (/^[a-z0-9-]+$/i.test(process.env.CODESPACE_NAME || '') && /^[a-z0-9.-]+$/i.test(process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN || ''))
+  ? new RegExp(`^${esc2(process.env.CODESPACE_NAME)}-\\d+\\.${esc2(process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN)}$`, 'i') : null;
 import { pinWorkflow, DEPENDABOT } from '../pins.mjs';
 import { Journal, notify } from '../journal.mjs';
 import { handleExtras } from './extras.mjs';
@@ -478,8 +484,12 @@ export function start({ port = 7733, open = true } = {}) {
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://x');
     const host = req.headers.host || '';
-    if (!/^(127\.0\.0\.1|localhost):\d+$/.test(host)) { res.writeHead(403).end('host'); return; }
-    const json = (code, obj) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj)); };
+    if (!/^(127\.0\.0\.1|localhost):\d+$/.test(host) && !(FWD_HOST_RE && FWD_HOST_RE.test(host))) { res.writeHead(403).end('host'); return; }
+    const json = (code, obj) => {
+      // dacă răspunsul în flux a început deja, nu mai putem schimba antetele: închidem curat (altfel procesul s-ar opri)
+      if (res.headersSent) { try { if (!res.writableEnded) { res.write(JSON.stringify({ error: (obj && obj.error) || 'eroare' }) + '\n'); res.end(); } } catch { /* conexiune închisă */ } return; }
+      res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(obj));
+    };
 
     if (req.method === 'GET' && url.pathname === '/') {
       const k = url.searchParams.get('k');
@@ -652,6 +662,7 @@ export function start({ port = 7733, open = true } = {}) {
   server.on('listening', () => {
     const base = `http://127.0.0.1:${server.address().port}/`, addr = base + '?k=' + LAUNCH;
     console.log(`PECETE rulează la ${addr}\nAdresa se poate folosi o singură dată. Oprește cu Ctrl+C.`);
+    if (FWD_HOST_RE) console.log(`În Codespaces (de pe telefon sau tabletă), deschide în browser adresa de port redirecționat: https://${process.env.CODESPACE_NAME}-${server.address().port}.${process.env.GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN}/?k=${LAUNCH}`);
     if (open) {
       const [c, ...a] = process.platform === 'darwin' ? ['open', addr] : process.platform === 'win32' ? ['cmd', '/c', 'start', '', addr] : ['xdg-open', addr];
       spawn(c, a, { stdio: 'ignore', detached: true }).on('error', () => {}).unref();

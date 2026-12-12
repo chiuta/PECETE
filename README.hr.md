@@ -44,4 +44,4 @@ PECETE potpisuje sve vaše aplikacije s GitHuba za svaki operacijski sustav, a z
 
 ---
 
-Slobodan softver pod licencom Apache-2.0. Bez praćenja, bez kolačića, bez vanjskih zahtjeva. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Slobodan softver pod licencom Apache-2.0. Bez praćenja, bez kolačića, bez vanjskih zahtjeva. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

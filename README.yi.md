@@ -44,4 +44,4 @@ PECETE אונטערשרײַבט אַלע אײַערע GitHub־אַפּס פֿא�
 
 ---
 
-פֿרײַע סאָפֿטװער אונטער Apache-2.0. קײן נאָכשפּירן, קײן קוקיס, קײן אױסערלעכע בקשות. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+פֿרײַע סאָפֿטװער אונטער Apache-2.0. קײן נאָכשפּירן, קײן קוקיס, קײן אױסערלעכע בקשות. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

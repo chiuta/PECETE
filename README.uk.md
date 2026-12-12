@@ -44,4 +44,4 @@ PECETE підписує всі ваші застосунки з GitHub для к
 
 ---
 
-Вільне програмне забезпечення за ліцензією Apache-2.0. Без стеження, без cookie, без зовнішніх запитів. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Вільне програмне забезпечення за ліцензією Apache-2.0. Без стеження, без cookie, без зовнішніх запитів. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

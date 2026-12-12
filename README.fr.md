@@ -44,4 +44,4 @@ PECETE signe toutes vos applications GitHub pour chaque système d’exploitatio
 
 ---
 
-Logiciel libre sous Apache-2.0. Aucun pistage, aucun cookie, aucune requête externe. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Logiciel libre sous Apache-2.0. Aucun pistage, aucun cookie, aucune requête externe. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

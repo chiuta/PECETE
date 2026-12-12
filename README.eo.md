@@ -44,4 +44,4 @@ PECETE subskribas ĉiujn viajn GitHub-aplikaĵojn por ĉiu operaciumo, kaj poste
 
 ---
 
-Libera programaro laŭ Apache-2.0. Sen spurado, sen kuketoj, sen eksteraj petoj. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Libera programaro laŭ Apache-2.0. Sen spurado, sen kuketoj, sen eksteraj petoj. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

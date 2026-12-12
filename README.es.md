@@ -44,4 +44,4 @@ PECETE firma todas tus apps de GitHub para cada sistema operativo y luego las ll
 
 ---
 
-Software libre con licencia Apache-2.0. Sin rastreo, sin cookies, sin peticiones externas. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Software libre con licencia Apache-2.0. Sin rastreo, sin cookies, sin peticiones externas. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

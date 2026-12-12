@@ -44,4 +44,4 @@ PECETE podepíše všechny vaše aplikace z GitHubu pro každý operační syst�
 
 ---
 
-Svobodný software pod licencí Apache-2.0. Bez sledování, bez cookies, bez externích požadavků. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Svobodný software pod licencí Apache-2.0. Bez sledování, bez cookies, bez externích požadavků. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

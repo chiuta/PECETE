@@ -44,4 +44,4 @@ PECETE bütün GitHub ilovelerinizni er bir operatsion sistema içün imzalay, s
 
 ---
 
-Apache-2.0 ruhsatlı serbest yazılım. Közetüv yoq, cookie yoq, tışqı talap yoq. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Apache-2.0 ruhsatlı serbest yazılım. Közetüv yoq, cookie yoq, tışqı talap yoq. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

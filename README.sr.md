@@ -44,4 +44,4 @@ PECETE потписује све ваше апликације са GitHub-а з
 
 ---
 
-Слободан софтвер под лиценцом Apache-2.0. Без праћења, без колачића, без спољних захтева. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Слободан софтвер под лиценцом Apache-2.0. Без праћења, без колачића, без спољних захтева. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

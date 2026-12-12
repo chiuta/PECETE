@@ -44,4 +44,4 @@ PECETE ги потпишува сите ваши апликации од GitHub 
 
 ---
 
-Слободен софтвер под лиценца Apache-2.0. Без следење, без колачиња, без надворешни барања. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Слободен софтвер под лиценца Apache-2.0. Без следење, без колачиња, без надворешни барања. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

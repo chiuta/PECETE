@@ -44,4 +44,4 @@ PECETE nënshkruan të gjitha aplikacionet tuaja nga GitHub për çdo sistem ope
 
 ---
 
-Softuer i lirë me licencë Apache-2.0. Pa gjurmim, pa cookies, pa kërkesa të jashtme. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Softuer i lirë me licencë Apache-2.0. Pa gjurmim, pa cookies, pa kërkesa të jashtme. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

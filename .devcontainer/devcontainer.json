@@ -1,0 +1,11 @@
+{
+  "name": "PECETE",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "features": {
+    "ghcr.io/devcontainers/features/node:1": { "version": "latest" },
+    "ghcr.io/devcontainers/features/github-cli:1": {}
+  },
+  "forwardPorts": [4747],
+  "portsAttributes": { "4747": { "label": "PECETE", "onAutoForward": "notify", "visibility": "private" } },
+  "postCreateCommand": "node --version && gh --version | head -1 && echo 'Pornește interfața: node pecete.mjs gui --no-open --port 4747  (apoi deschide adresa afișată, din Ports)'"
+}

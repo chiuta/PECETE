@@ -44,4 +44,4 @@ PECETE semnează toate aplicațiile tale de pe GitHub pentru fiecare sistem de o
 
 ---
 
-Software liber sub Apache-2.0. Fără urmărire, fără cookie-uri, fără cereri externe. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Software liber sub Apache-2.0. Fără urmărire, fără cookie-uri, fără cereri externe. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

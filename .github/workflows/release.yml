@@ -1,0 +1,49 @@
+name: Release
+# Se declanșează când împingi un tag de forma v1.2.3 (sau manual). Construiește pachetele pentru Windows, macOS și Linux,
+# atașează sume SHA-256 și atestare de proveniență, apoi publică release-ul.
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Versiunea (X.Y.Z), fără v. Tag-ul vX.Y.Z trebuie să existe deja.'
+        required: true
+permissions:
+  contents: read
+concurrency: { group: release, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    permissions:
+      contents: write      # creează release-ul
+      id-token: write      # atestare de proveniență
+      attestations: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 'node' }   # cel mai recent Node.js (kitul cere 24 sau mai nou)
+      - name: Versiunea
+        id: v
+        env: { INPUT_VERSION: '${{ inputs.version }}' }
+        run: |
+          V="${INPUT_VERSION:-${GITHUB_REF_NAME#v}}"
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "Versiune invalidă: $V"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+      - run: npm test
+      - name: Construiește pachetele (descarcă Node.js de pe nodejs.org și îi verifică SHA-256)
+        run: node tools/release/bundle.mjs --version "${{ steps.v.outputs.version }}" --out dist
+      - name: Verifică un pachet Linux (pornește și trece verificarea de integritate)
+        run: |
+          tar -xzf "dist/PECETE-${{ steps.v.outputs.version }}-linux-x64.tar.gz" -C /tmp
+          cd "/tmp/PECETE-${{ steps.v.outputs.version }}-linux-x64"
+          ./node/node -e "import('./selfcheck.mjs').then(m=>{const r=m.selfCheck(process.cwd());console.log(r);process.exit(r.ok?0:1)})"
+      - uses: actions/attest-build-provenance@v3
+        with: { subject-path: 'dist/*' }
+      - name: Publică release-ul
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.v.outputs.version }}
+        run: |
+          sed "s/{{VERSION}}/${{ steps.v.outputs.version }}/g" tools/release/notes.md > /tmp/notes.md
+          gh release create "$TAG" dist/* --verify-tag --title "PECETE ${{ steps.v.outputs.version }}" --notes-file /tmp/notes.md

@@ -44,4 +44,4 @@ O PECETE semninel savore tire aplikaciji andar o GitHub vaś sako operativno sis
 
 ---
 
-Slobodno softveri tala Apache-2.0. Bi dikhipen, bi cookies, bi avrutne rodipena. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Slobodno softveri tala Apache-2.0. Bi dikhipen, bi cookies, bi avrutne rodipena. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

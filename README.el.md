@@ -44,4 +44,4 @@
 
 ---
 
-Ελεύθερο λογισμικό με άδεια Apache-2.0. Χωρίς παρακολούθηση, χωρίς cookies, χωρίς εξωτερικά αιτήματα. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+Ελεύθερο λογισμικό με άδεια Apache-2.0. Χωρίς παρακολούθηση, χωρίς cookies, χωρίς εξωτερικά αιτήματα. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
