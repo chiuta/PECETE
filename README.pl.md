@@ -8,7 +8,7 @@
 
 PECETE podpisuje wszystkie Twoje aplikacje z GitHuba dla każdego systemu operacyjnego, a potem ostrożnymi falami wprowadza je do sklepów. Za darmo, lokalnie i na otwartym kodzie.
 
-**[Pobierz PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Przeczytaj podręcznik](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=pl)
+**[Pobierz PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Przeczytaj podręcznik](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/pl/)
 
 ## Co robi PECETE
 

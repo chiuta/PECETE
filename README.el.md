@@ -8,7 +8,7 @@
 
 Το PECETE υπογράφει όλες τις εφαρμογές σας στο GitHub για κάθε λειτουργικό σύστημα και τις οδηγεί στα καταστήματα με προσεκτικά κύματα. Δωρεάν, τοπικό και ανοιχτού κώδικα.
 
-**[Αποκτήστε το PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Διαβάστε το εγχειρίδιο](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=el)
+**[Αποκτήστε το PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Διαβάστε το εγχειρίδιο](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/el/)
 
 ## Τι κάνει το PECETE
 

@@ -61,7 +61,7 @@ ${switcher(code)}
 
 ${t.le}
 
-**[${t.c1}](${REPO}/archive/refs/heads/main.zip)** · [${t.c2}](MANUAL.md) · [${new URL(SITE).host}${new URL(SITE).pathname.replace(/\/$/, '')}](${SITE}?lang=${code})
+**[${t.c1}](${REPO}/archive/refs/heads/main.zip)** · [${t.c2}](MANUAL.md) · [${new URL(SITE).host}${new URL(SITE).pathname.replace(/\/$/, '')}](${SITE}${code}/)
 
 ## ${t.sd}
 
@@ -105,13 +105,14 @@ const ICON = {
   7: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 9M17 7l-4 9M7.2 6h9.6"/>',
   8: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 5-5"/>',
 };
-const entry = (i) => `<li class="entry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg><div><h3 data-i="k${i}t">${esc(S.en[`k${i}t`])}</h3><p data-i="k${i}d">${esc(S.en[`k${i}d`])}</p></div></li>`;
-const T = S.en;
-export function pageHtml() {
+const entry = (i) => `<li class="entry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg><div><h3 data-i="k${i}t">${esc(T[`k${i}t`])}</h3><p data-i="k${i}d">${esc(T[`k${i}d`])}</p></div></li>`;
+let T = S.en;
+export function pageHtml(lang = 'en', sub = false) {
+  T = S[lang];
   const data = JSON.stringify(Object.fromEntries(LANGS.map(([c]) => [c, S[c]]))).replace(/</g, '\\u003c');
-  const names = JSON.stringify(Object.fromEntries(LANGS)); 
-  return `<!doctype html>
-<html lang="en">
+  const names = JSON.stringify(Object.fromEntries(LANGS));
+  const html = `<!doctype html>
+<html lang="${lang}"${RTL.has(lang) ? ' dir="rtl"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -232,14 +233,33 @@ document.getElementById('seal').addEventListener('click',function(){if(rm){st.cl
 </body>
 </html>
 `;
+  const alts = LANGS.map(([c]) => `<link rel="alternate" hreflang="${c}" href="${SITE}${c}/">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}">`;
+  let out = html.replace('<link rel="icon"', `${alts}<link rel="canonical" href="${SITE}${sub ? lang + '/' : ''}"><link rel="icon"`);
+  if (!sub) return out;
+  const P = '../';
+  out = out.replace('href="seal.svg"', `href="${P}seal.svg"`).replaceAll('href="shots/', `href="${P}shots/`).replaceAll('src="shots/', `src="${P}shots/`)
+    .replace('poster="film/pecete-en.jpg" src="film/pecete-en.mp4"', `poster="${P}film/pecete-${lang}.jpg" src="${P}film/pecete-${lang}.mp4"`)
+    .replace(/<script type="application\/json" id="i18n">[\s\S]*?<\/script>\n<script>[\s\S]*?<\/script>/, () => `<script>
+(function(){var N=${names},sel=document.getElementById('lang'),st=document.getElementById('stage');
+Object.keys(N).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=N[c];sel.appendChild(o)});sel.value='${lang}';
+sel.addEventListener('change',function(){try{localStorage.setItem('pecete-lang',sel.value)}catch(e){}location.href='../'+sel.value+'/'});
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stamp(){st.classList.remove('on','rest');void st.offsetWidth;st.classList.add('on')}
+if(rm){st.classList.add('rest')}else{setTimeout(stamp,500)}
+document.getElementById('seal').addEventListener('click',function(){if(rm){st.classList.add('rest');return}st.classList.remove('on');void st.offsetWidth;setTimeout(stamp,60)});
+})();
+</script>`);
+  return out;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   mkdirSync(join(root, 'docs'), { recursive: true });
   writeFileSync(join(root, 'docs', 'index.html'), pageHtml());
+  for (const [c] of LANGS) { mkdirSync(join(root, 'docs', c), { recursive: true }); writeFileSync(join(root, 'docs', c, 'index.html'), pageHtml(c, true)); }
+  writeFileSync(join(root, 'docs', 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${['', ...LANGS.map(([c]) => c + '/')].map((u) => `<url><loc>${SITE}${u}</loc></url>`).join('\n')}\n</urlset>\n`);
   writeFileSync(join(root, 'docs', 'seal.svg'), sealSvg({ size: 400, id: 'r' }));
   writeFileSync(join(root, 'docs', '.nojekyll'), '');
-  writeFileSync(join(root, 'docs', 'robots.txt'), `User-agent: *\nAllow: /\n`);
+  writeFileSync(join(root, 'docs', 'robots.txt'), `User-agent: *\nAllow: /\nSitemap: ${SITE}sitemap.xml\n`);
   for (const [c] of LANGS) writeFileSync(join(root, c === 'en' ? 'README.md' : `README.${c}.md`), readme(c));
   console.log(`Gata: docs/index.html + ${LANGS.length} README-uri (site: ${SITE})`);
 }

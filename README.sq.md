@@ -8,7 +8,7 @@
 
 PECETE nënshkruan të gjitha aplikacionet tuaja nga GitHub për çdo sistem operativ, pastaj i çon në dyqane me vala të kujdesshme. Falas, lokal dhe me kod të hapur.
 
-**[Merrni PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Lexoni manualin](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=sq)
+**[Merrni PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Lexoni manualin](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/sq/)
 
 ## Çfarë bën PECETE
 

@@ -8,7 +8,7 @@
 
 PECETE semnează toate aplicațiile tale de pe GitHub pentru fiecare sistem de operare, apoi le duce în magazine în valuri atente. Gratuit, local și open source.
 
-**[Descarcă PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Citește manualul](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=ro)
+**[Descarcă PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Citește manualul](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/ro/)
 
 ## Ce face PECETE
 

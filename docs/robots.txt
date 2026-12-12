@@ -1,2 +1,3 @@
 User-agent: *
 Allow: /
+Sitemap: https://pecete.chiuta.ro/sitemap.xml

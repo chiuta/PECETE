@@ -8,7 +8,7 @@
 
 PECETE, tüm GitHub uygulamalarınızı her işletim sistemi için imzalar, sonra onları temkinli dalgalarla mağazalara taşır. Ücretsiz, yerel ve açık kaynaklı.
 
-**[PECETE'yi edinin](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Kılavuzu okuyun](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=tr)
+**[PECETE'yi edinin](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Kılavuzu okuyun](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/tr/)
 
 ## PECETE ne yapar
 

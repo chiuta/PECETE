@@ -8,7 +8,7 @@
 
 PECETE אונטערשרײַבט אַלע אײַערע GitHub־אַפּס פֿאַר יעדן אָפּערירן־סיסטעם, און פֿירט זײ דערנאָך אין די קראָמען אין אָפּגעהיטענע כװאַליעס. פֿרײַ, לאָקאַל און מיט אָפֿענעם קאָד.
 
-**[באַקומט PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [לײענט דעם הנהגה־בוך](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=yi)
+**[באַקומט PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [לײענט דעם הנהגה־בוך](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/yi/)
 
 ## װאָס PECETE טוט
 

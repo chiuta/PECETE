@@ -8,7 +8,7 @@
 
 PECETE omnia tua programmata ex GitHub pro omni systemate operativo subscribit, deinde ea cautis undis ad tabernas ducit. Gratis, localiter et aperto codice.
 
-**[PECETE accipe](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Librum lege](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/?lang=la)
+**[PECETE accipe](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Librum lege](MANUAL.md) · [pecete.chiuta.ro](https://pecete.chiuta.ro/la/)
 
 ## Quid PECETE faciat
 
