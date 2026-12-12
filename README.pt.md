@@ -21,6 +21,12 @@ O PECETE assina todas as suas apps do GitHub para cada sistema operativo e leva-
 - **Uma rede de segurança fora das lojas**. Obtainium, Scoop, Homebrew, AUR, AltStore, o seu próprio repositório F-Droid e espelhos do código.
 - **Qualidade antes de enviar**. Assinala formulações arriscadas e falhas de acessibilidade e escreve uma política de privacidade a partir da sua auditoria real.
 
+## Capturas de ecrã e 27 idiomas
+
+[![PECETE](docs/film/pecete-pt.jpg)](docs/film/pecete-pt.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Comece em três passos
 
 1. Instale o Node.js 24+ e o GitHub CLI e execute gh auth login.

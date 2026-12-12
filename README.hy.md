@@ -21,6 +21,12 @@ PECETE-ը ստորագրում է ձեր բոլոր GitHub-ի հավելվածն
 - **Անվտանգության ցանց խանութներից դուրս**. Obtainium, Scoop, Homebrew, AUR, AltStore, ձեր սեփական F-Droid պահոցը և կոդի հայելիներ։
 - **Որակ՝ ուղարկելուց առաջ**. Նշում է վտանգավոր ձևակերպումներն ու հասանելիության բացերը և գրում գաղտնիության քաղաքականություն ձեր իրական աուդիտից։
 
+## Էկրանի պատկերներ և 27 լեզու
+
+[![PECETE](docs/film/pecete-hy.jpg)](docs/film/pecete-hy.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Սկսեք երեք քայլով
 
 1. Տեղադրեք Node.js 24+ և GitHub CLI, ապա կատարեք gh auth login։

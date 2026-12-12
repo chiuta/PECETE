@@ -21,6 +21,12 @@ PECETE bütün GitHub ilovelerinizni er bir operatsion sistema içün imzalay, s
 - **Mağazalardan tışta emniyet ağı**. Obtainium, Scoop, Homebrew, AUR, AltStore, öz F-Droid deposıñız ve kod ayna nusqaları.
 - **Yollamazdan evel sıfat**. Tehlikeli ifadelerni ve eriştirilebilirlik eksiklerini körsete, hakiqiy teşkeriviñizden gizlilik siyasetini yaza.
 
+## Ekran körünişleri ve 27 til
+
+[![PECETE](docs/film/pecete-crh.jpg)](docs/film/pecete-crh.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Üç adımda başlañız
 
 1. Node.js 24+ ve GitHub CLI quruñız, soñra gh auth login çalıştırıñız.

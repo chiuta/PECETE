@@ -21,6 +21,12 @@ PECETE potpisuje sve vaše aplikacije s GitHuba za svaki operacijski sustav, a z
 - **Sigurnosna mreža izvan trgovina**. Obtainium, Scoop, Homebrew, AUR, AltStore, vaše vlastito F-Droid spremište i zrcala koda.
 - **Kvaliteta prije slanja**. Označava rizične formulacije i propuste u pristupačnosti te piše politiku privatnosti prema vašem stvarnom auditu.
 
+## Snimke zaslona i 27 jezika
+
+[![PECETE](docs/film/pecete-hr.jpg)](docs/film/pecete-hr.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Počnite u tri koraka
 
 1. Instalirajte Node.js 24+ i GitHub CLI, zatim pokrenite gh auth login.

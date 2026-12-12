@@ -21,6 +21,12 @@ PECETE nënshkruan të gjitha aplikacionet tuaja nga GitHub për çdo sistem ope
 - **Rrjet sigurie jashtë dyqaneve**. Obtainium, Scoop, Homebrew, AUR, AltStore, depoja juaj F-Droid dhe pasqyra të kodit.
 - **Cilësi përpara dërgimit**. Shënon formulime të rrezikshme dhe mangësi aksesueshmërie dhe shkruan politikën e privatësisë nga auditimi juaj real.
 
+## Pamje ekrani dhe 27 gjuhë
+
+[![PECETE](docs/film/pecete-sq.jpg)](docs/film/pecete-sq.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Filloni në tre hapa
 
 1. Instaloni Node.js 24+ dhe GitHub CLI, pastaj ekzekutoni gh auth login.

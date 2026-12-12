@@ -21,6 +21,12 @@ PECETE firma tutte le tue app GitHub per ogni sistema operativo, poi le porta ne
 - **Una rete di sicurezza fuori dagli store**. Obtainium, Scoop, Homebrew, AUR, AltStore, un tuo repository F-Droid e mirror del codice.
 - **Qualità prima dell’invio**. Segnala formulazioni rischiose e lacune di accessibilità e scrive un’informativa sulla privacy dal tuo audit reale.
 
+## Schermate e 27 lingue
+
+[![PECETE](docs/film/pecete-it.jpg)](docs/film/pecete-it.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Parti in tre passi
 
 1. Installa Node.js 24+ e GitHub CLI, poi esegui gh auth login.

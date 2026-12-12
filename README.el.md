@@ -21,6 +21,12 @@
 - **Δίχτυ ασφαλείας εκτός καταστημάτων**. Obtainium, Scoop, Homebrew, AUR, AltStore, δικό σας αποθετήριο F-Droid και καθρέφτες κώδικα.
 - **Ποιότητα πριν την υποβολή**. Επισημαίνει επικίνδυνες διατυπώσεις και κενά προσβασιμότητας και γράφει πολιτική απορρήτου από τον πραγματικό σας έλεγχο.
 
+## Στιγμιότυπα και 27 γλώσσες
+
+[![PECETE](docs/film/pecete-el.jpg)](docs/film/pecete-el.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Ξεκινήστε σε τρία βήματα
 
 1. Εγκαταστήστε Node.js 24+ και GitHub CLI και εκτελέστε gh auth login.

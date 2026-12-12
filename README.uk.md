@@ -21,6 +21,12 @@ PECETE підписує всі ваші застосунки з GitHub для к
 - **Страховка поза магазинами**. Obtainium, Scoop, Homebrew, AUR, AltStore, власний репозиторій F-Droid і дзеркала коду.
 - **Якість перед поданням**. Позначає ризиковані формулювання та прогалини доступності й пише політику конфіденційності за вашим реальним аудитом.
 
+## Знімки екрана і 27 мов
+
+[![PECETE](docs/film/pecete-uk.jpg)](docs/film/pecete-uk.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Почніть за три кроки
 
 1. Встановіть Node.js 24+ і GitHub CLI, потім виконайте gh auth login.

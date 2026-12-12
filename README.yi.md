@@ -21,6 +21,12 @@ PECETE אונטערשרײַבט אַלע אײַערע GitHub־אַפּס פֿא�
 - **אַ זיכערהײט־נעץ אױסער די קראָמען**. Obtainium, Scoop, Homebrew, AUR, AltStore, אײַער אײגענער F-Droid־רעפּאָזיטאָריום און קאָד־שפּיגלען.
 - **קװאַליטעט פֿאַר דער איבערשיקונג**. באַצייכנט ריזיקאָװע פֿאָרמולירונגען און פֿעלערן אין צוטריטלעכקײט, און שרײַבט אַ פּריװאַטקײט־פּאָליטיק לױט אײַער אמתן אױדיט.
 
+## עקראַן־בילדער און 27 שפּראַכן
+
+[![PECETE](docs/film/pecete-yi.jpg)](docs/film/pecete-yi.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## הײבט אָן אין דרײַ שריט
 
 1. אינסטאַלירט Node.js 24+ און GitHub CLI, דערנאָך לאָזט גיין gh auth login.

@@ -21,6 +21,12 @@ A PECETE minden GitHub-alkalmazásodat aláírja minden operációs rendszerre, 
 - **Biztonsági háló az áruházakon kívül**. Obtainium, Scoop, Homebrew, AUR, AltStore, saját F-Droid-tár és kódtükrök.
 - **Minőség a beküldés előtt**. Jelzi a kockázatos megfogalmazásokat és a hozzáférhetőségi hiányokat, és a valódi auditod alapján adatvédelmi tájékoztatót ír.
 
+## Képernyőképek és 27 nyelv
+
+[![PECETE](docs/film/pecete-hu.jpg)](docs/film/pecete-hu.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Indulás három lépésben
 
 1. Telepítsd a Node.js 24+ és a GitHub CLI eszközt, majd futtasd: gh auth login.

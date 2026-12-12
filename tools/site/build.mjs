@@ -67,6 +67,12 @@ ${t.le}
 
 ${CARDS.map((i) => `- **${t[`k${i}t`]}**. ${t[`k${i}d`]}`).join('\n')}
 
+## ${t.k6t}
+
+[![PECETE](docs/film/pecete-${code}.jpg)](docs/film/pecete-${code}.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## ${t.ss}
 
 1. ${t.p1}
@@ -167,6 +173,7 @@ ol.steps>li::before{content:counter(s);counter-increment:s;font:600 2.4rem/1 var
 ol.steps{counter-reset:s}ol.steps p{margin:6px 0 8px}ol.steps pre{grid-column:2}
 .honest{max-width:46rem;background:var(--sheet);border:1px solid var(--rule);border-inline-start:5px solid var(--ok);border-radius:8px;padding:6px clamp(18px,3vw,30px)}
 .honest ul{margin:0;padding:0;list-style:none}.honest li{padding:14px 0;border-bottom:1px solid var(--rule)}.honest li:last-child{border:0}
+video.film{display:block;width:100%;max-width:960px;aspect-ratio:16/9;background:#000;border-radius:12px;border:1px solid var(--rule);margin:0 0 20px}.shots{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.shots img{display:block;width:100%;height:auto;border-radius:8px;border:1px solid var(--rule)}.shots a{display:block}@media (max-width:820px){.shots{grid-template-columns:repeat(2,1fr)}}
 footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--mute);font-size:.95rem}
 footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 [dir=rtl] .seal{right:auto;left:-2%}[dir=rtl] .hint{right:auto;left:2%;text-align:left}
@@ -191,6 +198,9 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 <div class="ok" id="ok" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="oktxt" data-i="so">${esc(T.so)}</span></div>
 <div class="hint" id="hint" data-i="sh1">${esc(T.sh1)}</div></div>
 </div>
+<section aria-labelledby="h-fl"><h2 id="h-fl" data-i="k6t">${esc(T.k6t)}</h2>
+<video id="film" class="film" controls playsinline preload="none" poster="film/pecete-en.jpg" src="film/pecete-en.mp4" aria-label="${esc(T.ti)}"></video>
+<div class="shots">${['03','02','04','05','09','10'].map((n) => `<a href="shots/gui-${n}.png"><img loading="lazy" src="shots/gui-${n}.png" width="1280" height="800" alt=""></a>`).join('')}</div></section>
 <section aria-labelledby="h-do"><h2 id="h-do" data-i="sd">${esc(T.sd)}</h2><ul class="ledger">${CARDS.map(entry).join('')}</ul></section>
 <section aria-labelledby="h-st"><h2 id="h-st" data-i="ss">${esc(T.ss)}</h2><ol class="steps">
 <li><p data-i="p1">${esc(T.p1)}</p></li>
@@ -208,7 +218,7 @@ Object.keys(N).forEach(function(c){var o=document.createElement('option');o.valu
 function pick(){var u=new URLSearchParams(location.search).get('lang');if(u&&D[u])return u;try{var s=localStorage.getItem('pecete-lang');if(s&&D[s])return s}catch(e){}
 var l=(navigator.languages||[navigator.language||'en']);for(var i=0;i<l.length;i++){var b=String(l[i]).toLowerCase().split('-')[0];if(D[b])return b}return 'en'}
 function apply(c){var t=D[c];document.documentElement.lang=c;document.documentElement.dir=RTL[c]?'rtl':'ltr';sel.value=c;sel.setAttribute('aria-label',t.lg);
-document.querySelectorAll('[data-i]').forEach(function(e){var v=t[e.getAttribute('data-i')];if(v)e.textContent=v});document.title=t.ti;
+document.querySelectorAll('[data-i]').forEach(function(e){var v=t[e.getAttribute('data-i')];if(v)e.textContent=v});document.title=t.ti;var f=document.getElementById('film');if(f&&f.getAttribute('data-l')!==c){var was=!f.paused;f.setAttribute('data-l',c);f.poster='film/pecete-'+c+'.jpg';f.src='film/pecete-'+c+'.mp4';f.setAttribute('aria-label',t.ti);if(was)f.play().catch(function(){})};
 var m=document.querySelector('meta[name=description]');if(m)m.setAttribute('content',t.de)}
 sel.addEventListener('change',function(){apply(sel.value);try{localStorage.setItem('pecete-lang',sel.value)}catch(e){}
 try{var u=new URL(location.href);u.searchParams.set('lang',sel.value);history.replaceState(null,'',u)}catch(e){}});

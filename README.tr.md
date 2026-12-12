@@ -21,6 +21,12 @@ PECETE, tüm GitHub uygulamalarınızı her işletim sistemi için imzalar, sonr
 - **Mağazaların dışında güvenlik ağı**. Obtainium, Scoop, Homebrew, AUR, AltStore, kendi F-Droid deponuz ve kod aynaları.
 - **Göndermeden önce kalite**. Riskli ifadeleri ve erişilebilirlik eksiklerini işaretler, gerçek denetiminizden gizlilik politikası yazar.
 
+## Ekran görüntüleri ve 27 dil
+
+[![PECETE](docs/film/pecete-tr.jpg)](docs/film/pecete-tr.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Üç adımda başlayın
 
 1. Node.js 24+ ve GitHub CLI kurun, sonra gh auth login çalıştırın.

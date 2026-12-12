@@ -21,6 +21,12 @@ PECETE semnează toate aplicațiile tale de pe GitHub pentru fiecare sistem de o
 - **Plasă de siguranță în afara magazinelor**. Obtainium, Scoop, Homebrew, AUR, AltStore, propriul depozit F-Droid și oglinzi ale codului.
 - **Calitate înainte de trimitere**. Semnalează formulări riscante și lacune de accesibilitate și scrie politica de confidențialitate din auditul tău real.
 
+## Capturi de ecran și 27 de limbi
+
+[![PECETE](docs/film/pecete-ro.jpg)](docs/film/pecete-ro.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Pornește în trei pași
 
 1. Instalează Node.js 24+ și GitHub CLI, apoi rulează gh auth login.

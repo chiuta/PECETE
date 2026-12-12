@@ -21,6 +21,12 @@ O PECETE semninel savore tire aplikaciji andar o GitHub vaś sako operativno sis
 - **Sigurimasko jalo avri e dukjanendar**. Obtainium, Scoop, Homebrew, AUR, AltStore, tiro F-Droid depozito thaj ogliji e kodosko.
 - **Kvaliteta angla te bičhalel**. Sikavel riskosa lava thaj kanklipen pe accessibilitate thaj ramol politika e privatimasko andar o čačo audit.
 
+## Screenshotura thaj 27 chhiba
+
+[![PECETE](docs/film/pecete-rmy.jpg)](docs/film/pecete-rmy.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Cher ando trin hapi
 
 1. Instalin Node.js 24+ thaj GitHub CLI, pale kher gh auth login.

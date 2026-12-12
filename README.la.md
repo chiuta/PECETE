@@ -21,6 +21,12 @@ PECETE omnia tua programmata ex GitHub pro omni systemate operativo subscribit, 
 - **Rete salutis extra tabernas**. Obtainium, Scoop, Homebrew, AUR, AltStore, tuum proprium F-Droid repositorium et specula codicis.
 - **Qualitas ante missionem**. Verba periculosa et defectus accessibilitatis notat et ex vero tuo examine consilium privatitatis scribit.
 
+## Imagines screen et 27 linguae
+
+[![PECETE](docs/film/pecete-la.jpg)](docs/film/pecete-la.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Tribus gradibus incipe
 
 1. Node.js 24+ et GitHub CLI installa, deinde gh auth login age.

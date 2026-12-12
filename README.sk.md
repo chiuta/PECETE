@@ -21,6 +21,12 @@ PECETE podpíše všetky vaše aplikácie z GitHubu pre každý operačný syst�
 - **Záchranná sieť mimo obchodov**. Obtainium, Scoop, Homebrew, AUR, AltStore, vlastný repozitár F-Droid a zrkadlá kódu.
 - **Kvalita pred odoslaním**. Označí rizikové formulácie a medzery v prístupnosti a napíše zásady ochrany osobných údajov podľa vášho skutočného auditu.
 
+## Snímky obrazovky a 27 jazykov
+
+[![PECETE](docs/film/pecete-sk.jpg)](docs/film/pecete-sk.mp4)
+
+<p align="center"><img src="docs/shots/gui-03.png" width="49%" alt=""> <img src="docs/shots/gui-09.png" width="49%" alt=""></p>
+
 ## Začnite v troch krokoch
 
 1. Nainštalujte Node.js 24+ a GitHub CLI, potom spustite gh auth login.
