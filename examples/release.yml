@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copiază în depozitul aplicației ca .github/workflows/release.yml și adaptează pașii de build.
+name: release
+on:
+  push:
+    tags: ['v*']
+jobs:
+  build:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      # >>> pașii tăi de build aici (cargo build --release, gradle assembleRelease etc.) <<<
+      # macOS: semnare ad-hoc înainte de arhivare:  codesign --force --deep --sign - "target/release/APP"
+      - uses: actions/upload-artifact@v5
+        with:
+          name: build-${{ matrix.os }}
+          path: dist-${{ matrix.os }}/*
+  sign:
+    needs: build
+    uses: chiuta/PECETE/.github/workflows/pecete-sign.yml@main   # înlocuiește cu calea reală a depozitului
+    with:
+      artifact-pattern: 'build-*'
+    secrets: inherit

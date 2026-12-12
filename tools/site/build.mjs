@@ -1,0 +1,235 @@
+#!/usr/bin/env node
+// SPDX-License-Identifier: Apache-2.0
+// Construiește pagina de prezentare (docs/index.html) și README-urile în 27 de limbi din strings-a.mjs și strings-b.mjs.
+// Folosire: node tools/site/build.mjs [--site https://exemplu.ro/pecete/]
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { A } from './strings-a.mjs';
+import { B } from './strings-b.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const argv = process.argv.slice(2), opt = (n, d) => (argv.includes(n) ? argv[argv.indexOf(n) + 1] : d);
+const SITE = opt('--site', 'https://chiuta.github.io/pecete/').replace(/\/?$/, '/');
+const REPO = 'https://github.com/chiuta/pecete';
+const S = { ...A, ...B };
+export const LANGS = [
+  ['ro', 'Română'], ['en', 'English'], ['fr', 'Français'], ['it', 'Italiano'], ['es', 'Español'], ['pt', 'Português'], ['de', 'Deutsch'], ['hu', 'Magyar'],
+  ['uk', 'Українська'], ['ru', 'Русский'], ['bg', 'Български'], ['sr', 'Српски'], ['mk', 'Македонски'], ['pl', 'Polski'], ['cs', 'Čeština'], ['sk', 'Slovenčina'],
+  ['hr', 'Hrvatski'], ['sq', 'Shqip'], ['el', 'Ελληνικά'], ['hy', 'Հայերեն'], ['tr', 'Türkçe'], ['crh', 'Qırımtatarca'], ['rmy', 'Romani čhib'], ['rue', 'Русиньскый язык'],
+  ['yi', 'ייִדיש'], ['eo', 'Esperanto'], ['la', 'Latina'],
+];
+const RTL = new Set(['yi']);
+if (LANGS.length !== 27 || LANGS.some(([c]) => !S[c])) throw new Error('Lipsesc limbi');
+const KEYS = Object.keys(S.en);
+for (const [c] of LANGS) for (const k of KEYS) if (!S[c][k]) throw new Error(`Lipsește ${c}.${k}`);
+const esc = (s) => String(s).replace(/[&<>"]/g, (m) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[m]));
+const CMD = 'node pecete.mjs gui';
+const CLONE = `git clone ${REPO}.git && cd pecete && ${CMD}`;
+const CARDS = [1, 2, 3, 4, 5, 6, 7, 8];
+
+/* ---------- pecetea (SVG), folosită în site, în README și în imaginea de partajare ---------- */
+export function sealSvg({ size = 360, id = 's', ring = 'PECETE ✦ ED25519 ✦ PECETE ✦ ED25519 ✦ ' } = {}) {
+  const cx = 200, cy = 200, pts = [], N = 96;
+  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, r = 168 + 5.5 * Math.sin(a * 9 + 0.6) + 3 * Math.sin(a * 5 + 2) + 2 * Math.sin(a * 17); pts.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  let d = `M${pts[0].map((v) => v.toFixed(1)).join(' ')}`;
+  for (let i = 0; i < N; i++) { const p0 = pts[(i - 1 + N) % N], p1 = pts[i], p2 = pts[(i + 1) % N], p3 = pts[(i + 2) % N]; const c1 = [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], c2 = [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6]; d += `C${c1.map((v) => v.toFixed(1)).join(' ')} ${c2.map((v) => v.toFixed(1)).join(' ')} ${p2.map((v) => v.toFixed(1)).join(' ')}`; }
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="${size}" height="${size}" role="img" aria-label="PECETE"><defs>
+<radialGradient id="${id}w" cx="38%" cy="32%" r="80%"><stop offset="0" stop-color="#d4404f"/><stop offset=".55" stop-color="#a81d2d"/><stop offset="1" stop-color="#6e0f1b"/></radialGradient>
+<radialGradient id="${id}h" cx="30%" cy="25%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<path id="${id}r" d="M200 200m-122 0a122 122 0 1 1 244 0a122 122 0 1 1-244 0"/></defs>
+<path d="${d}Z" fill="url(#${id}w)"/><path d="${d}Z" fill="url(#${id}h)"/>
+<circle cx="200" cy="200" r="141" fill="none" stroke="#5a0b16" stroke-opacity=".55" stroke-width="3"/><circle cx="200" cy="200" r="144" fill="none" stroke="#f0a0a8" stroke-opacity=".35" stroke-width="2"/>
+<text font-family="Georgia,'Palatino Linotype',serif" font-size="27" font-weight="700" letter-spacing="3" fill="#5a0b16" fill-opacity=".7" transform="translate(1.2 1.6)"><textPath href="#${id}r" startOffset="0">${ring}</textPath></text>
+<text font-family="Georgia,'Palatino Linotype',serif" font-size="27" font-weight="700" letter-spacing="3" fill="#f6b8bf" fill-opacity=".85"><textPath href="#${id}r" startOffset="0">${ring}</textPath></text>
+<circle cx="200" cy="200" r="88" fill="none" stroke="#5a0b16" stroke-opacity=".5" stroke-width="3"/><circle cx="200" cy="200" r="91" fill="none" stroke="#f0a0a8" stroke-opacity=".3" stroke-width="2"/>
+<path d="M150 204l36 36 66-84" fill="none" stroke="#5a0b16" stroke-opacity=".7" stroke-width="22" stroke-linecap="round" stroke-linejoin="round" transform="translate(2 3)"/>
+<path d="M150 204l36 36 66-84" fill="none" stroke="#f9c9ce" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+}
+
+/* ---------- README ---------- */
+const switcher = (cur) => LANGS.map(([c, n]) => (c === cur ? `**${n}**` : `[${n}](${c === 'en' ? 'README.md' : `README.${c}.md`})`)).join(' · ');
+function readme(code) {
+  const t = S[code];
+  return `<p align="center"><img src="docs/seal.svg" width="148" alt="PECETE"></p>
+
+# PECETE
+
+**${t.tg}**
+
+${switcher(code)}
+
+${t.le}
+
+**[${t.c1}](${REPO}/archive/refs/heads/main.zip)** · [${t.c2}](MANUAL.md) · [${new URL(SITE).host}${new URL(SITE).pathname.replace(/\/$/, '')}](${SITE}?lang=${code})
+
+## ${t.sd}
+
+${CARDS.map((i) => `- **${t[`k${i}t`]}**. ${t[`k${i}d`]}`).join('\n')}
+
+## ${t.ss}
+
+1. ${t.p1}
+2. ${t.p2}
+   \`\`\`
+   ${CLONE}
+   \`\`\`
+3. ${t.p3}
+
+## ${t.sh}
+
+- ${t.h1}
+- ${t.h2}
+- ${t.h3}
+
+---
+
+${t.ft} [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+`;
+}
+
+/* ---------- pagina de prezentare ---------- */
+const ICON = {
+  1: '<path d="M3 16c3-7 5-10 7-10s1 9 4 9 3-4 7-4"/><path d="M3 21h18"/>',
+  2: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+  3: '<path d="M2 7c3-3 5 3 8 0s5 3 8 0 3 0 4-1M2 13c3-3 5 3 8 0s5 3 8 0 3 0 4-1M2 19c3-3 5 3 8 0s5 3 8 0 3 0 4-1"/>',
+  4: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  5: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  6: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M7 17l3-4 3 3 2-2 3 3"/>',
+  7: '<circle cx="5" cy="6" r="2.2"/><circle cx="19" cy="6" r="2.2"/><circle cx="12" cy="18" r="2.2"/><path d="M7 7l4 9M17 7l-4 9M7.2 6h9.6"/>',
+  8: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 5-5"/>',
+};
+const entry = (i) => `<li class="entry"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[i]}</svg><div><h3 data-i="k${i}t">${esc(S.en[`k${i}t`])}</h3><p data-i="k${i}d">${esc(S.en[`k${i}d`])}</p></div></li>`;
+const T = S.en;
+export function pageHtml() {
+  const data = JSON.stringify(Object.fromEntries(LANGS.map(([c]) => [c, S[c]]))).replace(/</g, '\\u003c');
+  const names = JSON.stringify(Object.fromEntries(LANGS)); 
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(T.ti)}</title>
+<meta name="description" content="${esc(T.de)}">
+<meta property="og:type" content="website"><meta property="og:title" content="${esc(T.ti)}"><meta property="og:description" content="${esc(T.de)}">
+<meta property="og:image" content="${SITE}og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="${SITE}og.png">
+<meta name="color-scheme" content="light dark"><meta name="theme-color" content="#a81d2d"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="seal.svg" type="image/svg+xml">
+<style>
+:root{--bg:#e9eef0;--sheet:#f7f9f9;--ink:#17232b;--mute:#4a5a64;--wax:#a81d2d;--wax2:#8a1523;--ok:#1b6f63;--rule:#c3cfd4;--code:#dde6e9;
+--serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua","Noto Serif",Georgia,serif;--sans:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans","Helvetica Neue",Arial,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#10171b;--sheet:#172025;--ink:#e6edf0;--mute:#9fb0b8;--wax:#e0505f;--wax2:#ee6c79;--ok:#55bba9;--rule:#2b3a42;--code:#0c1215}}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--wax)}a:hover{color:var(--wax2)}
+:focus-visible{outline:3px solid var(--wax);outline-offset:3px;border-radius:4px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 clamp(18px,4vw,40px)}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.word{font:700 1.35rem/1 var(--serif);letter-spacing:.04em;color:var(--ink);text-decoration:none}
+.lang{display:flex;align-items:center;gap:8px;color:var(--mute)}
+.lang svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.6}
+select{font:inherit;font-size:.95rem;color:var(--ink);background:var(--sheet);border:1px solid var(--rule);border-radius:8px;padding:8px 10px;max-width:46vw}
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(24px,5vw,72px);align-items:center;padding:clamp(24px,6vw,72px) 0 clamp(32px,6vw,80px)}
+h1{font:600 clamp(2.1rem,5.2vw,3.9rem)/1.06 var(--serif);letter-spacing:-.015em;margin:0 0 20px;text-wrap:balance}
+.lead{font-size:clamp(1.05rem,1.8vw,1.25rem);color:var(--mute);margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.btn{display:inline-block;font:600 1rem/1 var(--sans);padding:15px 22px;border-radius:10px;text-decoration:none;border:2px solid var(--wax)}
+.btn.p{background:var(--wax);color:#fff}.btn.p:hover{background:var(--wax2);border-color:var(--wax2);color:#fff}
+.btn.s{color:var(--wax);background:transparent}.btn.s:hover{background:color-mix(in srgb,var(--wax) 10%,transparent)}
+pre.cmd{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:10px;padding:14px 16px;font:.92rem/1.5 var(--mono);overflow-x:auto;user-select:all;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%}.hero>*{min-width:0}
+.stage{position:relative;justify-self:center;width:min(100%,420px);aspect-ratio:1/1.04}
+.doc{position:absolute;inset:12% 2% 0 2%;background:var(--sheet);border:1px solid var(--rule);border-radius:6px;box-shadow:0 18px 40px -22px rgba(0,0,0,.45);padding:9% 9% 0}
+.doc i{display:block;height:7px;border-radius:4px;background:var(--rule);margin:0 0 15px}.doc i:nth-child(2){width:86%}.doc i:nth-child(3){width:94%}.doc i:nth-child(4){width:62%}
+.sig{position:absolute;left:9%;right:36%;bottom:13%;border-top:1.5px solid var(--mute)}
+.sig svg{position:absolute;left:4%;bottom:2px;width:78%;height:56px;fill:none;stroke:var(--ink);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sig path{stroke-dasharray:420;stroke-dashoffset:420}
+.seal{position:absolute;right:-2%;top:0;width:62%;aspect-ratio:1;border:0;background:none;padding:0;cursor:pointer;filter:drop-shadow(0 14px 18px rgba(80,0,10,.35));transform:translateY(-34px) scale(1.12) rotate(-8deg);opacity:0;transition:transform .5s cubic-bezier(.2,.9,.2,1.2),filter .5s}
+.seal svg{width:100%;height:100%;display:block}
+.stage.on .seal,.stage.rest .seal{opacity:1}
+.stage.on .seal{transform:translateY(0) scale(1) rotate(-8deg);filter:drop-shadow(0 5px 6px rgba(80,0,10,.4))}
+.stage.rest .seal{transform:translateY(0) scale(1) rotate(-8deg);filter:drop-shadow(0 5px 6px rgba(80,0,10,.4))}
+.stage.on .sig path,.stage.rest .sig path{stroke-dashoffset:0;transition:stroke-dashoffset 1s ease .35s}
+.stage.rest .sig path{transition:none}
+.ok{position:absolute;left:3%;bottom:-2%;display:flex;align-items:center;gap:8px;color:var(--ok);font-weight:600;font-size:.98rem;opacity:0;transform:translateY(6px);transition:opacity .4s .9s,transform .4s .9s}
+.ok svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.stage.on .ok,.stage.rest .ok{opacity:1;transform:none}.stage.rest .ok{transition:none}
+.hint{position:absolute;right:2%;top:64%;font-size:.88rem;color:var(--mute);max-width:11em;text-align:right}
+section{padding:clamp(32px,5vw,64px) 0;border-top:1px solid var(--rule)}
+h2{font:600 clamp(1.5rem,3vw,2.1rem)/1.15 var(--serif);margin:0 0 28px;letter-spacing:-.01em}
+.ledger{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;column-gap:clamp(24px,5vw,72px)}
+.entry{display:flex;gap:16px;padding:20px 0;border-bottom:1px solid var(--rule)}
+.entry .ic{flex:none;width:32px;height:32px;margin-top:3px;fill:none;stroke:var(--wax);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.entry h3{font:600 1.18rem/1.25 var(--serif);margin:0 0 4px}.entry p{margin:0;color:var(--mute)}
+ol.steps{list-style:none;margin:0;padding:0;max-width:46rem}
+ol.steps>li{display:grid;grid-template-columns:3.2rem 1fr;gap:6px 14px;padding:0 0 22px;position:relative}
+ol.steps>li::before{content:counter(s);counter-increment:s;font:600 2.4rem/1 var(--serif);color:var(--wax)}
+ol.steps{counter-reset:s}ol.steps p{margin:6px 0 8px}ol.steps pre{grid-column:2}
+.honest{max-width:46rem;background:var(--sheet);border:1px solid var(--rule);border-inline-start:5px solid var(--ok);border-radius:8px;padding:6px clamp(18px,3vw,30px)}
+.honest ul{margin:0;padding:0;list-style:none}.honest li{padding:14px 0;border-bottom:1px solid var(--rule)}.honest li:last-child{border:0}
+footer{padding:36px 0 56px;border-top:1px solid var(--rule);color:var(--mute);font-size:.95rem}
+footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
+[dir=rtl] .seal{right:auto;left:-2%}[dir=rtl] .hint{right:auto;left:2%;text-align:left}
+@media (max-width:820px){.hero{grid-template-columns:1fr}.stage{order:-1;width:min(86%,340px)}.ledger{grid-template-columns:1fr}.stage{margin-bottom:34px}.hint{top:auto;bottom:-34px;right:4%;left:4%;text-align:center;max-width:none}.ok{bottom:-8px}[dir=rtl] .hint{left:4%;text-align:center}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="word" href="#top">PECETE</a><label class="lang"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg><select id="lang" aria-label="${esc(T.lg)}"></select></label></header>
+<main id="top">
+<div class="hero">
+<div>
+<h1 data-i="tg">${esc(T.tg)}</h1>
+<p class="lead" data-i="le">${esc(T.le)}</p>
+<div class="cta"><a class="btn p" href="${REPO}/archive/refs/heads/main.zip" data-i="c1">${esc(T.c1)}</a><a class="btn s" href="${REPO}/blob/main/MANUAL.md" data-i="c2">${esc(T.c2)}</a></div>
+<pre class="cmd" dir="ltr">${esc(CLONE)}</pre>
+</div>
+<div class="stage" id="stage"><div class="doc" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+<div class="sig" aria-hidden="true"><svg viewBox="0 0 160 56"><path d="M4 40c10-26 22-34 28-26 6 8-14 30-4 30 12 0 22-26 34-24 10 2-2 20 8 20 12 0 18-14 30-14 6 0 8 4 14 4"/></svg></div>
+<button class="seal" id="seal" type="button" aria-describedby="hint">${sealSvg({ size: 400, id: 'a' })}</button>
+<div class="ok" id="ok" role="status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12.5l5 5L20 6.5"/></svg><span id="oktxt" data-i="so">${esc(T.so)}</span></div>
+<div class="hint" id="hint" data-i="sh1">${esc(T.sh1)}</div></div>
+</div>
+<section aria-labelledby="h-do"><h2 id="h-do" data-i="sd">${esc(T.sd)}</h2><ul class="ledger">${CARDS.map(entry).join('')}</ul></section>
+<section aria-labelledby="h-st"><h2 id="h-st" data-i="ss">${esc(T.ss)}</h2><ol class="steps">
+<li><p data-i="p1">${esc(T.p1)}</p></li>
+<li><p data-i="p2">${esc(T.p2)}</p><pre class="cmd" dir="ltr">${esc(CMD)}</pre></li>
+<li><p data-i="p3">${esc(T.p3)}</p></li></ol></section>
+<section aria-labelledby="h-hn"><h2 id="h-hn" data-i="sh">${esc(T.sh)}</h2><div class="honest"><ul><li data-i="h1">${esc(T.h1)}</li><li data-i="h2">${esc(T.h2)}</li><li data-i="h3">${esc(T.h3)}</li></ul></div></section>
+</main>
+<footer><div data-i="ft">${esc(T.ft)}</div><div class="links"><a href="${REPO}">GitHub</a><a href="${REPO}/blob/main/MANUAL.md">MANUAL</a><a href="${REPO}/blob/main/LICENSE">Apache-2.0</a><a href="${REPO}/blob/main/SECURITY.md">SECURITY</a></div></footer>
+</div>
+<script type="application/json" id="i18n">${data}</script>
+<script>
+(function(){
+var D=JSON.parse(document.getElementById('i18n').textContent),N=${names},RTL={yi:1},sel=document.getElementById('lang'),st=document.getElementById('stage');
+Object.keys(N).forEach(function(c){var o=document.createElement('option');o.value=c;o.textContent=N[c];sel.appendChild(o)});
+function pick(){var u=new URLSearchParams(location.search).get('lang');if(u&&D[u])return u;try{var s=localStorage.getItem('pecete-lang');if(s&&D[s])return s}catch(e){}
+var l=(navigator.languages||[navigator.language||'en']);for(var i=0;i<l.length;i++){var b=String(l[i]).toLowerCase().split('-')[0];if(D[b])return b}return 'en'}
+function apply(c){var t=D[c];document.documentElement.lang=c;document.documentElement.dir=RTL[c]?'rtl':'ltr';sel.value=c;sel.setAttribute('aria-label',t.lg);
+document.querySelectorAll('[data-i]').forEach(function(e){var v=t[e.getAttribute('data-i')];if(v)e.textContent=v});document.title=t.ti;
+var m=document.querySelector('meta[name=description]');if(m)m.setAttribute('content',t.de)}
+sel.addEventListener('change',function(){apply(sel.value);try{localStorage.setItem('pecete-lang',sel.value)}catch(e){}
+try{var u=new URL(location.href);u.searchParams.set('lang',sel.value);history.replaceState(null,'',u)}catch(e){}});
+apply(pick());
+var rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function stamp(){st.classList.remove('on','rest');void st.offsetWidth;st.classList.add('on')}
+if(rm){st.classList.add('rest')}else{setTimeout(stamp,500)}
+document.getElementById('seal').addEventListener('click',function(){if(rm){st.classList.add('rest');return}st.classList.remove('on');void st.offsetWidth;setTimeout(stamp,60)});
+})();
+</script>
+</body>
+</html>
+`;
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  mkdirSync(join(root, 'docs'), { recursive: true });
+  writeFileSync(join(root, 'docs', 'index.html'), pageHtml());
+  writeFileSync(join(root, 'docs', 'seal.svg'), sealSvg({ size: 400, id: 'r' }));
+  writeFileSync(join(root, 'docs', '.nojekyll'), '');
+  writeFileSync(join(root, 'docs', 'robots.txt'), `User-agent: *\nAllow: /\n`);
+  for (const [c] of LANGS) writeFileSync(join(root, c === 'en' ? 'README.md' : `README.${c}.md`), readme(c));
+  console.log(`Gata: docs/index.html + ${LANGS.length} README-uri (site: ${SITE})`);
+}

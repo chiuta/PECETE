@@ -1,0 +1,47 @@
+# Generat de PECETE. Publică fiecare versiune în winget (Windows Package Manager). Gratuit.
+# Prima versiune a pachetului se trimite manual în microsoft/winget-pkgs; apoi acest workflow o actualizează.
+name: PECETE publish winget
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  winget:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      WINGET_TOKEN: ${{ secrets.WINGET_TOKEN }}
+      WINGET_ID: ${{ vars.WINGET_IDENTIFIER }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea winget
+        if: ${{ env.WINGET_TOKEN == '' || env.WINGET_ID == '' }}
+        run: echo "::notice::Setează secretul WINGET_TOKEN și variabila WINGET_IDENTIFIER ca să publici în winget."
+      - uses: vedantmgoyal9/winget-releaser@main
+        if: ${{ env.WINGET_TOKEN != '' && env.WINGET_ID != '' }}
+        with:
+          identifier: ${{ vars.WINGET_IDENTIFIER }}
+          release-tag: ${{ env.TAG }}
+          installers-regex: '\.(exe|msi|msix|zip)$'
+          token: ${{ secrets.WINGET_TOKEN }}

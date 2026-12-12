@@ -1,0 +1,67 @@
+# Generat de PECETE. Publică fișierul zip al extensiei în Chrome Web Store, Firefox Add-ons și Edge Add-ons prin API.
+# Doar actualizări: prima trimitere a fiecărei extensii se face manual în pagina magazinului. Pui doar secretele magazinelor dorite.
+# Fișierul din versiune trebuie să se potrivească cu *extension*.zip (sau altă formă, în variabila EXT_ASSET).
+name: PECETE publish extensions
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  extensions:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      EXT_ASSET: ${{ vars.EXT_ASSET || '*extension*.zip' }}
+      CHROME_ITEM: ${{ vars.CHROME_ITEM_ID }}
+      CHROME_SECRET: ${{ secrets.CHROME_CLIENT_SECRET }}
+      FIREFOX_ID: ${{ vars.FIREFOX_ADDON_ID }}
+      FIREFOX_SECRET: ${{ secrets.FIREFOX_API_SECRET }}
+      EDGE_ID: ${{ vars.EDGE_PRODUCT_ID }}
+      EDGE_KEY: ${{ secrets.EDGE_API_KEY }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/setup-node@v5
+        with: { node-version: '24' }
+      - name: Descarcă extensia și instalează wepub
+        run: |
+          mkdir -p pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p "$EXT_ASSET" -D pkg --clobber || true
+          ls pkg
+          npm install -g @iorate/wepub
+      - name: Chrome Web Store
+        if: ${{ env.CHROME_ITEM != '' && env.CHROME_SECRET != '' }}
+        run: |
+          f=$(ls pkg/*.zip | head -n1)
+          wepub chrome "$f" --publisher-id "${{ vars.CHROME_PUBLISHER_ID }}" --item-id "$CHROME_ITEM" \
+            --client-id "${{ secrets.CHROME_CLIENT_ID }}" --client-secret "$CHROME_SECRET" --refresh-token "${{ secrets.CHROME_REFRESH_TOKEN }}"
+      - name: Firefox Add-ons
+        if: ${{ env.FIREFOX_ID != '' && env.FIREFOX_SECRET != '' }}
+        run: |
+          f=$(ls pkg/*.zip | head -n1)
+          wepub firefox "$f" --addon-id "$FIREFOX_ID" --api-key "${{ secrets.FIREFOX_API_KEY }}" --api-secret "$FIREFOX_SECRET" --channel listed
+      - name: Edge Add-ons
+        if: ${{ env.EDGE_ID != '' && env.EDGE_KEY != '' }}
+        run: |
+          f=$(ls pkg/*.zip | head -n1)
+          wepub edge "$f" --product-id "$EDGE_ID" --client-id "${{ secrets.EDGE_CLIENT_ID }}" --api-key "$EDGE_KEY"

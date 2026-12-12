@@ -1,0 +1,60 @@
+# Generat de PECETE. Trimite pachetul MSIX al versiunii în Microsoft Store. Cont individual gratuit.
+# Ai nevoie de cel puțin o trimitere făcută manual în Partner Center. Actualizările prin GitHub Actions sunt acceptate de Microsoft doar pentru produse gratuite.
+name: PECETE publish Microsoft Store
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  store:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      MS_TENANT: ${{ secrets.AZURE_AD_TENANT_ID }}
+      MS_CLIENT: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+      MS_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+      MS_SELLER: ${{ secrets.SELLER_ID }}
+      MS_PRODUCT: ${{ vars.MSSTORE_PRODUCT_ID }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea Microsoft Store
+        if: ${{ env.MS_TENANT == '' || env.MS_CLIENT == '' || env.MS_SECRET == '' || env.MS_SELLER == '' || env.MS_PRODUCT == '' }}
+        run: echo "::notice::Setează secretele Azure/Partner Center și variabila MSSTORE_PRODUCT_ID."
+      - name: Descarcă MSIX
+        if: ${{ env.MS_PRODUCT != '' }}
+        shell: bash
+        run: |
+          mkdir -p pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.msix' -D pkg --clobber || true
+          ls pkg
+      - uses: microsoft/setup-msstore-cli@v1
+        if: ${{ env.MS_PRODUCT != '' && env.MS_SECRET != '' }}
+      - name: Publică în Store
+        if: ${{ env.MS_PRODUCT != '' && env.MS_SECRET != '' }}
+        shell: bash
+        run: |
+          f=$(ls pkg/*.msix 2>/dev/null | head -n1 || true)
+          if [ -z "$f" ]; then echo "::warning::Nu există .msix în versiune (rulează întâi workflow-ul PECETE msix)."; exit 0; fi
+          msstore reconfigure --tenantId "$MS_TENANT" --clientId "$MS_CLIENT" --clientSecret "$MS_SECRET" --sellerId "$MS_SELLER"
+          msstore publish "$f" -id "$MS_PRODUCT"

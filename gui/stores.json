@@ -1,0 +1,716 @@
+[
+ {
+  "id": "winget",
+  "name": "winget (Windows)",
+  "cost": "Gratuit",
+  "kinds": [
+   "rust",
+   "node",
+   "other"
+  ],
+  "level": "actualizări automate",
+  "templates": [
+   "winget.yml"
+  ],
+  "secrets": [
+   {
+    "name": "WINGET_TOKEN",
+    "label": "Token clasic GitHub cu scopul public_repo"
+   }
+  ],
+  "vars": [
+   {
+    "name": "WINGET_IDENTIFIER",
+    "label": "Identificator pachet",
+    "placeholder": "Alexio.NumeApp"
+   }
+  ],
+  "manual": [
+   "Fă fork microsoft/winget-pkgs în contul tău.",
+   "Prima versiune se trimite manual printr-un PR; după aceea workflow-ul o actualizează singur."
+  ],
+  "signup": "https://github.com/microsoft/winget-pkgs/fork",
+  "account": "cont GitHub; token clasic cu public_repo"
+ },
+ {
+  "id": "msstore",
+  "name": "Microsoft Store",
+  "cost": "Gratuit (cont individual)",
+  "kinds": [
+   "rust",
+   "node",
+   "other",
+   "html"
+  ],
+  "level": "actualizări automate, doar pentru aplicații gratuite",
+  "templates": [
+   "msix.yml",
+   "msstore.yml"
+  ],
+  "secrets": [
+   {
+    "name": "AZURE_AD_TENANT_ID",
+    "label": "Tenant ID (Azure AD)"
+   },
+   {
+    "name": "AZURE_AD_APPLICATION_CLIENT_ID",
+    "label": "Client ID"
+   },
+   {
+    "name": "AZURE_AD_APPLICATION_SECRET",
+    "label": "Client secret"
+   },
+   {
+    "name": "SELLER_ID",
+    "label": "Seller ID (Partner Center)"
+   }
+  ],
+  "vars": [
+   {
+    "name": "MSSTORE_PRODUCT_ID",
+    "label": "ID produs Store",
+    "placeholder": "9N..."
+   },
+   {
+    "name": "MSIX_IDENTITY_NAME",
+    "label": "Identity name",
+    "placeholder": "12345Alexio.NumeApp"
+   },
+   {
+    "name": "MSIX_PUBLISHER",
+    "label": "Publisher (CN=...)",
+    "placeholder": "CN=..."
+   },
+   {
+    "name": "MSIX_PUBLISHER_DISPLAY_NAME",
+    "label": "Nume afișat editor",
+    "placeholder": "Alexio"
+   }
+  ],
+  "manual": [
+   "Creează aplicația în Partner Center și rezervă numele; de acolo copiezi Identity name și Publisher.",
+   "Fă prima trimitere manual, apoi workflow-ul construiește MSIX-ul și îl trimite la fiecare versiune."
+  ],
+  "signup": "https://partner.microsoft.com/dashboard/registration",
+  "account": "cont Microsoft; verificare identitate; fără taxă pentru persoane fizice"
+ },
+ {
+  "id": "play",
+  "name": "Google Play",
+  "cost": "25 USD o singură dată",
+  "kinds": [
+   "android"
+  ],
+  "level": "actualizări automate",
+  "templates": [
+   "play.yml"
+  ],
+  "secrets": [
+   {
+    "name": "PLAY_SERVICE_ACCOUNT_JSON",
+    "label": "JSON cont de serviciu (tot conținutul)",
+    "multiline": true
+   }
+  ],
+  "vars": [
+   {
+    "name": "PLAY_PACKAGE_NAME",
+    "label": "Nume pachet",
+    "placeholder": "ro.chiuta.app"
+   },
+   {
+    "name": "PLAY_TRACK",
+    "label": "Canal (implicit internal)",
+    "placeholder": "internal"
+   }
+  ],
+  "manual": [
+   "Prima versiune se publică manual în Play Console.",
+   "Conturile personale noi trebuie să ruleze un test închis cu 12 testeri timp de 14 zile înainte de producție.",
+   "Fișierul din versiune trebuie să fie .aab."
+  ],
+  "signup": "https://play.google.com/console/signup",
+  "account": "cont Google; 25 USD; verificare identitate; cont personal nou: test închis cu 12 testeri, 14 zile"
+ },
+ {
+  "id": "appstore",
+  "name": "Apple App Store",
+  "cost": "99 USD pe an",
+  "kinds": [
+   "ios"
+  ],
+  "level": "actualizări automate către TestFlight",
+  "templates": [
+   "appstore.yml"
+  ],
+  "secrets": [
+   {
+    "name": "ASC_KEY_ID",
+    "label": "Key ID (App Store Connect API)"
+   },
+   {
+    "name": "ASC_ISSUER_ID",
+    "label": "Issuer ID"
+   },
+   {
+    "name": "ASC_PRIVATE_KEY",
+    "label": "Cheia privată .p8 (tot conținutul)",
+    "multiline": true
+   }
+  ],
+  "vars": [],
+  "manual": [
+   "Prima versiune se creează manual în App Store Connect.",
+   "Versiunea trebuie să conțină un fișier *appstore*.ipa semnat pentru distribuție."
+  ],
+  "signup": "https://developer.apple.com/programs/enroll/",
+  "account": "Apple ID cu 2FA; 99 USD/an; verificare identitate; pentru firmă, D-U-N-S"
+ },
+ {
+  "id": "altstore",
+  "name": "AltStore (iOS, gratuit)",
+  "cost": "Gratuit",
+  "kinds": [
+   "ios"
+  ],
+  "level": "complet automat",
+  "templates": [
+   "altstore.yml"
+  ],
+  "secrets": [],
+  "vars": [
+   {
+    "name": "IOS_BUNDLE_ID",
+    "label": "Bundle ID",
+    "placeholder": "ro.chiuta.app"
+   }
+  ],
+  "manual": [
+   "Utilizatorii adaugă în AltStore adresa https://raw.githubusercontent.com/OWNER/REPO/HEAD/.pecete/altstore.json.",
+   "Cu Apple ID gratuit, aplicația se reînnoiește la 7 zile prin AltStore sau SideStore."
+  ],
+  "signup": "https://altstore.io/",
+  "account": "Apple ID (gratuit) pentru sideload"
+ },
+ {
+  "id": "extensions",
+  "name": "Extensii: Chrome, Firefox, Edge",
+  "cost": "Firefox și Edge gratuite; Chrome cere o taxă unică",
+  "kinds": [
+   "extension"
+  ],
+  "level": "actualizări automate",
+  "templates": [
+   "extensions.yml"
+  ],
+  "secrets": [
+   {
+    "name": "CHROME_CLIENT_ID",
+    "label": "Chrome: client ID",
+    "optional": true
+   },
+   {
+    "name": "CHROME_CLIENT_SECRET",
+    "label": "Chrome: client secret",
+    "optional": true
+   },
+   {
+    "name": "CHROME_REFRESH_TOKEN",
+    "label": "Chrome: refresh token",
+    "optional": true
+   },
+   {
+    "name": "FIREFOX_API_KEY",
+    "label": "Firefox: API key",
+    "optional": true
+   },
+   {
+    "name": "FIREFOX_API_SECRET",
+    "label": "Firefox: API secret",
+    "optional": true
+   },
+   {
+    "name": "EDGE_CLIENT_ID",
+    "label": "Edge: client ID",
+    "optional": true
+   },
+   {
+    "name": "EDGE_API_KEY",
+    "label": "Edge: API key",
+    "optional": true
+   }
+  ],
+  "vars": [
+   {
+    "name": "CHROME_PUBLISHER_ID",
+    "label": "Chrome: publisher ID",
+    "optional": true
+   },
+   {
+    "name": "CHROME_ITEM_ID",
+    "label": "Chrome: item ID",
+    "optional": true
+   },
+   {
+    "name": "FIREFOX_ADDON_ID",
+    "label": "Firefox: add-on ID",
+    "optional": true
+   },
+   {
+    "name": "EDGE_PRODUCT_ID",
+    "label": "Edge: product ID",
+    "optional": true
+   },
+   {
+    "name": "EXT_ASSET",
+    "label": "Tipar fișier zip (implicit *extension*.zip)",
+    "optional": true
+   }
+  ],
+  "manual": [
+   "Doar extensiile existente se pot actualiza prin API; prima trimitere se face în pagina fiecărui magazin.",
+   "Completează doar magazinele pe care le folosești."
+  ],
+  "signup": "https://chromewebstore.google.com/devconsole",
+  "account": "Chrome: cont Google și taxă unică; Firefox: cont Mozilla; Edge: cont Microsoft Partner Center"
+ },
+ {
+  "id": "snap",
+  "name": "Snap Store (Linux)",
+  "cost": "Gratuit",
+  "kinds": [
+   "rust",
+   "node",
+   "other"
+  ],
+  "level": "complet automat",
+  "templates": [
+   "snap.yml"
+  ],
+  "secrets": [
+   {
+    "name": "SNAPCRAFT_STORE_CREDENTIALS",
+    "label": "Rezultatul comenzii snapcraft export-login",
+    "multiline": true
+   }
+  ],
+  "vars": [
+   {
+    "name": "SNAP_CHANNEL",
+    "label": "Canal (implicit stable)",
+    "placeholder": "stable",
+    "optional": true
+   }
+  ],
+  "manual": [
+   "Adaugă snap/snapcraft.yaml în depozit și rezervă numele cu snapcraft register."
+  ],
+  "signup": "https://snapcraft.io/account",
+  "account": "cont Ubuntu One"
+ },
+ {
+  "id": "flathub",
+  "name": "Flathub (Linux)",
+  "cost": "Gratuit",
+  "kinds": [
+   "rust",
+   "node",
+   "other"
+  ],
+  "level": "manual o dată, apoi automat",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Trimite manifestul într-un pull request către depozitul flathub/flathub.",
+   "După acceptare, Flathub verifică automat actualizările surselor dacă manifestul are x-checker-data."
+  ],
+  "signup": "https://github.com/flathub/flathub/wiki/App-Submission",
+  "account": "cont GitHub"
+ },
+ {
+  "id": "fdroid",
+  "name": "F-Droid (Android, gratuit)",
+  "cost": "Gratuit",
+  "kinds": [
+   "android"
+  ],
+  "level": "manual o dată, apoi automat (verificare zilnică a etichetelor)",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Aplicația trebuie să fie open source, fără dependențe nelibere (Firebase, GMS) și fără chei API proprii.",
+   "Fiecare versiune oficială are o etichetă git; păstrează aceeași schemă (v1.2.3).",
+   "Fă un merge request cu fișierul metadata/<id.pachet>.yml în fdroiddata, cu UpdateCheckMode: Tags. După aceea F-Droid verifică zilnic etichetele noi și construiește singur din sursă.",
+   "Fără build reproductibil, APK-ul e semnat cu cheia F-Droid, deci utilizatorii nu pot trece peste el de la un APK semnat de tine. Cu build reproductibil poți păstra semnătura ta.",
+   "Descrierile și capturile de ecran se iau din depozitul tău, în fastlane/metadata/android/."
+  ],
+  "signup": "https://gitlab.com/fdroid/fdroiddata",
+  "account": "cont GitLab"
+ },
+ {
+  "id": "pwabuilder",
+  "name": "PWABuilder (aplicații HTML)",
+  "cost": "Gratuit; magazinele cer conturile lor",
+  "kinds": [
+   "html"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Publică aplicația HTML la un URL public cu HTTPS și manifest web.",
+   "PWABuilder generează pachete pentru Microsoft Store, Google Play și App Store; apoi folosești magazinele de mai sus."
+  ],
+  "signup": "https://www.pwabuilder.com/",
+  "account": "fără cont"
+ },
+ {
+  "id": "galaxy",
+  "name": "Samsung Galaxy Store",
+  "cost": "Gratuit; cere statut de vânzător comercial",
+  "kinds": [
+   "android"
+  ],
+  "level": "actualizări automate prin pluginul fastlane galaxystore",
+  "templates": [
+   "galaxy.yml"
+  ],
+  "secrets": [
+   {
+    "name": "GALAXY_STORE_ACCESS_TOKEN",
+    "label": "Token de acces Content Publish API"
+   },
+   {
+    "name": "GALAXY_STORE_SERVICE_ACCOUNT_ID",
+    "label": "Service Account ID (Seller Portal > Assistance > API Service)"
+   }
+  ],
+  "vars": [
+   {
+    "name": "GALAXY_STORE_CONTENT_ID",
+    "label": "Content ID (12 cifre)",
+    "placeholder": "000007654321"
+   }
+  ],
+  "manual": [
+   "Creează contul Seller Portal și cere statutul de vânzător comercial, necesar și pentru aplicații gratuite.",
+   "API-ul nu poate înregistra aplicații noi: prima înregistrare și prima trimitere se fac în Seller Portal.",
+   "Tokenul de acces se poate pierde sau expira; reînnoiește secretul dacă trimiterea eșuează cu 401."
+  ],
+  "signup": "https://seller.samsungapps.com/",
+  "account": "cont Samsung; statut de vânzător comercial"
+ },
+ {
+  "id": "huawei",
+  "name": "Huawei AppGallery",
+  "cost": "Gratuit",
+  "kinds": [
+   "android"
+  ],
+  "level": "actualizări automate prin pluginul fastlane huawei_appgallery_connect",
+  "templates": [
+   "huawei.yml"
+  ],
+  "secrets": [
+   {
+    "name": "HUAWEI_CLIENT_ID",
+    "label": "Client ID (Connect API)"
+   },
+   {
+    "name": "HUAWEI_CLIENT_SECRET",
+    "label": "Client secret (Connect API)"
+   }
+  ],
+  "vars": [
+   {
+    "name": "HUAWEI_APP_ID",
+    "label": "App ID din AppGallery Connect",
+    "placeholder": "1xxxxxxxx"
+   }
+  ],
+  "manual": [
+   "Înregistrează-te ca dezvoltator Huawei și treci verificarea identității (individual sau firmă).",
+   "Creează aplicația și trimite prima versiune manual în AppGallery Connect.",
+   "Creează un API client: Users and permissions > API key > Connect API. Aplicațiile fără Google Mobile Services merg direct; cele care folosesc GMS trebuie adaptate la HMS."
+  ],
+  "signup": "https://developer.huawei.com/consumer/en/console",
+  "account": "cont Huawei ID; verificare identitate"
+ },
+ {
+  "id": "amazon",
+  "name": "Amazon Appstore (doar Fire OS și Vega OS)",
+  "cost": "Cont de dezvoltator gratuit",
+  "kinds": [
+   "android"
+  ],
+  "level": "API există, dar PECETE nu are workflow",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Amazon a oprit Appstore pentru telefoane și tablete Android; se mai pot publica doar aplicații pentru dispozitive Fire (Fire OS) și Vega OS.",
+   "Dacă ai aplicații pentru Fire TV sau tablete Fire: prima versiune se trimite în Developer Console; apoi App Submission API (profil de securitate, Login with Amazon) poate crea o ediție, încărca APK-ul și o confirma (commitEdit).",
+   "Nu am putut verifica rutele exacte ale API-ului, de aceea nu am generat workflow."
+  ],
+  "signup": "https://developer.amazon.com/",
+  "account": "cont Amazon; doar Fire OS și Vega OS"
+ },
+ {
+  "id": "izzy",
+  "name": "IzzyOnDroid (Android, gratuit)",
+  "cost": "Gratuit",
+  "kinds": [
+   "android"
+  ],
+  "level": "manual o dată, apoi automat din release-urile GitHub",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Depozit în stil F-Droid care ia APK-urile oficiale, semnate de tine, direct din release-urile GitHub.",
+   "Aplicația trebuie să fie open source; cere includerea prin trackerul de cereri al IzzyOnDroid.",
+   "Atașează la fiecare release un APK semnat; PECETE îl semnează deja cu cheia Android."
+  ],
+  "signup": "https://gitlab.com/IzzyOnDroid/repo",
+  "account": "cont GitLab"
+ },
+ {
+  "id": "obtainium",
+  "name": "Obtainium și magazine din release-uri GitHub",
+  "cost": "Gratuit",
+  "kinds": [
+   "android",
+   "rust",
+   "node",
+   "other"
+  ],
+  "level": "fără pași: funcționează din release-urile tale",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Utilizatorii adaugă adresa depozitului în Obtainium (Android) și primesc actualizări direct din release-urile GitHub.",
+   "Pune în numele fișierelor sistemul și arhitectura (de exemplu app-android-arm64.apk), la fel ca pentru scripturile PECETE.",
+   "Alte aplicații care citesc release-uri GitHub: Droid-ify și Neo Store (clienți F-Droid), Komi Store și GitHub Store (multiplatformă)."
+  ],
+  "signup": "https://obtainium.imranr.dev/",
+  "account": "fără cont"
+ },
+ {
+  "id": "aptoide",
+  "name": "Aptoide (Android, iOS în UE)",
+  "cost": "Gratuit",
+  "kinds": [
+   "android",
+   "ios"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Magazin alternativ mare; dezvoltatorii își încarcă aplicațiile în consola Aptoide.",
+   "Pentru iOS în UE există un magazin Aptoide separat; distribuția iOS în afara App Store trece prin termenii DMA ai Apple, cu cont Apple Developer."
+  ],
+  "signup": "https://www.aptoide.com/",
+  "account": "cont Aptoide"
+ },
+ {
+  "id": "altpal",
+  "name": "AltStore PAL, Epic Games Store, Onside (iOS în UE și Japonia)",
+  "cost": "Cont Apple Developer necesar",
+  "kinds": [
+   "ios"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Doar în UE și Japonia, conform DMA. Cota de piață a magazinelor alternative e sub 1% din distribuția iOS.",
+   "AltStore PAL găzduiește aplicațiile pe serverul dezvoltatorului și nu cere taxa pentru tehnologii de bază, datorită unui grant Epic.",
+   "Setapp Mobile s-a închis în februarie 2026."
+  ],
+  "signup": "https://altstore.io/",
+  "account": "cont Apple Developer"
+ },
+ {
+  "id": "pkgmgr",
+  "name": "Homebrew, Scoop, Chocolatey",
+  "cost": "Gratuit",
+  "kinds": [
+   "rust",
+   "node",
+   "other"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Scoop: un bucket e un depozit git propriu, fără moderare. Creează scoop-NUME cu un manifest JSON și activează autoupdate.",
+   "Homebrew: creează depozitul homebrew-NUME (tap); acțiunea Justintime50/homebrew-releaser sau GoReleaser actualizează formula, cu un token separat de GITHUB_TOKEN.",
+   "Chocolatey: publicare prin cheie API; pachetele trec prin moderare.",
+   "Un workflow care actualizează tap-ul sau bucket-ul poate fi adăugat la cerere."
+  ],
+  "signup": "https://github.com/Homebrew/brew",
+  "account": "cont GitHub"
+ },
+ {
+  "id": "itch",
+  "name": "itch.io (jocuri și aplicații)",
+  "cost": "Gratuit",
+  "kinds": [
+   "rust",
+   "html",
+   "android",
+   "node",
+   "other"
+  ],
+  "level": "actualizări automate cu butler",
+  "templates": [
+   "itch.yml"
+  ],
+  "secrets": [
+   {
+    "name": "BUTLER_API_KEY",
+    "label": "Cheia API itch.io"
+   }
+  ],
+  "vars": [
+   {
+    "name": "ITCH_TARGET",
+    "label": "Utilizator/joc",
+    "placeholder": "alexio/numejoc"
+   }
+  ],
+  "manual": [
+   "Creează pagina proiectului pe itch.io (fără aprobare); tu alegi partea platformei, de la 0% la 100%, implicit 10%, plus taxele de plată.",
+   "Primele fișiere pot fi trimise manual sau cu primul rulaj; după aceea workflow-ul trimite fiecare versiune pe canalul potrivit.",
+   "Jocurile HTML5 se trimit ca .zip cu index.html la rădăcină; bifează „This file will be played in the browser”."
+  ],
+  "signup": "https://itch.io/register",
+  "account": "cont itch.io"
+ },
+ {
+  "id": "steam",
+  "name": "Steam",
+  "cost": "100 USD per joc, returnat după 1.000 USD vânzări",
+  "kinds": [
+   "rust",
+   "html",
+   "other"
+  ],
+  "level": "manual o dată; încărcări automatizabile cu SteamCMD",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Plătești taxa Steam Direct per aplicație și treci verificarea de identitate și fiscală.",
+   "Încărcarea construcțiilor se face cu SteamCMD sau cu acțiunea game-ci/steam-deploy; cere un cont de build dedicat, iar autentificarea Steam Guard se face o dată local și se păstrează în secrete.",
+   "Nu am generat workflow, pentru că depinde de ID-urile de depot și de fișierele VDF ale fiecărui joc."
+  ],
+  "signup": "https://partner.steamgames.com/steamdirect",
+  "account": "cont Steam; 100 USD; verificare identitate și fiscală"
+ },
+ {
+  "id": "epic",
+  "name": "Epic Games Store",
+  "cost": "Se spune că nu are taxă de listare (sursele diferă); verifică în Epic Developer Portal",
+  "kinds": [
+   "rust",
+   "other"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Comision declarat de 12%, cu primul milion net per produs pe an fără comision, conform surselor din 2026.",
+   "Jocurile multiplayer trebuie să permită crossplay cu alte magazine.",
+   "Fără API public de încărcare folosit aici: trimiterea trece prin Developer Portal."
+  ],
+  "signup": "https://dev.epicgames.com/portal",
+  "account": "cont Epic"
+ },
+ {
+  "id": "gog",
+  "name": "GOG (fără DRM)",
+  "cost": "Fără taxă de listare; comision 30%",
+  "kinds": [
+   "rust",
+   "other"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Catalog curatoriat: trimiți jocul spre aprobare, nu se publică automat.",
+   "Toate jocurile sunt fără DRM, deci se potrivesc bine cu filosofia trade-free."
+  ],
+  "signup": "https://www.gog.com/indie",
+  "account": "cont GOG; aprobare"
+ },
+ {
+  "id": "gamejolt",
+  "name": "Game Jolt, Humble, CrazyGames, ID@Xbox",
+  "cost": "Gratuit sau pe aprobare",
+  "kinds": [
+   "html",
+   "rust",
+   "other"
+  ],
+  "level": "manual",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Game Jolt: încărcare gratuită din panoul de dezvoltator, bun pentru jocuri de fani și horror.",
+   "CrazyGames: portal pentru jocuri web, cu partea din reclame.",
+   "Humble: bundle-uri și chei, mai ales ca promovare ulterioară.",
+   "ID@Xbox: fără taxe de aplicare sau certificare; acceptarea nu e automată."
+  ],
+  "signup": "https://gamejolt.com/",
+  "account": "cont Game Jolt"
+ },
+ {
+  "id": "oem",
+  "name": "Xiaomi GetApps, OPPO, vivo, ONE Store, Cafe Bazaar, Tencent",
+  "cost": "Gratuit în general",
+  "kinds": [
+   "android"
+  ],
+  "level": "manual; fiecare are portal propriu",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Magazine ale producătorilor sau regionale, importante în Asia și în China, unde Google Play lipsește. Xiaomi GetApps declară peste 200 de milioane de utilizatori lunari.",
+   "Fiecare cere cont de dezvoltator, uneori cu verificare locală. Nu am cercetat API-urile lor, deci nu am generat workflow."
+  ],
+  "signup": "https://developer.mi.com/",
+  "account": "conturi separate la Xiaomi, OPPO, vivo și altele"
+ },
+ {
+  "id": "uptodown",
+  "name": "Uptodown, APKPure, APKMirror",
+  "cost": "Gratuit",
+  "kinds": [
+   "android"
+  ],
+  "level": "manual sau din sursa oficială",
+  "templates": [],
+  "secrets": [],
+  "vars": [],
+  "manual": [
+   "Distribuie fișiere APK; Uptodown spune că nu modifică fișierele. Ele sunt descărcări, nu magazine cu actualizări prin API.",
+   "Cea mai sigură pentru utilizatori rămâne propria ta pagină de release cu semnături PECETE."
+  ],
+  "signup": "https://developer.uptodown.com/",
+  "account": "cont Uptodown"
+ }
+]

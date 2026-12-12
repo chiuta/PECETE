@@ -1,0 +1,68 @@
+# Generat de PECETE. Creează sursa AltStore (.pecete/altstore.json) din fișierele .ipa ale versiunilor. Gratuit.
+# Utilizatorul adaugă în AltStore adresa: https://raw.githubusercontent.com/OWNER/REPO/HEAD/.pecete/altstore.json
+# iOS cu Apple ID gratuit reînnoiește aplicația la 7 zile prin AltStore/SideStore.
+name: PECETE publish AltStore
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  altstore:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      BUNDLE_ID: ${{ vars.IOS_BUNDLE_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with: { fetch-depth: 0 }
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Lipsește IOS_BUNDLE_ID
+        if: ${{ env.BUNDLE_ID == '' }}
+        run: echo "::notice::Setează variabila IOS_BUNDLE_ID (de ex. ro.chiuta.app)."
+      - name: Generează sursa AltStore
+        if: ${{ env.BUNDLE_ID != '' }}
+        run: |
+          mkdir -p .pecete
+          NAME="${GITHUB_REPOSITORY#*/}"
+          OWNER="${GITHUB_REPOSITORY%%/*}"
+          gh api "repos/$GITHUB_REPOSITORY/releases?per_page=20" > rel.json
+          jq --arg name "$NAME" --arg owner "$OWNER" --arg bid "$BUNDLE_ID" --arg repo "$GITHUB_REPOSITORY" '
+            [ .[] | select(.draft|not) | . as $r
+              | ($r.assets | map(select(.name|test("\\.ipa$"; "i")) | select(.name|test("appstore";"i")|not)) | first) as $a
+              | select($a != null)
+              | {version: ($r.tag_name|ltrimstr("v")), date: $r.published_at, downloadURL: $a.browser_download_url, size: $a.size, localizedDescription: ($r.body // "")} ] as $v
+            | { name: $name, identifier: ($bid + ".source"), apps: [{
+                name: $name, bundleIdentifier: $bid, developerName: $owner,
+                subtitle: $name, localizedDescription: $name,
+                iconURL: ("https://raw.githubusercontent.com/" + $repo + "/HEAD/.pecete/icon.png"),
+                versions: ($v | map({version: .version, date: .date, downloadURL: .downloadURL, size: .size, localizedDescription: .localizedDescription}))
+              }] }' rel.json > .pecete/altstore.json
+          jq '.apps[0].versions | length' .pecete/altstore.json
+      - name: Salvează sursa în depozit
+        if: ${{ env.BUNDLE_ID != '' }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .pecete/altstore.json
+          git diff --cached --quiet || (git commit -m "Actualizează sursa AltStore pentru $TAG" && git push)

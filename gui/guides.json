@@ -1,0 +1,55 @@
+{
+ "winget": {"pre": [
+  {"id":"fork","title":"Fă fork la depozitul winget-pkgs","text":"Deschide pagina de fork și creează copia în contul tău GitHub. Workflow-ul trimite actualizările prin ea.","link":"https://github.com/microsoft/winget-pkgs/fork","linkLabel":"Deschide fork"},
+  {"id":"token","title":"Creează un token clasic GitHub","text":"În Settings > Developer settings > Personal access tokens (classic) bifează doar scopul public_repo. Îl introduci mai jos ca WINGET_TOKEN."},
+  {"id":"first","title":"Trimite manual prima versiune a pachetului","text":"Acțiunea nu poate crea un pachet nou. Rulează o singură dată `wingetcreate new URL-ul-installerului` și trimite pull request-ul rezultat. După ce e acceptat, actualizările devin automate. Identificatorul are forma Editor.Aplicație."}]},
+ "msstore": {"pre": [
+  {"id":"center","title":"Înscrie-te în Partner Center","text":"Contul de dezvoltator individual este gratuit. Ai nevoie de un cont Microsoft și de verificarea identității.","link":"https://partner.microsoft.com/dashboard/registration","linkLabel":"Deschide Partner Center"},
+  {"id":"reserve","title":"Rezervă numele aplicației","text":"Creează o aplicație nouă în Partner Center și rezervă numele. De la „Product identity” copiezi Identity name, Publisher și Publisher display name; le introduci mai jos."},
+  {"id":"first","title":"Fă prima trimitere manual","text":"Prima versiune se încarcă din Partner Center: pachetul MSIX produs de workflow se descarcă din release. Completează descrierea, capturile de ecran, vârsta și politica de confidențialitate. Actualizările din GitHub Actions merg doar pentru aplicații gratuite."},
+  {"id":"azure","title":"Creează aplicația Azure AD pentru API","text":"În Partner Center, la Account settings > Users > Azure AD applications, asociază o aplicație și copiază Tenant ID, Client ID, Client secret și Seller ID. Le introduci mai jos."}]},
+ "play": {"pre": [
+  {"id":"console","title":"Creează contul Play Console","text":"Cost unic de 25 USD, cu verificare de identitate. Un cont personal nou are cerințe suplimentare de testare.","link":"https://play.google.com/console/signup","linkLabel":"Deschide Play Console"},
+  {"id":"app","title":"Creează aplicația și completează formularele","text":"Completează pagina din magazin, politica de confidențialitate, Data safety, clasificarea de conținut și țara țintă. Auditul PECETE verifică politica de confidențialitate și permisiunile sensibile."},
+  {"id":"test","title":"Rulează testul închis dacă e cerut","text":"Pentru un cont personal nou, Google cere un test închis cu cel puțin 12 testeri, opt-in continuu 14 zile, înainte de producție. Verifică cerința curentă în consolă."},
+  {"id":"first","title":"Încarcă prima versiune manual","text":"Prima versiune a fișierului .aab se încarcă din consolă. După aceea workflow-ul trimite versiunile noi prin API."},
+  {"id":"sa","title":"Creează contul de serviciu pentru API","text":"În Google Cloud creează un cont de serviciu, descarcă cheia JSON și acordă-i acces în Play Console, la Users and permissions. Conținutul JSON merge mai jos, în PLAY_SERVICE_ACCOUNT_JSON."}]},
+ "appstore": {"pre": [
+  {"id":"enroll","title":"Înscrie-te în Apple Developer Program","text":"Costă 99 USD pe an și cere un Apple ID cu autentificare în doi pași și verificare de identitate.","link":"https://developer.apple.com/programs/enroll/","linkLabel":"Deschide înscrierea"},
+  {"id":"app","title":"Creează aplicația în App Store Connect","text":"Prima versiune se creează manual: nume, bundle ID, capturi de ecran, App Privacy și clasificarea de vârstă. Auditul verifică PrivacyInfo.xcprivacy."},
+  {"id":"key","title":"Creează cheia API App Store Connect","text":"La Users and Access > Integrations > App Store Connect API generezi o cheie. Păstrezi Key ID, Issuer ID și fișierul .p8; descărcarea .p8 se poate face o singură dată."}]},
+ "altstore": {"pre": [
+  {"id":"ipa","title":"Atașează un .ipa la release","text":"Fișierul trebuie să fie un .ipa semnat pentru sideload, fără „appstore” în nume."},
+  {"id":"share","title":"Dă utilizatorilor adresa sursei","text":"După primul rulaj, sursa este .pecete/altstore.json din depozit; o adaugă în AltStore sau SideStore."}]},
+ "extensions": {"pre": [
+  {"id":"chrome","title":"Chrome Web Store: cont și prima trimitere","text":"Contul de dezvoltator cere o taxă unică. Încarci manual prima versiune; apoi creezi credențialele OAuth pentru API.","link":"https://chromewebstore.google.com/devconsole","linkLabel":"Deschide consola"},
+  {"id":"firefox","title":"Firefox Add-ons: cont și prima trimitere","text":"Creează contul Mozilla, trimite prima versiune manual și generează cheile API la „Manage API Keys”.","link":"https://addons.mozilla.org/developers/","linkLabel":"Deschide pagina dezvoltatorilor"},
+  {"id":"edge","title":"Edge Add-ons: cont și prima trimitere","text":"Folosește Partner Center; după prima trimitere activezi API-ul de publicare și copiezi Client ID și cheia API."}]},
+ "snap": {"pre": [
+  {"id":"account","title":"Creează contul Snapcraft și rezervă numele","text":"Rulează `snapcraft register NUME` o singură dată.","link":"https://snapcraft.io/account","linkLabel":"Deschide contul"},
+  {"id":"yaml","title":"Adaugă snap/snapcraft.yaml","text":"Fișierul descrie cum se construiește snap-ul. Fără el workflow-ul nu pornește."},
+  {"id":"login","title":"Exportă credențialele","text":"Rulează `snapcraft export-login --snaps=NUME --channels=stable,candidate -` și lipește rezultatul mai jos."}]},
+ "galaxy": {"pre": [
+  {"id":"seller","title":"Creează contul Seller Portal","text":"Ai nevoie de un cont Samsung și de statutul de vânzător comercial, cerut și pentru aplicații gratuite.","link":"https://seller.samsungapps.com/","linkLabel":"Deschide Seller Portal"},
+  {"id":"app","title":"Înregistrează aplicația și trimite prima versiune","text":"API-ul nu poate înregistra aplicații noi. Din portal copiezi Content ID (12 cifre)."},
+  {"id":"api","title":"Obține Service Account ID și tokenul de acces","text":"Din Seller Portal > Assistance > API Service creezi Service Account ID. Tokenul de acces se poate pierde sau expira; reînnoiește-l dacă trimiterea eșuează."}]},
+ "huawei": {"pre": [
+  {"id":"dev","title":"Înregistrează-te ca dezvoltator Huawei","text":"Creezi un Huawei ID și treci verificarea de identitate.","link":"https://developer.huawei.com/consumer/en/console","linkLabel":"Deschide AppGallery Connect"},
+  {"id":"app","title":"Creează aplicația și trimite prima versiune manual","text":"Alege tipul de pachet APK sau AAB. Aplicațiile care folosesc Google Mobile Services trebuie adaptate la HMS."},
+  {"id":"api","title":"Creează API client","text":"La Users and permissions > API key > Connect API creezi un client și copiezi Client ID și Client secret. App ID se află la My apps > App information."}]},
+ "itch": {"pre": [
+  {"id":"account","title":"Creează contul itch.io","text":"Înscrierea este gratuită.","link":"https://itch.io/register","linkLabel":"Deschide înscrierea"},
+  {"id":"page","title":"Creează pagina proiectului","text":"Din „Upload new project” alegi tipul (Downloadable sau HTML), prețul și partea platformei. Numele din adresă (utilizator/joc) merge mai jos în ITCH_TARGET."},
+  {"id":"key","title":"Generează cheia API","text":"La Settings > API keys creezi o cheie pentru butler; o introduci mai jos ca BUTLER_API_KEY.","link":"https://itch.io/user/settings/api-keys","linkLabel":"Deschide cheile API"}]},
+ "steam": {"pre": [
+  {"id":"direct","title":"Înscrie-te în Steam Direct și plătește taxa","text":"Taxa este de 100 USD per joc și se returnează după 1.000 USD în vânzări. Ai nevoie de verificare de identitate și date fiscale.","link":"https://partner.steamgames.com/steamdirect","linkLabel":"Deschide Steam Direct"},
+  {"id":"build","title":"Creează un cont de build dedicat","text":"În Steamworks adaugi un utilizator cu drepturi doar de încărcare. Autentificarea Steam Guard se face o dată local."},
+  {"id":"depot","title":"Configurează depot-urile și încărcarea","text":"Pentru fiecare platformă definești un depot și un fișier de build. Acțiunea game-ci/steam-deploy poate trimite apoi versiunile."}]},
+ "fdroid": {"pre": [
+  {"id":"gitlab","title":"Creează cont GitLab","text":"F-Droid își ține metadatele pe GitLab.","link":"https://gitlab.com/fdroid/fdroiddata","linkLabel":"Deschide fdroiddata"},
+  {"id":"tags","title":"Etichetează fiecare versiune cu git","text":"Folosește aceeași schemă (de exemplu v1.2.3) la fiecare versiune. F-Droid verifică zilnic etichetele noi."},
+  {"id":"mr","title":"Trimite merge request-ul cu metadatele","text":"Adaugă metadata/id.pachet.yml în fdroiddata, cu UpdateCheckMode: Tags. Aplicația trebuie să fie open source, fără dependențe Google."}]},
+ "flathub": {"pre": [
+  {"id":"manifest","title":"Scrie manifestul Flatpak","text":"Adaugă manifestul și fișierele .desktop și metainfo.xml. Auditul le verifică."},
+  {"id":"pr","title":"Trimite pull request-ul către flathub/flathub","text":"După acceptare, adaugă x-checker-data ca actualizările surselor să fie detectate singure.","link":"https://github.com/flathub/flathub/wiki/App-Submission","linkLabel":"Deschide ghidul de trimitere"}]}
+}

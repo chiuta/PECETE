@@ -1,0 +1,59 @@
+# Generat de PECETE. Trimite un .ipa semnat pentru App Store în TestFlight. Necesită Apple Developer Program (99 USD/an).
+# Prima versiune a aplicației se creează manual în App Store Connect. Fișierul din versiune trebuie să se potrivească cu *appstore*.ipa.
+name: PECETE publish App Store
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  appstore:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: macos-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea App Store Connect
+        if: ${{ env.ASC_KEY_ID == '' || env.ASC_ISSUER == '' || env.ASC_KEY == '' }}
+        run: echo "::notice::Setează secretele ASC_KEY_ID, ASC_ISSUER_ID și ASC_PRIVATE_KEY."
+      - name: Descarcă IPA
+        if: ${{ env.ASC_KEY != '' }}
+        shell: bash
+        run: |
+          mkdir -p pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*appstore*.ipa' -D pkg --clobber || true
+          ls pkg
+      - name: Găsește IPA
+        if: ${{ env.ASC_KEY != '' }}
+        shell: bash
+        run: echo "IPA_PATH=$(ls "$PWD"/pkg/*.ipa 2>/dev/null | head -n1)" >> "$GITHUB_ENV"
+      - uses: apple-actions/upload-testflight-build@v1
+        if: ${{ env.ASC_KEY != '' && env.IPA_PATH != '' }}
+        with:
+          app-path: ${{ env.IPA_PATH }}
+          issuer-id: ${{ secrets.ASC_ISSUER_ID }}
+          api-key-id: ${{ secrets.ASC_KEY_ID }}
+          api-private-key: ${{ secrets.ASC_PRIVATE_KEY }}

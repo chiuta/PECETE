@@ -1,0 +1,52 @@
+# Generat de PECETE. Construiește și publică snap-ul în Snap Store. Gratuit.
+# Necesită snap/snapcraft.yaml în depozit și numele rezervat (snapcraft register NUME).
+# Credențiale: snapcraft export-login --snaps=NUME --channels=stable,candidate - (rezultatul se pune în secretul SNAPCRAFT_STORE_CREDENTIALS).
+name: PECETE publish Snap Store
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  snap:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      SNAP_CREDS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v5
+        with: { ref: '${{ env.TAG }}' }
+      - name: Lipsește configurarea Snap
+        if: ${{ env.SNAP_CREDS == '' || hashFiles('snap/snapcraft.yaml') == '' }}
+        run: echo "::notice::Adaugă snap/snapcraft.yaml și secretul SNAPCRAFT_STORE_CREDENTIALS."
+      - uses: snapcore/action-build@v1
+        id: build
+        if: ${{ env.SNAP_CREDS != '' && hashFiles('snap/snapcraft.yaml') != '' }}
+      - uses: snapcore/action-publish@v1
+        if: ${{ env.SNAP_CREDS != '' && hashFiles('snap/snapcraft.yaml') != '' }}
+        env:
+          SNAPCRAFT_STORE_CREDENTIALS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
+        with:
+          snap: ${{ steps.build.outputs.snap }}
+          release: ${{ vars.SNAP_CHANNEL || 'stable' }}

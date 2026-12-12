@@ -1,0 +1,79 @@
+# Generat de PECETE. Trimite APK/AAB-ul versiunii în Samsung Galaxy Store prin pluginul fastlane galaxystore.
+# Necesită cont Seller Portal cu statut de vânzător comercial (cerut și pentru aplicații gratuite) și aplicația înregistrată manual.
+# Atenție: tokenul de acces Samsung poate expira; dacă trimiterea eșuează cu 401, generează unul nou și actualizează secretul.
+name: PECETE publish Galaxy Store
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  galaxy:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      GS_TOKEN: ${{ secrets.GALAXY_STORE_ACCESS_TOKEN }}
+      GS_SERVICE: ${{ secrets.GALAXY_STORE_SERVICE_ACCOUNT_ID }}
+      GS_CONTENT: ${{ vars.GALAXY_STORE_CONTENT_ID }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea Galaxy Store
+        if: ${{ env.GS_TOKEN == '' || env.GS_SERVICE == '' || env.GS_CONTENT == '' }}
+        run: echo "::notice::Setează GALAXY_STORE_ACCESS_TOKEN, GALAXY_STORE_SERVICE_ACCOUNT_ID și variabila GALAXY_STORE_CONTENT_ID."
+      - name: Descarcă pachetul
+        if: ${{ env.GS_TOKEN != '' && env.GS_SERVICE != '' && env.GS_CONTENT != '' }}
+        run: |
+          mkdir -p pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.aab' -D pkg --clobber || gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.apk' -D pkg --clobber || true
+          ls pkg
+      - uses: ruby/setup-ruby@v1
+        if: ${{ env.GS_TOKEN != '' && env.GS_SERVICE != '' && env.GS_CONTENT != '' }}
+        with: { ruby-version: '3.3' }
+      - name: Trimite în Galaxy Store
+        if: ${{ env.GS_TOKEN != '' && env.GS_SERVICE != '' && env.GS_CONTENT != '' }}
+        run: |
+          f=$(ls pkg/*.aab pkg/*.apk 2>/dev/null | head -n1 || true)
+          if [ -z "$f" ]; then echo "::warning::Nu există .aab sau .apk în versiune."; exit 0; fi
+          mkdir -p gs/fastlane && cd gs
+          printf "source 'https://rubygems.org'\ngem 'fastlane'\ngem 'fastlane-plugin-galaxystore'\n" > Gemfile
+          printf "gem 'fastlane-plugin-galaxystore'\n" > fastlane/Pluginfile
+          cat > fastlane/Fastfile <<'RB'
+          default_platform(:android)
+          platform :android do
+            lane :galaxy_upload do |options|
+              galaxy_store_upload_apk(
+                access_token: ENV["GS_TOKEN"],
+                service_account_id: ENV["GS_SERVICE"],
+                content_id: ENV["GS_CONTENT"],
+                apk_path: options[:path],
+                gms: "N"
+              )
+              galaxy_store_submit_app(
+                access_token: ENV["GS_TOKEN"],
+                service_account_id: ENV["GS_SERVICE"],
+                content_id: ENV["GS_CONTENT"]
+              )
+            end
+          end
+          RB
+          bundle install
+          bundle exec fastlane android galaxy_upload path:"$GITHUB_WORKSPACE/$f"

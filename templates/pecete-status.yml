@@ -1,0 +1,39 @@
+# Generat de PECETE. Citește starea aplicației în magazine, cu secretele deja salvate în depozit.
+# Nu publică și nu modifică nimic: face doar cereri de citire și încarcă rezultatul ca fișier.
+# SPDX-License-Identifier: Apache-2.0
+name: PECETE status
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  status:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: '24' }
+      - name: Citește starea din magazine
+        env:
+          PLAY_ID: ${{ vars.PLAY_PACKAGE_NAME }}
+          IOS_ID: ${{ vars.IOS_BUNDLE_ID }}
+          MS_ID: ${{ vars.MSSTORE_PRODUCT_ID }}
+          HUAWEI_ID: ${{ vars.HUAWEI_APP_ID }}
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+          MS_TENANT_ID: ${{ secrets.AZURE_AD_TENANT_ID }}
+          MS_CLIENT_ID: ${{ secrets.AZURE_AD_APPLICATION_CLIENT_ID }}
+          MS_CLIENT_SECRET: ${{ secrets.AZURE_AD_APPLICATION_SECRET }}
+          HUAWEI_CLIENT_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+          HUAWEI_CLIENT_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+        run: |
+          IDS=$(jq -nc --arg play "$PLAY_ID" --arg appstore "$IOS_ID" --arg msstore "$MS_ID" --arg huawei "$HUAWEI_ID" \
+            '{play:$play,appstore:$appstore,msstore:$msstore,huawei:$huawei} | with_entries(select(.value != ""))')
+          echo "Magazine verificate: $(echo "$IDS" | jq -r 'keys | join(", ")')"
+          PECETE_STATUS_RUN=1 IDS_JSON="$IDS" node .pecete/status.mjs > /dev/null
+      - uses: actions/upload-artifact@v5
+        with:
+          name: pecete-status
+          path: status.json

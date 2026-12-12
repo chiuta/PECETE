@@ -1,0 +1,60 @@
+# Generat de PECETE. Trimite APK/AAB-ul versiunii în Huawei AppGallery prin pluginul fastlane huawei_appgallery_connect.
+# Prima versiune se creează manual în AppGallery Connect (necesită cont Huawei Developer verificat).
+# API client: AppGallery Connect > Users and permissions > API key > Connect API.
+name: PECETE publish Huawei AppGallery
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  huawei:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      HW_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
+      HW_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
+      HW_APP: ${{ vars.HUAWEI_APP_ID }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea Huawei
+        if: ${{ env.HW_ID == '' || env.HW_SECRET == '' || env.HW_APP == '' }}
+        run: echo "::notice::Setează HUAWEI_CLIENT_ID, HUAWEI_CLIENT_SECRET și variabila HUAWEI_APP_ID."
+      - name: Descarcă pachetul
+        if: ${{ env.HW_ID != '' && env.HW_SECRET != '' && env.HW_APP != '' }}
+        run: |
+          mkdir -p pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.aab' -D pkg --clobber || gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.apk' -D pkg --clobber || true
+          ls pkg
+      - uses: ruby/setup-ruby@v1
+        if: ${{ env.HW_ID != '' && env.HW_SECRET != '' && env.HW_APP != '' }}
+        with: { ruby-version: '3.3' }
+      - name: Publică în AppGallery
+        if: ${{ env.HW_ID != '' && env.HW_SECRET != '' && env.HW_APP != '' }}
+        run: |
+          f=$(ls pkg/*.aab pkg/*.apk 2>/dev/null | head -n1 || true)
+          if [ -z "$f" ]; then echo "::warning::Nu există .aab sau .apk în versiune."; exit 0; fi
+          gem install fastlane --no-document
+          mkdir -p hw && cd hw
+          printf "source 'https://rubygems.org'\ngem 'fastlane'\ngem 'fastlane-plugin-huawei_appgallery_connect'\n" > Gemfile
+          bundle install
+          bundle exec fastlane run huawei_appgallery_connect client_id:"$HW_ID" client_secret:"$HW_SECRET" app_id:"$HW_APP" apk_path:"$GITHUB_WORKSPACE/$f" submit_for_review:true

@@ -1,0 +1,73 @@
+# Generat de PECETE. Trimite fișierele versiunii pe itch.io cu butler: Windows, Linux, macOS, Android și HTML5. Gratuit.
+# Pagina proiectului se creează manual pe itch.io; butler face doar actualizările. Cheia API: itch.io/user/settings/api-keys.
+# Numele fișierelor trebuie să conțină sistemul (windows, linux, macos/osx/darwin), .apk pentru Android sau "web"/"html5" pentru HTML5 în .zip.
+name: PECETE publish itch.io
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  itch:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+      ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea itch.io
+        if: ${{ env.BUTLER_API_KEY == '' || env.ITCH_TARGET == '' }}
+        run: echo "::notice::Setează secretul BUTLER_API_KEY și variabila ITCH_TARGET (utilizator/joc)."
+      - name: Instalează butler
+        if: ${{ env.BUTLER_API_KEY != '' && env.ITCH_TARGET != '' }}
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$HOME/butler"
+          chmod +x "$HOME/butler/butler"
+          echo "$HOME/butler" >> "$GITHUB_PATH"
+      - name: Trimite pe itch.io
+        if: ${{ env.BUTLER_API_KEY != '' && env.ITCH_TARGET != '' }}
+        run: |
+          mkdir -p pkg && cd pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" --clobber -p '*' || true
+          VERSION="${TAG#v}"
+          pushed=0
+          for f in *; do
+            [ -f "$f" ] || continue
+            case "$f" in SHA256SUMS*|PECETE.json|pecete.pub|*.sigstore*|*.bundle) continue;; esac
+            lower=$(echo "$f" | tr 'A-Z' 'a-z')
+            ch=""
+            case "$lower" in
+              *android*|*.apk) ch=android;;
+              *windows*|*win64*|*win32*|*.exe|*.msi) ch=windows;;
+              *macos*|*darwin*|*osx*|*.dmg) ch=osx;;
+              *linux*|*.appimage) ch=linux;;
+              *web*.zip|*html5*.zip) ch=html5;;
+            esac
+            if [ -n "$ch" ]; then
+              echo "→ $f pe canalul $ch"
+              butler push "$f" "$ITCH_TARGET:$ch" --userversion "$VERSION"
+              pushed=$((pushed+1))
+            fi
+          done
+          echo "Trimise: $pushed"

@@ -1,0 +1,66 @@
+# Generat de PECETE. Trimite fișierul .aab al versiunii în Google Play prin API.
+# Prima versiune se publică manual în Play Console. Conturile personale noi cer un test închis cu 12 testeri, 14 zile, înainte de producție.
+name: PECETE publish Google Play
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: read
+jobs:
+  play:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      PLAY_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+      PLAY_PKG: ${{ vars.PLAY_PACKAGE_NAME }}
+      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+    steps:
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea Google Play
+        if: ${{ env.PLAY_JSON == '' || env.PLAY_PKG == '' }}
+        run: echo "::notice::Setează secretul PLAY_SERVICE_ACCOUNT_JSON și variabila PLAY_PACKAGE_NAME."
+      - name: Descarcă AAB
+        if: ${{ env.PLAY_JSON != '' && env.PLAY_PKG != '' }}
+        run: |
+          mkdir -p pkg
+          gh release download "$TAG" -R "$GITHUB_REPOSITORY" -p '*.aab' -D pkg --clobber || true
+          ls pkg
+      - name: Semnează AAB cu cheia de încărcare
+        if: ${{ env.PLAY_JSON != '' && env.PLAY_PKG != '' && env.ANDROID_KEYSTORE_B64 != '' }}
+        env:
+          KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+        run: |
+          echo "$ANDROID_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          for f in pkg/*.aab; do
+            [ -f "$f" ] && jarsigner -sigalg SHA256withRSA -digestalg SHA-256 -keystore "$RUNNER_TEMP/release.jks" -storepass "$KS_PASS" "$f" "$KS_ALIAS"
+          done
+          rm -f "$RUNNER_TEMP/release.jks"
+      - uses: r0adkll/upload-google-play@v1
+        if: ${{ env.PLAY_JSON != '' && env.PLAY_PKG != '' && hashFiles('pkg/*.aab') != '' }}
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ vars.PLAY_PACKAGE_NAME }}
+          releaseFiles: pkg/*.aab
+          track: ${{ vars.PLAY_TRACK || 'internal' }}
+          status: ${{ vars.PLAY_STATUS || 'completed' }}

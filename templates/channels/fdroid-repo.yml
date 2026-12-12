@@ -1,0 +1,48 @@
+# Generat de PECETE. Construiește un depozit F-Droid propriu din APK-urile versiunilor și îl publică pe GitHub Pages.
+# Cheia depozitului (nu cheia APK-urilor) se pune în secretele FDROID_KEYSTORE_B64, FDROID_KEYSTORE_PASS.
+# SPDX-License-Identifier: Apache-2.0
+name: PECETE F-Droid repo
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pecete-fdroid-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      KS_B64: ${{ secrets.FDROID_KEYSTORE_B64 }}
+      KS_PASS: ${{ secrets.FDROID_KEYSTORE_PASS }}
+    steps:
+      - uses: actions/setup-python@v6
+        with: { python-version: '3.13' }
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '21' }
+      - name: Pregătește depozitul
+        run: |
+          if [ -z "$KS_B64" ] || [ -z "$KS_PASS" ]; then echo "Lipsesc secretele FDROID_KEYSTORE_B64 și FDROID_KEYSTORE_PASS."; exit 1; fi
+          pip install fdroidserver
+          mkdir -p fdroid/repo && cd fdroid
+          echo "$KS_B64" | base64 -d > keystore.jks
+          cat > config.yml <<CFG
+          repo_url: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/repo
+          repo_name: ${{ github.repository_owner }}
+          repo_description: Depozit F-Droid propriu, generat de PECETE.
+          keystore: keystore.jks
+          repo_keyalias: repo
+          keystorepass: $KS_PASS
+          keypass: $KS_PASS
+          CFG
+          gh release download --repo "${{ github.repository }}" --pattern '*.apk' --dir repo || true
+          fdroid update --create-metadata
+          rm -f keystore.jks config.yml
+      - uses: actions/upload-pages-artifact@v4
+        with: { path: fdroid }
+      - uses: actions/deploy-pages@v4

@@ -1,0 +1,14 @@
+import assert from 'node:assert'; import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { fingerprint, compare, nativeSignals } from '../similarity.mjs';
+rmSync('/tmp/pecete-test-sim',{recursive:true,force:true});
+const tpl=Array.from({length:120},(_,i)=>`.card-${i} { margin: ${i}px; padding: 8px 12px; color: #223344; }`).join('\n');
+const body=(n)=>Array.from({length:150},(_,i)=>`function app${n}_feature${i}(x){ return x*${i+n*7}+${n}; } // unic ${n}`).join('\n');
+const mk=(name,shared,uniq,readme,native='')=>{mkdirSync('/tmp/pecete-test-sim/'+name,{recursive:true});writeFileSync(`/tmp/pecete-test-sim/${name}/index.html`,`<html><style>${shared?tpl:''}</style><script>${body(uniq)}${native}</script></html>`);writeFileSync(`/tmp/pecete-test-sim/${name}/README.md`,readme)};
+const same='Aplicatie offline pentru calcul astrologic cu hărți și tabele detaliate pentru utilizatori pasionați de astronomie și calendar';
+mk('A',1,1,same); mk('B',1,2,same); mk('C',0,3,'Un joc de strategie pe ture cu hartă hexagonală, unități și tehnologii noi pentru doi jucători locali','if(navigator.serviceWorker){navigator.serviceWorker.register("sw.js")} indexedDB.open("x"); new Notification("a"); navigator.clipboard.writeText("x")');
+mk('D',1,4,same); mk('E',1,5,same); mk('F',1,6,same);
+const fps={}; for(const n of 'ABCDEF') fps[n]=fingerprint('/tmp/pecete-test-sim/'+n);
+const r=compare(fps); console.log(r.pairs.slice(0,3)); console.log(Object.fromEntries(Object.entries(r.per).map(([k,v])=>[k,[v.max,+v.common.toFixed(2)]])));
+assert.ok(r.per.A.max>=0.5,'A foarte asemanatoare cu B (sablon + README)'); assert.ok(r.per.C.max<0.35,'C distincta'); assert.ok(r.per.A.common>0.3,'sablon comun detectat');
+assert.ok(fps.C.native.length>=3); assert.equal(fps.A.native.length,0); console.log('semnale native C:',fps.C.native);
+console.log('asemanare: OK');

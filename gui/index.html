@@ -1,0 +1,1130 @@
+<!doctype html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PECETE · semnare pentru toate aplicațiile</title>
+<style>
+:root{
+  --ink:#0f1b2e; --panel:#16253d; --raise:#1d3050; --line:#2c4066; --text:#e9edf4; --muted:#a2b0c8;
+  --wax:#c8394f; --wax-d:#a62d41; --wax-text:#fff; --ok:#6cc79a; --warn:#e3b45c; --focus:#8fb8ff;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --mono:ui-monospace,"Cascadia Code","SF Mono",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:light){
+  :root{--ink:#eef1f5; --panel:#fff; --raise:#f4f6fa; --line:#cfd7e4; --text:#14233a; --muted:#56657f;
+    --wax:#b02a41; --wax-d:#8f2034; --ok:#17734a; --warn:#8a5a00; --focus:#1f5fd1}
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--ink);color:var(--text);font:16px/1.5 var(--sans);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:6px}
+.app{display:grid;grid-template-columns:272px 1fr;min-height:100%}
+/* rail */
+.rail{background:var(--panel);border-right:1px solid var(--line);padding:28px 22px;display:flex;flex-direction:column;gap:28px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:14px}
+.brand b{font:600 26px/1 var(--serif);letter-spacing:.02em}
+.brand small{display:block;color:var(--muted);font-size:13px;margin-top:4px}
+#seal{width:64px;height:64px;flex:none;filter:drop-shadow(0 4px 8px rgba(0,0,0,.35))}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.steps button{width:100%;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:center;text-align:left;
+  background:none;border:1px solid transparent;border-radius:10px;padding:10px 12px;cursor:pointer}
+.steps button:hover{background:var(--raise)}
+.steps button[aria-current=step]{background:var(--raise);border-color:var(--line)}
+.dot{width:30px;height:30px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font:600 14px var(--sans);color:var(--muted)}
+.done .dot{background:var(--ok);border-color:var(--ok);color:#06210f}
+[aria-current=step] .dot{border-color:var(--wax);color:var(--text)}
+.steps span.l{font-weight:600}
+.steps span.s{display:block;font-size:13px;color:var(--muted)}
+.rail footer{margin-top:auto;font-size:13px;color:var(--muted)}
+/* main */
+main{padding:40px min(5vw,64px) 140px;max-width:1040px;width:100%}
+h1{font:600 clamp(28px,3.4vw,40px)/1.15 var(--serif);margin:0 0 10px;letter-spacing:-.005em}
+.lead{color:var(--muted);max-width:62ch;margin:0 0 28px}
+section[hidden]{display:none}
+.expl{margin:6px 0 12px;border-left:3px solid var(--line);padding:2px 0 2px 12px}.expl summary{cursor:pointer;font-weight:600;font-size:14px;color:var(--muted)}.expl p{margin:8px 0;font-size:14px;max-width:70ch}.opt{display:block;margin:12px 0}.opt>input{margin-right:6px}.opt .expl{margin-left:24px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+.box h2{font:600 19px var(--serif);margin:0 0 6px}
+.box p{margin:6px 0 14px;color:var(--muted);max-width:66ch}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn{background:var(--wax);color:var(--wax-text);border:0;border-radius:10px;padding:11px 18px;font-weight:600;cursor:pointer}
+.btn:hover{background:var(--wax-d)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.quiet{background:transparent;color:var(--text);border:1px solid var(--line)}
+.btn.quiet:hover{background:var(--raise)}
+.ok{color:var(--ok);font-weight:600}
+.bad{color:var(--warn);font-weight:600}
+code,.mono{font:13px/1.5 var(--mono)}
+.cmd{display:flex;gap:10px;align-items:center;background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:10px 0;overflow:auto}
+.cmd code{flex:1;white-space:pre}
+pre.pub{background:var(--ink);border:1px solid var(--line);border-radius:10px;padding:12px;margin:10px 0;overflow:auto;font:12.5px/1.45 var(--mono)}
+.note{border-left:3px solid var(--warn);padding:6px 12px;color:var(--text);background:var(--raise);border-radius:0 8px 8px 0;margin:12px 0}
+/* repos */
+.tools{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.tools input[type=text],.tools select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-width:0}
+.tools input.q{flex:1;min-width:180px}
+.list{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel)}
+.item{display:grid;grid-template-columns:28px minmax(0,1fr) 84px 168px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.item:hover{background:var(--raise)}
+.item input{width:18px;height:18px;accent-color:var(--wax)}
+.item .n,.item .d{display:block}
+.item .n{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.item .d{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kind{font-size:13px;color:var(--muted)}
+.chip{font-size:13px;font-weight:600;white-space:nowrap}
+.chip.on{color:var(--ok)} .chip.half{color:var(--warn)} .chip.off,.chip.wait{color:var(--muted)}
+.empty{padding:38px;text-align:center;color:var(--muted)}
+.bar{position:fixed;left:272px;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:14px min(5vw,64px);display:flex;gap:18px;align-items:center;flex-wrap:wrap;z-index:5}
+.bar[hidden]{display:none}
+.bar .sp{flex:1}
+.bar .btn{white-space:nowrap;margin-left:auto}
+.bar label{display:flex;gap:8px;align-items:center;font-size:14px}
+.bar input{accent-color:var(--wax)}
+/* log */
+#log,#log4{margin-top:18px;display:grid;gap:4px;font:13px/1.45 var(--mono)}
+#log div,#log4 div{padding:3px 0}
+#log .r,#log4 .r{color:var(--text);font-weight:600;margin-top:8px}
+#log .y,#log4 .y{color:var(--ok)} #log .n,#log4 .n{color:var(--warn)}
+.final{display:flex;gap:18px;align-items:center;margin-top:20px;padding:18px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.final svg{width:72px;height:72px}
+/* stamp: singura animație declanșată de sistem, apare doar la finalul semnării */
+.stamp{animation:stamp .7s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes stamp{0%{transform:scale(1.9) rotate(-14deg);opacity:0}55%{transform:scale(.94) rotate(3deg);opacity:1}100%{transform:scale(1) rotate(0)}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
+@media (max-width:860px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  main{padding:24px 16px 190px}
+  .tools input[type=text]{width:100%}
+  .rail{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:16px}
+  .steps{grid-auto-flow:column;grid-auto-columns:1fr;width:100%}
+  .steps .s{display:none!important}
+  .bar{left:0}
+  .item{grid-template-columns:28px minmax(0,1fr) 112px}.item .kind{display:none}
+}
+.store{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:0 0 12px;background:var(--raise)}
+.store h2{margin:0 0 4px;font:600 18px var(--serif);display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.store .meta{color:var(--muted);font-size:13px;margin:0 0 8px}
+.store details{margin:8px 0}.store summary{cursor:pointer;font-weight:600;font-size:14px}
+.store ul{margin:6px 0 0 18px;padding:0;font-size:14px}
+.store .fld{display:grid;gap:3px;margin:8px 0;font-size:13px}
+.store .fld input,.store .fld textarea{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg,transparent);color:inherit;width:100%;box-sizing:border-box}
+.store .fld textarea{min-height:64px;font-family:ui-monospace,Menlo,monospace;font-size:12px}
+.store .apps{display:grid;gap:8px;margin-top:8px}
+.store .app{border-top:1px dashed var(--line);padding-top:8px}
+.store .app label.chk{display:flex;gap:8px;align-items:center;font-weight:600}
+.store .app .vars{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:6px}
+.store .app:not(:has(input[type=checkbox]:checked)) .vars{display:none}
+.aud{border-top:1px dashed var(--line);padding:8px 0}
+.aud summary{cursor:pointer;font-weight:600}
+.aud ul{margin:6px 0 0 18px;padding:0;font-size:14px}
+.aud .b{color:var(--warn)}.aud .a{color:var(--text)}.aud .s{color:var(--muted)}
+.acc{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 10px;background:var(--raise)}
+.acc b{font:600 16px var(--serif)}.acc small{display:block;color:var(--muted);font-size:13px}
+.acc a{color:var(--wax)}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;background:var(--raise)}
+.vrow b{font:600 16px var(--serif)}.vrow small{display:block;color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.vrow .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.vform{display:grid;gap:8px;margin:12px 0}.vform input,.vform textarea,.vform select{font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit;width:100%;box-sizing:border-box}
+.code{font:600 22px var(--mono);letter-spacing:.12em}
+.gbar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.gbar i{display:block;height:100%;background:var(--wax)}
+.grow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:0 0 8px;background:var(--raise)}
+.grow small{display:block;color:var(--muted);font-size:13px}
+.gsteps{list-style:none;margin:12px 0;padding:0;display:grid;gap:10px}
+.gstep{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--raise)}
+.gstep.next{border-color:var(--wax);box-shadow:0 0 0 1px var(--wax)}
+.gstep .gd{width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-weight:700;font-size:13px}
+.gstep.done .gd{background:var(--ok,#2e7d4f);border-color:var(--ok,#2e7d4f);color:#fff}
+.gstep b{font:600 16px var(--serif)}.gstep p{margin:4px 0;font-size:14px;color:var(--muted)}.gstep .det{color:var(--warn);font-size:13px}
+.tag{font:600 12px var(--sans,system-ui);padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.tag.free{color:var(--ok,#2e7d4f);border-color:currentColor}.tag.paid{color:var(--wax)}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <div class="brand">
+      <svg id="seal" viewBox="-50 -50 100 100" aria-hidden="true"></svg>
+      <div><b>PECETE</b><small>semnare pentru toate aplicațiile</small></div>
+    </div>
+    <ol class="steps" id="steps" aria-label="Pași">
+      <li><button data-step="1"><span class="dot">1</span><span><span class="l">Conectare</span><span class="s" id="s1">GitHub CLI</span></span></button></li>
+      <li><button data-step="2"><span class="dot">2</span><span><span class="l">Cheia ta</span><span class="s" id="s2">Ed25519 și Android</span></span></button></li>
+      <li><button data-step="3"><span class="dot">3</span><span><span class="l">Aplicații</span><span class="s" id="s3">alege și instalează</span></span></button></li>
+      <li><button data-step="4"><span class="dot">4</span><span><span class="l">Magazine</span><span class="s" id="s4">publicare automată</span></span></button></li>
+      <li><button data-step="5"><span class="dot">5</span><span><span class="l">Conturi și audit</span><span class="s" id="s5">înainte de publicare</span></span></button></li>
+      <li><button data-step="6"><span class="dot">6</span><span><span class="l">Seif</span><span class="s" id="s6">parole și coduri</span></span></button></li>
+      <li><button data-step="7"><span class="dot">7</span><span><span class="l">Ghid</span><span class="s" id="s7">pas cu pas</span></span></button></li>
+      <li><button data-step="8"><span class="dot">8</span><span><span class="l">Plan</span><span class="s" id="s8">valuri și oprire</span></span></button></li>
+      <li><button data-step="9"><span class="dot">9</span><span><span class="l">Unelte</span><span class="s" id="s9">asemănare, colecție, kituri</span></span></button></li>
+      <li><button data-step="10"><span class="dot">10</span><span><span class="l">Siguranță</span><span class="s" id="s10">chei, alerte, rezervă</span></span></button></li>
+    </ol>
+    <footer>Totul rulează pe calculatorul tău. Cheile rămân în <span class="mono" id="home">~/.pecete</span>.</footer>
+  </aside>
+
+  <main>
+    <section id="p1">
+      <h1>Conectează-te la GitHub</h1>
+      <p class="lead">PECETE folosește GitHub CLI, deja instalat pe calculatorul tău. Nu introduci nicio parolă și niciun token aici.</p>
+      <div class="box" id="ghbox" aria-live="polite">Se verifică…</div>
+    </section>
+
+    <section id="p2" hidden>
+      <h1>Cheia cu care semnezi</h1>
+      <p class="lead">Cheia semnează lista de sume SHA-256 a fiecărei versiuni. Cheia privată rămâne aici și pleacă doar spre GitHub, ca secret criptat.</p>
+      <div class="box" id="keybox"></div>
+      <div class="box" id="andbox"></div>
+    </section>
+
+    <section id="p3" hidden>
+      <h1>Alege aplicațiile de semnat</h1>
+      <p class="lead">PECETE adaugă în fiecare depozit un workflow care semnează automat fiecare versiune nouă: fișierele atașate, arhiva sursă și APK-urile.</p>
+      <div class="tools">
+        <label class="sr" for="owner" style="position:absolute;left:-9999px">Cont sau organizație</label>
+        <input type="text" id="owner" placeholder="Cont sau organizație (gol = contul tău)" size="30">
+        <button class="btn quiet" id="load">Încarcă depozitele</button>
+        <input type="text" class="q" id="q" placeholder="Caută după nume" aria-label="Caută după nume">
+        <select id="filter" aria-label="Filtru">
+          <option value="all">Toate</option><option value="todo">Fără semnare</option><option value="on">Cu semnare activă</option>
+        </select>
+        <button class="btn quiet" id="selall">Bifează tot</button>
+      </div>
+      <div class="list" id="list"><div class="empty">Apasă „Încarcă depozitele”.</div></div>
+      <div class="row" style="margin-top:12px"><button class="btn quiet" id="to4">Continuă la magazine</button><button class="btn quiet" id="to5">Audit și conturi</button><button class="btn quiet" id="to7">Ghid pas cu pas</button><button class="btn quiet" id="to8">Plan în valuri</button></div>
+      <div id="log" aria-live="polite"></div>
+      <div id="final"></div>
+    </section>
+    <section id="p4" hidden>
+      <h1>Publică în magazine</h1>
+      <p class="lead">Pentru fiecare magazin, PECETE adaugă un workflow care trimite singur fiecare versiune nouă. Datele de acces pleacă direct în secrete GitHub criptate. Prima trimitere în fiecare magazin se face manual, iar pașii sunt scriși la fiecare.</p>
+      <div class="note" id="p4none" hidden>Alege mai întâi aplicațiile la pasul 3.</div>
+      <div id="stores"></div>
+      <div class="row" style="margin-top:14px"><button class="btn" id="pub" disabled>Instalează publicarea</button><span id="pubn" class="mono" style="color:var(--muted)"></span></div>
+      <div id="log4" aria-live="polite"></div>
+      <div id="final4"></div>
+    </section>
+    <section id="p5" hidden>
+      <h1>Audit și conturi</h1>
+      <p class="lead">Auditul verifică fiecare aplicație aleasă la pasul 3 față de cerințele magazinelor și scrie un raport și un prompt de reparații. Conturile le creezi tu: fiecare magazin cere verificare de identitate, plată sau acceptarea termenilor, iar PECETE doar îți ține evidența și îți deschide paginile potrivite.</p>
+      <div class="box"><h2>Audit înainte de publicare</h2>
+        <p>Verifică licența, politica de confidențialitate, secretele din cod, dependențele Google, nivelul țintă Android, manifestele extensiilor, metadatele fastlane și altele. Rapoartele rămân în <span class="mono" id="auddir">~/.pecete/audits</span>.</p>
+        <div class="row"><button class="btn" id="runaudit" disabled>Auditează aplicațiile alese</button><span id="auditn" class="mono" style="color:var(--muted)"></span></div>
+        <div id="auditout"></div></div>
+      <div class="box"><h2>Datele tale de dezvoltator</h2>
+        <p>Se păstrează doar pe acest calculator, în <span class="mono">accounts.json</span>. Copiezi din ele la înscriere.</p>
+        <div id="profile"></div></div>
+      <h2 style="font:600 20px var(--serif);margin:18px 0 8px">Conturi pe magazine</h2>
+      <div id="accounts"></div>
+    </section>
+    <section id="p6" hidden>
+      <h1>Seiful conturilor</h1>
+      <p class="lead">Conturile magazinelor, criptate pe acest calculator cu parola ta principală (scrypt și AES-256-GCM). Seiful se blochează singur după 10 minute fără activitate. Parola principală nu se poate recupera.</p>
+      <div id="vault"></div>
+    </section>
+    <section id="p7" hidden>
+      <h1>Ghid pas cu pas</h1>
+      <p class="lead">Pentru fiecare aplicație aleasă la pasul 3, ghidul arată magazinele potrivite și următorul pas de făcut. Pașii care se pot verifica singuri (audit, release, workflow, secrete, ultima rulare) se bifează automat. Restul îi bifezi tu, după ce i-ai făcut.</p>
+      <div class="row"><button class="btn quiet" id="gref">Verifică din nou</button><span id="gnote" class="mono" style="color:var(--muted)"></span></div>
+      <div id="gview"></div>
+    </section>
+    <section id="p8" hidden>
+      <h1>Plan de publicare în valuri</h1>
+      <p class="lead">Nu trimite toate aplicațiile deodată. PECETE le împarte în valuri mici pe magazin, cu plafoane zilnice și săptămânale, pauze de observare între valuri și oprire automată dacă apar respingeri sau un avertisment de cont. Plafoanele sunt alese de PECETE, nu sunt reguli oficiale ale magazinelor. Primul val din fiecare magazin are 3 aplicații, apoi crește.</p>
+      <div class="row"><label>Prima zi <input type="date" id="rstart"></label><button class="btn" id="rplan">Creează planul</button><button class="btn quiet" id="rretry" title="Repornește doar workflow-urile eșuate din cauze trecătoare">Reîncearcă eșecurile trecătoare</button><button class="btn quiet" id="rrec" title="Citește rezultatul real al workflow-urilor pornite">Verifică workflow-urile</button><button class="btn quiet" id="rtick">Ce se poate trimite azi</button><button class="btn quiet" id="rrun">Pornește azi automat</button><button class="btn quiet" id="rhalt" style="margin-left:auto">Oprește tot</button></div>
+      <details class="aud" style="margin-top:12px"><summary>Setări de prudență</summary>
+        <div class="row" style="flex-wrap:wrap;gap:14px;margin:10px 0">
+          <label>Max. trimiteri pe zi, total <input type="number" id="sglob" min="1" max="20" value="6" style="width:64px"></label>
+          <label>Aplicații în primul val <input type="number" id="swave" min="1" max="10" value="3" style="width:64px"></label>
+          <label>Aplicații asemănătoare pe săptămână <input type="number" id="sgrp" min="1" max="10" value="3" style="width:64px"></label>
+          <label>Pauză magazin după respingeri (zile) <input type="number" id="spause" min="1" max="60" value="7" style="width:64px"></label>
+          <label>Fus orar (zilele se numără local) <input id="stz" placeholder="Europe/Bucharest" style="width:170px"></label>
+          <label>Oprire globală la respingeri în 30 de zile <input type="number" id="srej" min="2" max="30" value="6" style="width:64px"></label>
+        </div><small>Se aplică la „Creează planul”. Valorile sunt ale PECETE, nu ale magazinelor.</small></details>
+      <h2 style="font:600 20px var(--serif);margin:18px 0 8px">Clasament după șansa de acceptare</h2>
+      <div class="row"><select id="rstore"></select><button class="btn quiet" id="rrank">Arată clasamentul</button><small style="color:var(--muted)">Estimare euristică, mai bună după ce rulezi auditul (pasul 5).</small></div>
+      <div id="rrk"></div>
+      <div id="rnote" class="note" style="margin-top:12px" hidden></div>
+      <div id="rview"></div>
+    </section>
+    <section id="p9" hidden>
+      <h1>Unelte</h1>
+      <p class="lead">Opt unelte care scad riscul de respingere și îți scutesc munca manuală: detectorul de asemănare, colecția într-o singură aplicație, kiturile de trimitere și pagina de descărcări verificate.</p>
+
+      <div class="box" id="tsim">
+        <h2>Asemănarea dintre aplicații</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Compară aplicațiile pe care le-ai auditat (pasul 5) și măsoară cât din cod, din textul README și din lista de fișiere se repetă între ele. Funcționează local, pe amprente, nu pe cod încărcat undeva.</p>
+          <p><b>De ce contează.</b> Apple (4.3) și Google Play resping aplicațiile „făcute în serie”. Dacă mai multe aplicații împart același șablon și aceeași descriere, riscul crește pentru toate. Rezultatul intră automat în clasamentul de la pasul 8: o asemănare mare scade scorul pe magazinele mari.</p>
+          <p><b>Ce trebuie să faci.</b> Rulează auditul pentru aplicațiile alese, apoi apasă butonul. Pentru perechile cu risc mare, scrie descrieri diferite, scoate șablonul comun sau publică-le împreună într-o colecție (mai jos). Semnalele native (notificări, fișiere locale, senzori etc.) ajută o aplicație HTML să nu fie socotită „doar un site”: dacă are cel puțin trei, PECETE o marchează singură ca nativă.</p>
+        </details>
+        <div class="row"><button class="btn" id="tsimgo">Analizează asemănarea</button><small id="tsimn" style="color:var(--muted)"></small></div>
+        <div id="tsimv"></div>
+      </div>
+
+      <div class="box" id="tcol">
+        <h2>Colecție într-o singură aplicație</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Pune aplicațiile HTML alese într-un singur site instalabil (PWA) cu căutare, etichete, favorite, export și import de favorite și funcționare offline. Fiecare aplicație rulează izolată, într-un cadru separat.</p>
+          <p><b>De ce contează.</b> Zeci de aplicații mici și asemănătoare sunt riscul principal la magazinele mari. O colecție este un singur produs cu valoare clară, așa că se pretează la o singură listare, cu mult mai puține șanse de respingere pentru conținut similar sau site reambalat.</p>
+          <p><b>Ce trebuie să faci.</b> Alege aplicațiile HTML la pasul 3, dă un nume colecției și construiește. Rezultatul este un folder pe care îl poți pune pe GitHub Pages sau îl poți împacheta pentru magazine. Nu publică nimic singur.</p>
+        </details>
+        <div class="row"><label>Nume <input id="tcolt" value="Colecția chiuta.ro" style="min-width:240px"></label><button class="btn" id="tcolgo">Construiește colecția</button></div>
+        <div id="tcolv" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="tsub">
+        <h2>Kit de trimitere pe magazin</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Pentru o aplicație auditată, pregătește textele cerute de fiecare magazin (nume, descriere scurtă și lungă, cuvinte-cheie) tăiate la limitele de caractere, plus răspunsuri sugerate pentru formularele de confidențialitate („Data safety” la Google, etichete la Apple), deduse din ce a găsit auditul: permisiuni, servere externe, urmăritoare.</p>
+          <p><b>De ce contează.</b> Declarațiile de confidențialitate greșite sunt o cauză frecventă de respingere sau de eliminare. Un răspuns generat din codul real este mai sigur decât unul scris din memorie.</p>
+          <p><b>Ce trebuie să faci.</b> Citește textele, ajustează-le cu vocea ta (descrieri diferite pentru fiecare aplicație) și confirmă fiecare răspuns în consola magazinului. PECETE nu inventează conținut: dacă README-ul nu are descriere, îți spune. Limitele și regulile se schimbă, deci verifică-le în consolă.</p>
+        </details>
+        <div class="row"><select id="tsubr"></select><button class="btn" id="tsubgo">Generează kitul</button></div>
+        <div id="tsubv"></div>
+      </div>
+
+      <div class="box" id="tsite">
+        <h2>Pagină de descărcări verificate</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Construiește o pagină HTML unică, cu un buton pentru fiecare sistem de operare al fiecărei aplicații, comanda de instalare cu amprenta cheii fixată și lista cheilor revocate.</p>
+          <p><b>De ce contează.</b> Fixarea amprentei în comandă (PECETE_KEYID) împiedică un atacator care ar înlocui atât fișierul, cât și cheia. Lista de revocări spune clar ce să nu instalezi.</p>
+          <p><b>Ce trebuie să faci.</b> Aplicațiile trebuie să aibă o versiune publicată. Pune fișierul rezultat pe GitHub Pages sau pe site-ul tău. Pagina se regenerează după fiecare versiune nouă sau după o rotație de cheie.</p>
+        </details>
+        <div class="row"><label>Titlu <input id="tsitet" value="Descărcări verificate" style="min-width:240px"></label><button class="btn" id="tsitego">Construiește pagina</button></div>
+        <div id="tsitev" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="tst">
+        <h2>Rezultate din magazine</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Citește în ce stare se află fiecare aplicație în fiecare magazin (în verificare, respinsă, publicată) și mută planul de publicare (pasul 8) în consecință. Fără parole, verifică pagini publice: Apple (după identificatorul pachetului), Google Play, F-Droid, IzzyOnDroid, Snap, Firefox și Microsoft Store. Cu credențialele tale de API, puse ca secrete în GitHub, un workflow citește și starea din consolele Apple, Google, Microsoft și Huawei.</p>
+          <p><b>De ce contează.</b> Fără asta, ai nota manual fiecare respingere, iar regulile de pauză după respingeri (pasul 8) nu s-ar declanșa la timp. Citirea merge doar înainte: o aplicație publicată nu este coborâtă niciodată înapoi.</p>
+          <p><b>Ce trebuie să faci.</b> Completează identificatorii (se iau automat din variabilele depozitului, dacă le ai: PLAY_PACKAGE_NAME, IOS_BUNDLE_ID, MSSTORE_PRODUCT_ID, FIREFOX_ADDON_ID, HUAWEI_APP_ID). Apasă „Verifică public”. Pentru citirea cu credențiale, instalează workflow-ul, pune secretele în depozit (nu în această interfață), pornește citirea și apoi bifează „Include rezultatele din consolă”.</p>
+          <p><b>Limite.</b> Google Play nu arată prin API respingerile, doar starea lansării; la Huawei arăt valoarea brută, fără s-o interpretez; Amazon și Samsung nu se citesc automat; API-ul Microsoft este cel vechi și unele aplicații nu îl acceptă. Formatele sunt luate din documentația publică și testate doar pe servere simulate.</p>
+        </details>
+        <div class="row"><select id="tstr"></select><input id="tsti" placeholder="magazin=identificator, ex. snap=numele-meu" style="min-width:280px"><button class="btn quiet" id="tstsave">Salvează identificator</button></div>
+        <div class="row" style="margin-top:8px"><label><input type="checkbox" id="tstcol"> Include rezultatele din consolă (workflow)</label><button class="btn" id="tstgo">Verifică acum</button><button class="btn quiet" id="tstins">Instalează workflow-ul</button><button class="btn quiet" id="tstrun">Pornește citirea cu credențiale</button></div>
+        <div id="tstn" class="note" hidden></div>
+        <div id="tstv"></div>
+      </div>
+
+      <div class="box" id="tshot">
+        <h2>Capturi de ecran și pictograme</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Pentru o aplicație, face capturi cu Chrome, Chromium sau Edge, la dimensiunile cerute de magazine (Google Play, App Store, Microsoft Store), cu legendă opțională. Aplicațiile HTML se fotografiază direct. La celelalte folosește imaginile din depozit (screenshots/ sau fastlane) și le așază pe fundal în dimensiunea corectă. Generează și pictogramele în toate dimensiunile.</p>
+          <p><b>De ce contează.</b> Dimensiunea greșită a capturilor este o cauză banală de respingere, iar fără capturi nu poți trimite aplicația.</p>
+          <p><b>Ce trebuie să faci.</b> Alege aplicația și magazinele, apasă butonul și uită-te la rezultate în folderul indicat. Dacă depozitul nu are pictogramă (icon.png, logo.png), PECETE folosește una generică și te avertizează: înlocuiește-o înainte de trimitere.</p>
+        </details>
+        <div class="row"><select id="tshr"></select><label><input type="checkbox" class="tshs" value="play" checked> Google Play</label><label><input type="checkbox" class="tshs" value="appstore" checked> App Store</label><label><input type="checkbox" class="tshs" value="msstore" checked> Microsoft Store</label></div>
+        <div class="row" style="margin-top:8px"><input id="tshc" placeholder="Legendă (opțional, maximum 80 de caractere)" style="min-width:300px"><label><input type="checkbox" id="tshimg"> Folosește doar imaginile din depozit</label><button class="btn" id="tshgo">Generează</button></div>
+        <div id="tshv" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="ttr">
+        <h2>Traduceri pentru magazine</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Traduce numele, descrierea scurtă și cea lungă a unei aplicații în limbile alese, în structura de foldere pe care o înțeleg Google Play și Apple (fastlane). Textele protejate (adrese, comenzi, nume proprii din glosar) rămân neatinse, iar limitele de caractere se respectă. O memorie de traduceri evită să plătești sau să aștepți de două ori aceeași frază.</p>
+          <p><b>De ce contează.</b> Listarea în limba utilizatorului crește descărcările, iar limbile minorităților din România se potrivesc cu proiectul tău de traducere (pasul 9 din planul tău).</p>
+          <p><b>Ce trebuie să faci.</b> Pornește un motor local: LibreTranslate, Ollama sau o comandă proprie. Un server public se acceptă doar dacă bifezi explicit „Permite server la distanță”, pentru că textele pleacă de pe calculatorul tău. Toate rezultatele sunt marcate „de revizuit”: citește-le înainte de trimitere. Limbile pe care magazinul nu le acceptă (de exemplu romani) sunt omise și apar în REVIZUIRE.md.</p>
+        </details>
+        <div class="row"><select id="ttrb"><option value="libretranslate">LibreTranslate</option><option value="ollama">Ollama</option><option value="command">Comandă proprie</option></select><input id="ttru" placeholder="Adresa serverului, ex. http://127.0.0.1:5000" style="min-width:260px"><input id="ttrm" placeholder="Model (Ollama)" style="min-width:140px"><label><input type="checkbox" id="ttrr"> Permite server la distanță</label></div>
+        <div class="row" style="margin-top:8px"><button class="btn quiet" id="ttrsave">Salvează motorul</button><button class="btn quiet" id="ttrtest">Probează</button><span id="ttrn" class="note" hidden></span></div>
+        <div class="row" style="margin-top:10px"><select id="ttrr2"></select><select id="ttrf"><option value="ro">Din română</option><option value="en">Din engleză</option></select></div>
+        <div id="ttrl" class="grow" style="flex-wrap:wrap;gap:6px 14px;margin:8px 0"></div>
+        <div class="row"><button class="btn" id="ttrgo">Traduce</button></div>
+        <div id="ttrv" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="tch">
+        <h2>Canale independente de distribuție</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Pregătește căi de instalare care nu depind de niciun magazin: sursă Obtainium (Android), Scoop (Windows), Homebrew Cask (macOS), AUR (Arch), sursă AltStore (iOS), plus, prin workflow-uri, un depozit F-Droid propriu și o oglindă a codului pe Codeberg sau GitLab. Tabelul arată pentru fiecare aplicație câte canale sunt posibile.</p>
+          <p><b>De ce contează.</b> Dacă un magazin suspendă contul sau respinge o aplicație, utilizatorii o pot instala în continuare, cu aceeași semnătură. Este plasa ta de siguranță împotriva dependenței de un singur furnizor.</p>
+          <p><b>Ce trebuie să faci.</b> Aplicațiile au nevoie de o versiune publicată cu sume SHA256 (le produce semnarea). Apasă „Acoperire”, apoi „Generează”. Pentru a publica fișierele, dă numele unui depozit propriu (de exemplu <span class="mono">contul-tău/scoop-bucket</span>); PECETE îl creează dacă nu există. La oglindă adaugi în depozit secretele MIRROR_URL, MIRROR_USER și MIRROR_TOKEN.</p>
+          <p><b>Limite.</b> Workflow-urile F-Droid și de oglindă nu au fost încă rulate pe un GitHub real, iar formatele Obtainium și AltStore sunt scrise după documentație, fără probă într-o aplicație reală. Verifică prima instalare înainte să le anunți.</p>
+        </details>
+        <div class="row"><button class="btn quiet" id="tchcov">Acoperire</button><button class="btn" id="tchgo">Generează fișierele</button><input id="tchsn" value="Aplicațiile mele" style="min-width:180px" aria-label="Numele sursei AltStore"></div>
+        <div class="row" style="margin-top:8px"><select id="tchc"><option value="scoop">Scoop</option><option value="homebrew">Homebrew</option><option value="aur">AUR</option><option value="obtainium">Obtainium</option><option value="altstore">AltStore</option></select><input id="tcht" placeholder="proprietar/depozit-țintă" style="min-width:240px"><button class="btn quiet" id="tchpub">Publică în depozit</button></div>
+        <div class="row" style="margin-top:8px"><label><input type="checkbox" class="tchw" value="mirror"> Oglindă a codului</label><label><input type="checkbox" class="tchw" value="fdroid-repo"> Depozit F-Droid propriu</label><button class="btn quiet" id="tchins">Instalează workflow-urile în aplicațiile alese</button></div>
+        <div id="tchn" class="note" hidden></div>
+        <div id="tchv"></div>
+      </div>
+    
+      <div class="box" id="tq">
+        <h2>Controlul calității înainte de trimitere</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Clonează aplicația și face două verificări. Prima citește titlul și descrierile și semnalează formulări care duc des la respingere: promisiuni medicale, garanții, mărci ale altora, nume de magazine în titlu, cuvinte repetate, subiecte sensibile fără mențiunea „divertisment / nu înlocuiește sfatul unui specialist” (chiromanție, acupunctură, dietă și altele asemănătoare). A doua verifică paginile HTML pentru accesibilitate: limba paginii, titlu, imagini fără text alternativ, câmpuri fără etichetă, butoane fără nume, contrast, mărire blocată, elemente care nu se pot folosi de la tastatură.</p>
+          <p><b>De ce contează.</b> Magazinele resping des pentru metadate și pentru conținut medical sau de ghicit. Accesibilitatea este cerută de regulile Apple și Microsoft și ajută oamenii care folosesc cititor de ecran.</p>
+          <p><b>Ce trebuie să faci.</b> Repară ce apare ca „blocant” sau „important”. Sugestiile de text sunt propuneri, nu verdicte. <b>Limite:</b> regulile sunt euristici scrise de PECETE, nu regulile oficiale; verificarea de accesibilitate este statică (nu rulează JavaScript, nu vede conținut generat), deci nu înlocuiește un test cu cititor de ecran și tastatură.</p>
+        </details>
+        <div class="row"><select id="tqr"></select><button class="btn" id="tqgo">Verifică aplicația</button></div>
+        <div id="tqn" class="note" hidden></div>
+        <div id="tqv"></div>
+        <h3 style="margin:16px 0 6px">Politică de confidențialitate</h3>
+        <details class="expl"><summary>Explicații</summary><p><b>Ce face.</b> Scrie politica în română și engleză din ce a găsit auditul: dacă aplicația folosește rețeaua, ce servere contactează, ce permisiuni cere. Ce nu se poate ști rămâne marcat „[de completat]”; nu inventez.</p><p><b>De ce contează.</b> Aproape toate magazinele cer o adresă publică a politicii. Fără ea, trimiterea este blocată.</p><p><b>Ce faci.</b> Completează dezvoltatorul și contactul, generează, citește. Dacă bifezi publicarea, fișierele merg în <span class="mono">docs/</span> din depozit, cu un commit; activează apoi GitHub Pages pentru folderul <span class="mono">/docs</span>. Aplicația trebuie auditată (pasul 5).</p></details>
+        <div class="row"><input id="tqdev" placeholder="Dezvoltator (nume)" style="min-width:200px"><input id="tqct" placeholder="Contact (e-mail sau adresă web)" style="min-width:240px"><label><input type="checkbox" id="tqpub"> Publică în depozit (docs/)</label><button class="btn quiet" id="tqpol">Generează politica</button></div>
+        <div id="tqpn" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="tinc">
+        <h2>Build incremental</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Compară ultimul commit al fiecărei aplicații cu cel pe care l-ai marcat ca semnat. Îți spune care aplicații au cod nou și care nu s-au schimbat.</p>
+          <p><b>De ce contează.</b> Cu 196 de aplicații, nu are sens să semnezi și să trimiți din nou ce nu s-a schimbat: pierzi timp și consumi limitele zilnice ale magazinelor.</p>
+          <p><b>Ce trebuie să faci.</b> Apasă „Ce s-a schimbat”. După ce ai semnat, apasă „Marchează ca semnate” pentru cele schimbate. Dacă nu poate citi commitul, aplicația este tratată ca schimbată (varianta sigură).</p>
+        </details>
+        <div class="row"><button class="btn" id="tincgo">Ce s-a schimbat</button><label><input type="checkbox" id="tincf"> Tratează toate ca schimbate</label><button class="btn quiet" id="tincmk" disabled>Marchează ca semnate</button></div>
+        <div id="tincv"></div>
+      </div>
+
+      <div class="box" id="tas">
+        <h2>Asistent de completare pe magazin</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Pentru o aplicație și un magazin, îți dă lista ordonată a pașilor din consola magazinului. Fiecare câmp are valoarea gata de copiat: nume, descrieri, adresa politicii, răspunsurile pentru formularul de confidențialitate, calea capturilor și a pictogramei.</p>
+          <p><b>De ce contează.</b> Aici se pierde cel mai mult timp și aici apar greșelile de copiere. Progresul se păstrează, deci poți continua a doua zi.</p>
+          <p><b>Ce trebuie să faci.</b> Contul îl creezi și îl confirmi tu (verificare, 2FA, plăți): PECETE nu face asta, pentru că magazinele interzic automatizarea și îți pot bloca contul. Tu lipești valorile și apeși „Trimite”. Pașii „Verifică” nu au valoare de copiat: sunt lucruri de făcut în consolă.</p>
+        </details>
+        <div class="row"><select id="tasr"></select><select id="tass"><option value="play">Google Play</option><option value="appstore">App Store</option><option value="msstore">Microsoft Store</option><option value="huawei">Huawei AppGallery</option><option value="galaxy">Samsung Galaxy Store</option><option value="amazon">Amazon Appstore</option><option value="snap">Snap Store</option><option value="extensions">Firefox Add-ons</option></select><button class="btn" id="tasgo">Arată pașii</button></div>
+        <div id="tasv"></div>
+      </div>
+
+      <div class="box" id="tdash">
+        <h2>Respingeri, calibrare și aplicații-pilot</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Grupează respingerile pe magazin și pe cauză (confidențialitate, metadate, conținut duplicat, stabilitate, semnare). Dacă aceeași cauză apare la două aplicații sau mai multe, te îndeamnă să repari toate înainte de următorul val. Compară apoi scorurile prezise cu rezultatele reale și propune trei aplicații-pilot de tipuri diferite, cu scor bun și asemănare mică.</p>
+          <p><b>De ce contează.</b> Scorurile sunt euristici ale PECETE, nu reguli oficiale. Singura cale de a le face de încredere este să le compari cu ce se întâmplă în realitate. Un val mic de probă costă puțin dacă se respinge.</p>
+          <p><b>Ce trebuie să faci.</b> Rulează întâi pilotul (aplicațiile propuse), notează rezultatele în planul de la pasul 8, apoi revino aici. Sub 10 decizii, calibrarea spune explicit că nu poate concluziona.</p>
+        </details>
+        <div class="row"><button class="btn" id="tdashgo">Actualizează tabloul</button></div>
+        <div id="tdashv"></div>
+      </div>
+    </section>
+
+    <section id="p10" hidden>
+      <h1>Siguranță</h1>
+      <p class="lead">Aici protejezi cheile, alegi cât de strictă e instalarea, primești alerte, ții evidența și îți faci copii de rezervă. Fiecare opțiune are explicația ei.</p>
+
+      <div class="box" id="skey">
+        <h2>Protejează cheia principală cu parolă</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Criptează cheia de semnare (și cheia Android) cu o parolă, folosind scrypt și AES-256-GCM, și șterge versiunea necriptată de pe disc. Când ai nevoie de ea, o deblochezi: rămâne doar în memorie și se blochează singură după 10 minute.</p>
+          <p><b>De ce contează.</b> Un fișier de cheie necriptat poate fi copiat de orice program rulat pe calculatorul tău. Cu parolă, copierea lui nu mai ajută pe nimeni.</p>
+          <p><b>Ce trebuie să faci.</b> Alege o parolă de minimum 12 caractere și notează-o în seif sau pe hârtie. <b>Nu se poate recupera</b>: fără ea, cheia criptată este inutilizabilă (de aceea există copia de rezervă de mai jos, tot cu parolă).</p>
+        </details>
+        <div class="row"><span id="skeyst"></span></div>
+        <div class="row"><input type="password" id="skeypw" placeholder="Parola (minimum 12 caractere)" autocomplete="off" style="min-width:260px">
+          <button class="btn" id="skp">Protejează</button><button class="btn quiet" id="sku">Deblochează</button><button class="btn quiet" id="skl">Blochează</button><button class="btn quiet" id="skx">Scoate protecția</button></div>
+        <div id="skeyn" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="sopt">
+        <h2>Cum se instalează semnarea</h2>
+        <p style="margin-top:0">Se aplică la următoarea instalare (pasul 3).</p>
+        <label class="opt"><input type="checkbox" data-set="perAppKeys"> <b>Cheie proprie pentru fiecare aplicație</b>
+          <details class="expl"><summary>Explicații</summary><p><b>Ce face.</b> Derivă din cheia principală o cheie separată pentru fiecare depozit și trimite în GitHub doar pe aceea. <b>De ce contează.</b> Dacă un depozit este compromis, se pierde o singură cheie, pe care o poți rota, nu toate aplicațiile. <b>Ce faci.</b> Lasă bifat. Instalatoarele primesc cheia publică a aplicației și amprenta ei.</p></details></label>
+        <label class="opt"><input type="checkbox" data-set="pin"> <b>Fixează acțiunile GitHub pe SHA</b>
+          <details class="expl"><summary>Explicații</summary><p><b>Ce face.</b> Înlocuiește etichete ca <span class="mono">@v5</span> cu identificatorul exact al commitului. <b>De ce contează.</b> O etichetă poate fi mutată de autorul acțiunii; un SHA nu. Așa un atac asupra unei acțiuni terțe nu îți poate fura cheile. <b>Ce faci.</b> Lasă bifat; dacă un SHA nu poate fi aflat, acțiunea rămâne pe etichetă și vezi avertismentul.</p></details></label>
+        <label class="opt"><input type="checkbox" data-set="dependabot"> <b>Actualizări automate pentru acțiunile fixate (Dependabot)</b>
+          <details class="expl"><summary>Explicații</summary><p><b>Ce face.</b> Adaugă un fișier care îți propune săptămânal actualizările acțiunilor. <b>De ce contează.</b> SHA-urile fixate nu se mai actualizează singure. <b>Ce faci.</b> Lasă bifat; un fișier dependabot.yml existent nu este atins.</p></details></label>
+        <label class="opt"><input type="checkbox" data-set="environment"> <b>Aprobare manuală înainte de semnare</b>
+          <details class="expl"><summary>Explicații</summary><p><b>Ce face.</b> Creează mediul <span class="mono">pecete-signing</span> cu tine ca aprobator și pune cheile în el. Semnarea așteaptă aprobarea ta. <b>De ce contează.</b> Un workflow modificat prin surprindere nu poate folosi cheile fără ca tu să apeși „Approve”. <b>Ce faci.</b> Bifează dacă vrei control strict. Pe unele planuri GitHub (depozite private gratuite) aprobatorii nu sunt disponibili: atunci PECETE te anunță și lasă cheile la nivel de depozit.</p></details></label>
+        <label class="opt"><input type="checkbox" data-set="prMode"> <b>Modificările intră ca cerere de îmbinare (PR)</b>
+          <details class="expl"><summary>Explicații</summary><p><b>Ce face.</b> În loc să scrie direct în ramura principală, creează ramura <span class="mono">pecete/setup</span> și deschide o cerere de îmbinare. <b>De ce contează.</b> Vezi exact ce se schimbă și poți respinge. Merge și cu ramuri protejate. <b>Ce faci.</b> Îmbină cererea; semnarea pornește după îmbinare, de aceea „Semnează acum” este omis în acest mod.</p></details></label>
+        <div class="row"><button class="btn" id="soptsave">Salvează opțiunile</button><small id="soptn" style="color:var(--muted)"></small></div>
+      </div>
+
+      <div class="box" id="skeys">
+        <h2>Chei pe aplicație și revocare</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Arată cheia fiecărei aplicații instalate (amprentă și epocă). „Rotește” revocă cheia veche, creează una nouă din aceeași cheie principală și reinstalează instalatoarele cu amprenta nouă.</p>
+          <p><b>De ce contează.</b> Dacă bănuiești o scurgere, rotația limitează paguba la o aplicație și cheia veche apare în lista de revocări de pe pagina de descărcări.</p>
+          <p><b>Ce trebuie să faci.</b> Rotește doar la nevoie, apoi semnează din nou versiunea curentă și regenerează pagina de descărcări (pasul 9). Cheia principală trebuie să fie deblocată.</p>
+        </details>
+        <div class="row"><button class="btn quiet" id="skeysgo">Reîncarcă lista</button></div>
+        <div id="skeysv"></div>
+      </div>
+
+      <div class="box" id="snot">
+        <h2>Alerte</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Te anunță când un magazin respinge o aplicație, când apare un avertisment de cont, când se oprește publicarea sau când un workflow eșuează. Alertele merg ca notificare de sistem și, opțional, prin ntfy.</p>
+          <p><b>De ce contează.</b> Un val de respingeri trebuie oprit repede, iar tu nu stai cu interfața deschisă.</p>
+          <p><b>Ce trebuie să faci.</b> Pentru telefon, instalează aplicația ntfy, alege un nume de subiect greu de ghicit (oricine îl știe poate citi alertele) și completează adresa serverului (https) și subiectul. În mesaje apar numele aplicației și al magazinului, nu parole.</p>
+        </details>
+        <div class="row" style="flex-wrap:wrap"><label><input type="checkbox" id="ndesk"> Notificări pe desktop</label>
+          <input id="nurl" placeholder="https://ntfy.sh" style="min-width:200px"><input id="ntop" placeholder="subiect ntfy" style="min-width:180px">
+          <button class="btn" id="nsave">Salvează</button><button class="btn quiet" id="ntest">Trimite o probă</button></div>
+        <div id="nn" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="sjr">
+        <h2>Jurnal</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Păstrează local o evidență a acțiunilor (instalări, rotații, trimiteri, respingeri, copii de rezervă). Nu scrie niciodată parole, chei sau jetoane.</p>
+          <p><b>De ce contează.</b> Dacă apare o problemă, poți vedea ce s-a întâmplat și când. Se rotește singur la 5 MB.</p>
+          <p><b>Ce trebuie să faci.</b> Nimic; exportă-l când ceri ajutor.</p>
+        </details>
+        <div class="row"><button class="btn quiet" id="sjrgo">Arată ultimele 100</button><button class="btn quiet" id="sjrex">Exportă</button></div>
+        <div id="sjrv" class="mono" style="max-height:260px;overflow:auto;margin-top:8px"></div>
+      </div>
+
+      <div class="box" id="sbk">
+        <h2>Copie de rezervă criptată</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Adună planul de publicare, conturile urmărite, seiful, cheile, auditurile și jurnalul într-un singur fișier criptat cu parola ta (scrypt și AES-256-GCM). La restaurare vezi întâi ce este nou, identic sau în conflict.</p>
+          <p><b>De ce contează.</b> Dacă pierzi calculatorul, pierzi cheia de semnare și tot istoricul de publicare. Fără cheie nu mai poți semna aceleași aplicații cu aceeași identitate.</p>
+          <p><b>Ce trebuie să faci.</b> Fă o copie după fiecare etapă importantă și păstreaz-o în afara calculatorului. Parola nu se recuperează. Conflictele nu se suprascriu decât dacă bifezi explicit.</p>
+        </details>
+        <div class="row"><input type="password" id="bkpw" placeholder="Parola copiei (minimum 12 caractere)" style="min-width:260px"><button class="btn" id="bkgo">Descarcă copia</button></div>
+        <div class="row" style="margin-top:10px"><input type="file" id="bkfile" accept="application/json"><button class="btn quiet" id="bkprev">Previzualizează restaurarea</button><label><input type="checkbox" id="bkover"> Suprascrie conflictele</label><button class="btn quiet" id="bkapply" disabled>Restaurează</button></div>
+        <div id="bkn" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="smem">
+        <h2>Memento și sănătate</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Ține termenele care pot opri publicarea fără să-ți dai seama: certificate și chei care expiră, abonamente, domenii, testul trimestrial de restaurare. Verifică și starea sănătății: integritatea kitului, vârsta ultimei copii de rezervă, cheia necriptată. Cât timp interfața rulează, face verificarea singură la 6 ore și te anunță (cu notificările de mai jos) doar când apare o problemă nouă.</p>
+          <p><b>De ce contează.</b> Un certificat Apple expirat sau o cheie uitată oprește totul în ziua în care ai nevoie de o versiune nouă.</p>
+          <p><b>Ce trebuie să faci.</b> Alege din sugestii, pune data reală din consola fiecărui serviciu (PECETE nu o poate afla) și apasă „Adaugă”. După ce reînnoiești, apasă „Făcut”: termenul se mută automat cu perioada de repetare. Pentru verificare fără interfață (cron, Programatorul de activități): <span class="mono">node pecete.mjs health</span> (cod de ieșire 1 la probleme grave).</p>
+        </details>
+        <div class="row"><select id="smems"></select><input type="date" id="smemd"><input id="smemt" placeholder="Titlu (se completează din sugestie)" style="min-width:260px"><input id="smemr" type="number" min="0" placeholder="Repetă (zile)" style="width:130px"><button class="btn" id="smema">Adaugă</button></div>
+        <div id="smemn" class="note" hidden></div>
+        <div id="smemv"></div>
+        <div class="row" style="margin-top:10px"><button class="btn quiet" id="shlt">Verifică sănătatea acum</button></div>
+        <div id="shltv"></div>
+      </div>
+
+      <div class="box" id="ssc">
+        <h2>Verificarea integrității kitului</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Compară fișierele kitului PECETE cu lista de sume de control livrată odată cu el (MANIFEST.sha256) și verifică semnătura, dacă există.</p>
+          <p><b>De ce contează.</b> PECETE manevrează chei: un fișier modificat din kit ar putea să le fure.</p>
+          <p><b>Ce trebuie să faci.</b> Rulează după descărcare sau actualizare. Dacă apar fișiere modificate pe care nu le-ai schimbat tu, șterge kitul și descarcă-l din nou din sursa sigură.</p>
+        </details>
+        <div class="row"><button class="btn quiet" id="sscgo">Verifică acum</button></div>
+        <div id="sscv" class="note" hidden></div>
+      </div>
+
+      <div class="box" id="srec">
+        <h2>Recuperare după un incident</h2>
+        <details class="expl" open><summary>Explicații</summary>
+          <p><b>Ce face.</b> Îți dă pașii și un șablon de mesaj pentru cele mai frecvente probleme: cont Google Play suspendat, respingere App Store, certificare Microsoft eșuată. Numele și e-mailul se completează din profilul de la pasul 5.</p>
+          <p><b>De ce contează.</b> Primul răspuns contează. Un mesaj calm, concret, cu ce ai corectat, are cele mai bune șanse; un al doilea cont creat în grabă le strică.</p>
+          <p><b>Ce trebuie să faci.</b> Oprește publicarea (pasul 8), citește motivul real, corectează, completează câmpurile din acolade și trimite mesajul prin canalul oficial al magazinului. Regulile și termenele se schimbă: verifică-le acolo.</p>
+        </details>
+        <div class="row"><select id="srecs"><option value="google">Google Play</option><option value="apple">App Store</option><option value="microsoft">Microsoft Store</option></select></div>
+        <div id="srecv"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="bar" id="bar" hidden>
+  <span id="count">0 selectate</span>
+  <span class="sp"></span>
+  <label><input type="checkbox" id="runnow" checked> Semnează acum ultima versiune</label>
+  <label><input type="checkbox" id="instopt" checked> Scripturi de instalare fără avertisment</label>
+  <label id="andlab" hidden><input type="checkbox" id="andopt" checked> Cheia Android pentru aplicațiile Android</label>
+  <button class="btn" id="go" disabled>Instalează semnarea</button>
+</div>
+
+<script>
+const T="__TOKEN__";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+let S=null, repos=[], info={}, sel=new Set(), step=1;
+
+async function api(path,opt={}){
+  const r=await fetch(path,{...opt,headers:{'x-pecete':T,'content-type':'application/json'}});
+  if(!r.ok){let m=r.statusText;try{m=(await r.json()).error||m}catch{}throw new Error(m)}
+  return r;
+}
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const copy=async t=>{try{await navigator.clipboard.writeText(t)}catch{}};
+
+/* sigiliul: margine ondulată de ceară, inel interior, monogramă */
+function drawSeal(el){
+  let d='';const N=96;
+  for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,r=44+2.2*Math.sin(a*14)+1.2*Math.sin(a*5+1);
+    d+=(i?'L':'M')+(Math.cos(a)*r).toFixed(2)+' '+(Math.sin(a)*r).toFixed(2)}
+  el.innerHTML=`<path d="${d}Z" fill="var(--wax)"/><path d="${d}Z" fill="none" stroke="rgba(0,0,0,.25)" stroke-width="1.2"/>
+  <circle r="31" fill="none" stroke="rgba(255,255,255,.55)" stroke-width="1.6"/><circle r="27.5" fill="none" stroke="rgba(0,0,0,.22)" stroke-width="1"/>
+  <text y="11" text-anchor="middle" font-family="Iowan Old Style,Palatino,Georgia,serif" font-weight="700" font-size="34" fill="rgba(255,255,255,.92)">P</text>`;
+}
+drawSeal($('#seal'));
+
+function show(n){
+  step=n;
+  [1,2,3,4,5,6,7,8,9,10].forEach(i=>$('#p'+i).hidden=i!==n);
+  $$('#steps button').forEach(b=>{if(+b.dataset.step===n)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+  $('#bar').hidden=n!==3; if(n===3&&!repos.length&&S?.gh?.authed)loadRepos(); if(n===4)renderStores(); if(n===5)renderAccounts(); if(n===6)renderVault(); if(n===7)renderGuide(); if(n===9)renderTools(); if(n===10)renderSafety(); if(n===8)renderRollout();
+}
+$$('#steps button').forEach(b=>b.onclick=()=>show(+b.dataset.step));
+
+async function refresh(){
+  S=await (await api('/api/state')).json();
+  $('#home').textContent=S.key.home;
+  const g=S.gh, gb=$('#ghbox');
+  if(!g.installed){
+    gb.innerHTML=`<h2>GitHub CLI lipsește</h2><p>Instalează <b>gh</b> de la cli.github.com, apoi verifică din nou.</p><button class="btn" id="recheck">Verifică din nou</button>`;
+  }else if(!g.authed){
+    const c='gh auth login --scopes repo,workflow';
+    gb.innerHTML=`<h2>Autentifică-te în GitHub</h2><p>Rulează comanda de mai jos într-un terminal. Scopul <b>workflow</b> e necesar ca PECETE să poată scrie fișiere în .github/workflows.</p>
+    <div class="cmd"><code>${c}</code><button class="btn quiet" id="cpcmd">Copiază</button></div><button class="btn" id="recheck">Verifică din nou</button>`;
+    $('#cpcmd').onclick=()=>copy(c);
+  }else{
+    gb.innerHTML=`<h2><span class="ok">Conectat</span> ca @${esc(g.user)}</h2><p>Commit-urile PECETE apar sub ${esc(S.git.name)} &lt;${esc(S.git.email)}&gt;.</p>
+    <div class="row"><button class="btn" id="next1">Continuă</button></div>`;
+    $('#next1').onclick=()=>show(2);
+  }
+  if($('#recheck'))$('#recheck').onclick=refresh;
+  renderKey(); renderAndroid();
+  const ok1=g.authed, ok2=S.key.exists;
+  $('#s1').textContent=ok1?'@'+g.user:'GitHub CLI';
+  $('#s2').textContent=ok2?'cheie '+S.key.id.slice(0,8):'Ed25519 și Android';
+  $$('#steps li').forEach((li,i)=>li.classList.toggle('done',[ok1,ok2,false,false,false,false,false][i]));
+}
+function renderKey(){
+  const k=S.key,b=$('#keybox');
+  if(!k.exists){b.innerHTML=`<h2>Cheia PECETE</h2><p>Nu ai încă o cheie. Generarea durează o secundă.</p><button class="btn" id="mk">Generează cheia</button>`;
+    $('#mk').onclick=async()=>{await api('/api/key',{method:'POST',body:'{}'});await refresh();show(2)};return}
+  b.innerHTML=`<h2><span class="ok">Cheie gata</span> · ${esc(k.id)}</h2>
+  <p>Publică cheia publică pe site și în README. Oricine o folosește ca să verifice descărcările tale.</p>
+  <pre class="pub">${esc(k.pub.trim())}</pre>
+  <div class="row"><button class="btn quiet" id="cpk">Copiază cheia publică</button><button class="btn" id="next2">Continuă</button></div>
+  <div class="note">Fă o copie a folderului <span class="mono">${esc(k.home)}</span> într-un loc sigur. Cheia privată nu se poate reface.</div>`;
+  $('#cpk').onclick=()=>copy(k.pub);$('#next2').onclick=()=>show(3);
+}
+function renderAndroid(){
+  const b=$('#andbox');
+  if(S.android.exists){b.innerHTML=`<h2><span class="ok">Cheie Android gata</span></h2><p>APK-urile din depozitele Android vor fi semnate cu acest keystore. Parola e în <span class="mono">android.json</span>, lângă el.</p>
+    <div class="note">Fără acest keystore nu mai poți publica actualizări peste aplicațiile deja instalate. Păstrează o copie.</div>`;return}
+  b.innerHTML=`<h2>Cheie Android (opțional)</h2><p>Creează un keystore cu <span class="mono">keytool</span> și îl păstrează aici. Ai nevoie de un JDK instalat.</p>
+    <div class="row"><button class="btn quiet" id="mka">Generează keystore Android</button><span id="aerr" class="bad"></span></div>`;
+  $('#mka').onclick=async()=>{$('#aerr').textContent='';try{await api('/api/android',{method:'POST',body:'{}'});await refresh();show(2)}catch(e){$('#aerr').textContent=e.message}};
+}
+
+/* depozite */
+const KIND={rust:'Rust',android:'Android',node:'Node',html:'HTML',ios:'iOS',extension:'Extensie',other:'Altele'};
+function status(r){
+  if(r.isArchived)return['off','Arhivat'];
+  const i=info[r.nameWithOwner]; if(!i)return['wait','Se verifică…'];
+  if(i.error&&!i.workflow)return['half','Acces limitat'];
+  if(i.workflow&&i.secrets.includes('PECETE_KEY'))return['on','✓ Semnare activă'];
+  if(i.workflow)return['half','Lipsește cheia'];
+  return['off','Fără semnare'];
+}
+function visible(){
+  const q=$('#q').value.trim().toLowerCase(),f=$('#filter').value;
+  return repos.filter(r=>{
+    const st=status(r)[0];
+    const okf=f==='all'||(f==='on'&&st==='on')||(f==='todo'&&st!=='on'&&!r.isArchived);
+    return okf&&(!q||r.name.toLowerCase().includes(q));
+  });
+}
+function rel(d){const s=(new Date(d)-Date.now())/1000,u=[['year',31536e3],['month',2592e3],['day',86400],['hour',3600],['minute',60]];
+  for(const[n,v]of u)if(Math.abs(s)>=v)return new Intl.RelativeTimeFormat('ro',{numeric:'auto'}).format(Math.round(s/v),n);return 'acum'}
+let pend=0;function paint(){if(pend)return;pend=requestAnimationFrame(()=>{pend=0;renderList()})}
+function renderList(){
+  const v=visible(),L=$('#list');
+  if(!repos.length){L.innerHTML='<div class="empty">Nu am găsit depozite.</div>';updateBar();return}
+  if(!v.length){L.innerHTML='<div class="empty">Niciun depozit nu se potrivește filtrului.</div>';updateBar();return}
+  L.innerHTML=v.map(r=>{const[c,t]=status(r),i=info[r.nameWithOwner],k=i?KIND[i.kind]:'';
+    return `<label class="item"><input type="checkbox" data-r="${esc(r.nameWithOwner)}" ${sel.has(r.nameWithOwner)?'checked':''} ${r.isArchived?'disabled':''}>
+    <span><span class="n">${esc(r.name)}${r.isPrivate?' <span class="kind">(privat)</span>':''}</span><span class="d">${esc(r.description||'fără descriere')} · activ ${rel(r.pushedAt)}</span></span>
+    <span class="kind">${k}</span><span class="chip ${c}">${t}</span></label>`}).join('');
+  $$('#list input').forEach(cb=>cb.onchange=()=>{cb.checked?sel.add(cb.dataset.r):sel.delete(cb.dataset.r);updateBar()});
+  updateBar();
+}
+function updateBar(){
+  $('#count').textContent=sel.size+(sel.size===1?' aplicație selectată':' aplicații selectate');
+  $('#go').disabled=!sel.size||!S.key.exists;
+  const hasAnd=S.android.exists&&[...sel].some(n=>info[n]?.kind==='android');
+  $('#andlab').hidden=!hasAnd;
+}
+async function loadRepos(){
+  $('#list').innerHTML='<div class="empty">Se încarcă…</div>';
+  try{
+    const r=await (await api('/api/repos?owner='+encodeURIComponent($('#owner').value.trim()))).json();
+    repos=r.repos.sort((a,b)=>new Date(b.pushedAt)-new Date(a.pushedAt));info={};sel=new Set();renderList();
+    const queue=repos.filter(x=>!x.isArchived).map(x=>x.nameWithOwner);
+    const worker=async()=>{while(queue.length){const n=queue.shift();try{info[n]=await (await api('/api/inspect?repo='+encodeURIComponent(n))).json()}catch{info[n]={kind:'other',workflow:false,secrets:[],error:'x'}}paint()}};
+    await Promise.all([worker(),worker(),worker(),worker()]);
+  }catch(e){$('#list').innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}
+}
+$('#load').onclick=loadRepos;$('#q').oninput=renderList;$('#filter').onchange=renderList;
+$('#owner').onkeydown=e=>{if(e.key==='Enter')loadRepos()};
+$('#selall').onclick=()=>{const v=visible().filter(r=>!r.isArchived);const all=v.every(r=>sel.has(r.nameWithOwner));
+  v.forEach(r=>all?sel.delete(r.nameWithOwner):sel.add(r.nameWithOwner));$('#selall').textContent=all?'Bifează tot':'Debifează tot';renderList()};
+
+/* instalare cu progres în direct */
+$('#go').onclick=async()=>{
+  const log=$('#log'),fin=$('#final');log.innerHTML='';fin.innerHTML='';$('#go').disabled=true;
+  const items=[...sel].map(n=>({repo:n,android:$('#andopt').checked&&info[n]?.kind==='android'}));
+  let cur='';
+  try{
+    const r=await api('/api/install',{method:'POST',body:JSON.stringify({repos:items,runNow:$('#runnow').checked,installers:$('#instopt').checked})});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;const m=JSON.parse(line);
+        if(m.step==='final'){
+          fin.innerHTML=`<div class="final"><svg id="seal2" viewBox="-50 -50 100 100" class="stamp" aria-hidden="true"></svg>
+          <div><b style="font:600 20px var(--serif)">${m.done} din ${m.total} aplicații au semnare automată</b><br><span style="color:var(--muted)">${m.ok?'Fiecare versiune nouă va fi semnată fără alt pas din partea ta.':'Cele cu eroare rămân bifate; corectează cauza și apasă din nou.'}</span></div></div>`;
+          drawSeal($('#seal2'));
+          for(const it of items){ if(m.ok) info[it.repo]={...(info[it.repo]||{}),workflow:true,secrets:[...(info[it.repo]?.secrets||[]),'PECETE_KEY']} }
+          renderList();
+        }else if(m.step==='gata'){}
+        else{ if(m.repo!==cur){cur=m.repo;log.insertAdjacentHTML('beforeend',`<div class="r">${esc(cur)}</div>`)}
+          log.insertAdjacentHTML('beforeend',`<div class="${m.ok?'y':'n'}">${m.ok?'✓':'✕'} ${esc(m.msg)}</div>`)}
+      }}
+  }catch(e){log.insertAdjacentHTML('beforeend',`<div class="n">✕ ${esc(e.message)}</div>`)}
+  $('#go').disabled=false;
+};
+
+/* magazine */
+let STORES=[];const sdata={secrets:{},vars:{},off:new Set()};
+const kindOf=n=>info[n]?.kind||'other';
+async function renderStores(){
+  if(!STORES.length)STORES=await (await api('/api/stores')).json();
+  const names=[...sel];$('#p4none').hidden=names.length>0;
+  const box=$('#stores');
+  if(!names.length){box.innerHTML='';updatePub();return}
+  box.innerHTML=STORES.map(st=>{
+    const match=names.filter(n=>st.kinds.includes(kindOf(n)));
+    const free=/^Gratuit/.test(st.cost);
+    const hasT=st.templates.length>0;
+    let body=`<ul>${st.manual.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`;
+    body=`<details${hasT?'':' open'}><summary>Pași manuali, o singură dată</summary>${body}</details>`;
+    if(!hasT){
+      return `<section class="store"><h2>${esc(st.name)} <span class="tag ${free?'free':'paid'}">${esc(st.cost)}</span></h2>
+      <p class="meta">${esc(st.level)}${match.length?' · se potrivește cu: '+match.map(n=>esc(n.split('/')[1])).join(', '):''}</p>${body}</section>`;
+    }
+    const fl=(f,type)=>{const v=sdata[type][f.name]||'';const id=`${type}-${f.name}`;
+      return `<label class="fld" for="${id}">${esc(f.label)}${f.optional?' (opțional)':''}${f.multiline?`<textarea id="${id}" data-t="${type}" data-k="${f.name}" autocomplete="off" spellcheck="false">${esc(v)}</textarea>`:`<input id="${id}" data-t="${type}" data-k="${f.name}" type="password" autocomplete="off" value="${esc(v)}">`}</label>`};
+    const sec=st.secrets.length?`<details><summary>Date de acces (merg direct în secrete GitHub)</summary>${st.secrets.map(f=>fl(f,'secrets')).join('')}</details>`:'';
+    const apps=names.map(n=>{
+      const on=!sdata.off.has(st.id+'|'+n)&&(match.includes(n)||sdata.on?.has(st.id+'|'+n));
+      const vs=st.vars.map(v=>{const val=(sdata.vars[n]||{})[v.name]||'';
+        return `<label class="fld">${esc(v.label)}${v.optional?' (opțional)':''}<input type="text" data-app="${esc(n)}" data-v="${v.name}" placeholder="${esc(v.placeholder||'')}" value="${esc(val)}"></label>`}).join('');
+      return `<div class="app"><label class="chk"><input type="checkbox" data-st="${st.id}" data-n="${esc(n)}" ${on?'checked':''}> ${esc(n.split('/')[1])} <span class="kind">${KIND[kindOf(n)]||''}</span></label>${vs?`<div class="vars">${vs}</div>`:''}</div>`}).join('');
+    return `<section class="store"><h2>${esc(st.name)} <span class="tag ${free?'free':'paid'}">${esc(st.cost)}</span></h2>
+    <p class="meta">${esc(st.level)}</p>${body}${sec}<div class="apps">${apps}</div></section>`;
+  }).join('');
+  box.oninput=e=>{const t=e.target;
+    if(t.dataset.t)sdata[t.dataset.t][t.dataset.k]=t.value;
+    else if(t.dataset.v){(sdata.vars[t.dataset.app]??={})[t.dataset.v]=t.value}};
+  box.onchange=e=>{const t=e.target;if(t.dataset.st){const k=t.dataset.st+'|'+t.dataset.n;
+    sdata.on??=new Set();if(t.checked){sdata.off.delete(k);sdata.on.add(k)}else{sdata.on.delete(k);sdata.off.add(k)}updatePub()}};
+  updatePub();
+}
+function plan(){
+  const out=[];
+  for(const n of sel){
+    const ids=[...$$('#stores input[data-n]')].filter(c=>c.dataset.n===n&&c.checked).map(c=>c.dataset.st);
+    const st=STORES.filter(s=>ids.includes(s.id));
+    const allow=new Set(st.flatMap(s=>s.vars.map(v=>v.name)));
+    const vars=Object.fromEntries(Object.entries(sdata.vars[n]||{}).filter(([k,v])=>allow.has(k)&&v.trim()));
+    if(ids.length)out.push({repo:n,stores:ids,vars});
+  }
+  return out;
+}
+function updatePub(){const p=plan();$('#pub').disabled=!p.length;$('#pubn').textContent=p.length?p.length+(p.length===1?' aplicație':' aplicații'):''}
+$('#to4').onclick=()=>show(4);$('#to5').onclick=()=>show(5);$('#to7').onclick=()=>show(7);
+$('#pub').onclick=async()=>{
+  const log=$('#log4'),fin=$('#final4');log.innerHTML='';fin.innerHTML='';$('#pub').disabled=true;let cur='';
+  try{
+    const r=await api('/api/publish',{method:'POST',body:JSON.stringify({repos:plan(),secrets:Object.fromEntries(Object.entries(sdata.secrets).filter(([,v])=>v.trim()))})});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;const m=JSON.parse(line);
+        if(m.step==='final'){fin.innerHTML=`<div class="final"><svg id="seal4" viewBox="-50 -50 100 100" class="stamp" aria-hidden="true"></svg><div><b style="font:600 20px var(--serif)">${m.done} din ${m.total} aplicații au publicare automată</b><br><span style="color:var(--muted)">${m.ok?'Mai rămân pașii manuali de la prima trimitere în fiecare magazin.':'Cele cu eroare pot fi reluate după corectare.'}</span></div></div>`;drawSeal($('#seal4'))}
+        else if(m.step==='gata'){}
+        else{if(m.repo!==cur){cur=m.repo;log.insertAdjacentHTML('beforeend',`<div class="r">${esc(cur)}</div>`)}
+          log.insertAdjacentHTML('beforeend',`<div class="${m.ok?'y':'n'}">${m.ok?'✓':'✕'} ${esc(m.msg)}</div>`)}}}
+  }catch(e){log.insertAdjacentHTML('beforeend',`<div class="n">✕ ${esc(e.message)}</div>`)}
+  updatePub();
+};
+
+/* conturi și audit */
+let ACCD=null;
+async function renderAccounts(){
+  if(!STORES.length)STORES=await (await api('/api/stores')).json();
+  ACCD=await (await api('/api/accounts')).json();
+  const P=[['nume','Nume dezvoltator sau firmă'],['email','E-mail (Gmail) pentru conturi'],['site','Site'],['confidentialitate','URL politică de confidențialitate'],['telefon','Telefon']];
+  $('#profile').innerHTML=P.map(([k,l])=>`<label class="fld" style="display:grid;gap:3px;margin:8px 0;font-size:13px">${l}<span class="row"><input type="text" data-p="${k}" value="${esc(ACCD.profile[k]||'')}" style="flex:1;min-width:0;font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"><button class="btn quiet" data-cp="${k}">Copiază</button></span></label>`).join('');
+  $('#profile').oninput=e=>{const k=e.target.dataset.p;if(k){ACCD.profile[k]=e.target.value;clearTimeout(window._pt);window._pt=setTimeout(()=>api('/api/accounts',{method:'POST',body:JSON.stringify({profile:ACCD.profile})}),500)}};
+  $('#profile').onclick=e=>{const k=e.target.dataset.cp;if(k)copy(ACCD.profile[k]||'')};
+  $('#accounts').innerHTML=STORES.filter(s=>s.signup).map(s=>`<div class="acc"><input type="checkbox" data-acc="${s.id}" ${ACCD.done[s.id]?'checked':''} aria-label="Cont creat pe ${esc(s.name)}"><div><b>${esc(s.name)}</b> <span class="tag ${/^Gratuit/.test(s.cost)?'free':'paid'}">${esc(s.cost)}</span><small>${esc(s.account)}</small><small><a href="${esc(s.signup)}" target="_blank" rel="noopener noreferrer">Deschide pagina de înscriere</a></small></div></div>`).join('');
+  $('#accounts').onchange=e=>{const k=e.target.dataset.acc;if(k){ACCD.done[k]=e.target.checked;api('/api/accounts',{method:'POST',body:JSON.stringify({done:ACCD.done})})}};
+  const n=sel.size;$('#runaudit').disabled=!n;$('#auditn').textContent=n?n+(n===1?' aplicație':' aplicații'):'Alege aplicații la pasul 3.';
+}
+$('#runaudit').onclick=async()=>{
+  const box=$('#auditout');box.innerHTML='';$('#runaudit').disabled=true;
+  try{
+    const r=await api('/api/audit',{method:'POST',body:JSON.stringify({repos:[...sel].map(repo=>({repo}))})});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(!line)continue;const m=JSON.parse(line);
+        if(m.step==='final'){$('#auddir').textContent=m.dir}
+        else{const f=(m.findings||[]).map(x=>`<li class="${x.sev==='blocant'?'b':x.sev==='avertisment'?'a':'s'}">${esc(x.msg)} <small>(${esc(x.stores.join(', '))})</small></li>`).join('');
+          box.insertAdjacentHTML('beforeend',`<details class="aud"><summary>${m.ok?'✓':'✕'} ${esc(m.repo)} · ${esc(m.msg)}</summary>${f?`<ul>${f}</ul>`:''}</details>`)}}}
+  }catch(e){box.insertAdjacentHTML('beforeend',`<div class="n">✕ ${esc(e.message)}</div>`)}
+  $('#runaudit').disabled=false;
+};
+
+/* seif */
+let VS=null,VE=[],VT=null;
+const vapi=(op,body)=>api('/api/vault/'+op,{method:'POST',body:JSON.stringify(body||{})}).then(r=>r.json());
+async function clipTemp(v,msg){await copy(v);toast(msg+' Se șterge din clipboard în 20 s.');setTimeout(async()=>{try{if((await navigator.clipboard.readText())===v)await navigator.clipboard.writeText('')}catch{try{await navigator.clipboard.writeText('')}catch{}}},20000)}
+function toast(t){let e=$('#toast');if(!e){e=document.createElement('div');e.id='toast';e.setAttribute('role','status');e.style.cssText='position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--text);color:var(--bg,#fff);padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;max-width:90vw';document.body.appendChild(e)}e.textContent=t;e.hidden=false;clearTimeout(e._t);e._t=setTimeout(()=>e.hidden=true,4000)}
+async function renderVault(){
+  clearInterval(VT);const box=$('#vault');
+  VS=await (await api('/api/vault/status')).json();
+  if(!VS.exists){
+    box.innerHTML=`<div class="box"><h2>Creează seiful</h2><p>Alege o parolă principală lungă, de cel puțin 12 caractere. O frază din mai multe cuvinte e potrivită. Dacă o pierzi, conținutul nu se mai poate citi.</p>
+    <div class="vform"><input type="password" id="vp1" autocomplete="new-password" placeholder="Parolă principală"><input type="password" id="vp2" autocomplete="new-password" placeholder="Repetă parola"><div class="row"><button class="btn" id="vinit">Creează seiful</button><span class="bad" id="verr"></span></div></div></div>`;
+    $('#vinit').onclick=async()=>{const a=$('#vp1').value;if(a!==$('#vp2').value){$('#verr').textContent='Parolele nu coincid.';return}
+      try{await vapi('init',{pass:a});renderVault()}catch(e){$('#verr').textContent=e.message}};return}
+  if(!VS.unlocked){
+    box.innerHTML=`<div class="box"><h2>Seiful este blocat</h2><div class="vform"><input type="password" id="vp" autocomplete="current-password" placeholder="Parola principală"><div class="row"><button class="btn" id="vun">Deblochează</button><span class="bad" id="verr"></span></div></div></div>`;
+    const go=async()=>{try{await vapi('unlock',{pass:$('#vp').value});renderVault()}catch(e){$('#verr').textContent=e.message}};
+    $('#vun').onclick=go;$('#vp').onkeydown=e=>{if(e.key==='Enter')go()};$('#vp').focus();return}
+  VE=(await (await api('/api/vault/list',{method:'POST',body:'{}'})).json()).entries;
+  if(!STORES.length)STORES=await (await api('/api/stores')).json();
+  box.innerHTML=`<div class="row" style="margin-bottom:12px"><button class="btn" id="vadd">Adaugă cont</button><button class="btn quiet" id="vlock">Blochează</button><button class="btn quiet" id="vpw">Schimbă parola principală</button></div>
+  <div id="vform"></div>
+  <div id="vlist">${VE.length?VE.map(e=>`<div class="vrow"><div><b>${esc(e.name||e.store)}</b><small>${esc(e.username||'fără utilizator')}${e.url?' · '+esc(e.url):''}</small><small class="code" id="tc-${e.id}"></small></div>
+    <div class="acts"><button class="btn" data-login="${e.id}">Autentifică-te</button>${e.hasPassword?`<button class="btn quiet" data-cpw="${e.id}">Parolă</button>`:''}${e.hasTotp?`<button class="btn quiet" data-tot="${e.id}">Cod</button>`:''}<button class="btn quiet" data-edit="${e.id}">Editează</button></div></div>`).join(''):'<div class="empty">Nu ai conturi în seif. Adaugă primul cont.</div>'}</div>
+  <div class="note" style="margin-top:14px">„Autentifică-te” deschide pagina de login a magazinului și copiază numele de utilizator. Apoi apeși „Parolă” și, dacă ai autentificare în doi pași, „Cod”. PECETE nu completează singur formularele: CAPTCHA, verificările de dispozitiv și autentificarea în doi pași sunt făcute tocmai ca un program să nu poată intra în locul tău, iar încercările automate pot bloca contul.</div>`;
+  $('#vlock').onclick=async()=>{await vapi('lock');renderVault()};
+  $('#vadd').onclick=()=>vForm({});
+  $('#vpw').onclick=()=>{$('#vform').innerHTML=`<div class="box"><h2>Schimbă parola principală</h2><div class="vform"><input type="password" id="po" placeholder="Parola actuală" autocomplete="current-password"><input type="password" id="pn" placeholder="Parola nouă (min. 12 caractere)" autocomplete="new-password"><div class="row"><button class="btn" id="pgo">Schimbă</button><span class="bad" id="verr"></span></div></div></div>`;
+    $('#pgo').onclick=async()=>{try{await vapi('passwd',{old:$('#po').value,next:$('#pn').value});toast('Parola principală a fost schimbată.');$('#vform').innerHTML=''}catch(e){$('#verr').textContent=e.message}}};
+  $('#vlist').onclick=async e=>{const t=e.target;
+    try{
+      if(t.dataset.login){const x=VE.find(v=>v.id===t.dataset.login);if(x.url&&/^https:\/\//.test(x.url))window.open(x.url,'_blank','noopener,noreferrer');const u=await vapi('secret',{id:x.id,field:'username'});if(u.value)await clipTemp(u.value,'Nume de utilizator copiat.')}
+      if(t.dataset.cpw){const r=await vapi('secret',{id:t.dataset.cpw,field:'password'});await clipTemp(r.value,'Parolă copiată.')}
+      if(t.dataset.tot){const r=await vapi('code',{id:t.dataset.tot});await clipTemp(r.code,'Cod copiat ('+r.remaining+' s rămase).')}
+      if(t.dataset.edit)vForm(VE.find(v=>v.id===t.dataset.edit))
+    }catch(er){toast(er.message);if(/blocat/.test(er.message))renderVault()}};
+  VT=setInterval(async()=>{if(document.hidden||step!==6)return;for(const e of VE.filter(v=>v.hasTotp)){const el=$('#tc-'+e.id);if(!el)continue;try{const r=await vapi('code',{id:e.id});el.textContent=r.code.slice(0,3)+' '+r.code.slice(3)+'  ('+r.remaining+' s)'}catch(er){clearInterval(VT);renderVault();return}}},1000);
+}
+function vForm(e){
+  const opts=STORES.filter(s=>s.signup).map(s=>`<option value="${s.id}" ${e.store===s.id?'selected':''}>${esc(s.name)}</option>`).join('');
+  const prof=(ACCD&&ACCD.profile)||{};
+  $('#vform').innerHTML=`<div class="box"><h2>${e.id?'Editează contul':'Cont nou'}</h2><div class="vform">
+    <select id="fs"><option value="">Alege magazinul</option>${opts}</select>
+    <input id="fn" placeholder="Nume afișat" value="${esc(e.name||'')}"><input id="fu" placeholder="Adresa paginii de login (https://…)" value="${esc(e.url||'')}">
+    <input id="fl" placeholder="Utilizator sau e-mail" value="${esc(e.username||prof.email||'')}" autocomplete="off">
+    <div class="row"><input id="fp" type="password" placeholder="${e.id?'Parolă (gol = nemodificată)':'Parolă'}" autocomplete="new-password" style="flex:1;min-width:0"><button class="btn quiet" id="fg">Generează</button></div>
+    <input id="ft" type="password" placeholder="Secret TOTP (cheia base32 afișată la activarea 2FA)" autocomplete="off">
+    <textarea id="fo" rows="3" placeholder="Note, cum ar fi codurile de recuperare (nu se afișează în listă)"></textarea>
+    <div class="row"><button class="btn" id="fsave">Salvează</button><button class="btn quiet" id="fcancel">Anulează</button>${e.id?'<button class="btn quiet" id="fdel">Șterge</button>':''}<span class="bad" id="verr"></span></div></div></div>`;
+  $('#fs').onchange=()=>{const s=STORES.find(x=>x.id===$('#fs').value);if(s){if(!$('#fn').value)$('#fn').value=s.name;if(!$('#fu').value)$('#fu').value=s.signup}};
+  $('#fg').onclick=async()=>{const r=await vapi('gen',{len:24});$('#fp').type='text';$('#fp').value=r.value};
+  $('#fcancel').onclick=()=>$('#vform').innerHTML='';
+  if(e.id&&$('#fdel'))$('#fdel').onclick=async()=>{if(confirm('Ștergi acest cont din seif?')){await vapi('delete',{id:e.id});renderVault()}};
+  $('#fsave').onclick=async()=>{try{
+    const u=$('#fu').value.trim();if(u&&!/^https:\/\//.test(u))throw new Error('Adresa de login trebuie să înceapă cu https://');
+    await vapi('put',{entry:{id:e.id,store:$('#fs').value,name:$('#fn').value,url:u,username:$('#fl').value,password:$('#fp').value,totp:$('#ft').value,notes:$('#fo').value||undefined}});renderVault()}catch(er){$('#verr').textContent=er.message}};
+}
+
+/* ghid */
+let GD={store:null,repo:null,data:null};
+const GKIND=n=>info[n]?.kind||'other';
+async function renderGuide(){
+  const v=$('#gview');
+  if(!STORES.length)STORES=await (await api('/api/stores')).json();
+  if(GD.store)return openGuide(GD.repo,GD.store);
+  if(!sel.size){v.innerHTML='<div class="note">Alege mai întâi aplicațiile la pasul 3.</div>';return}
+  v.innerHTML='<div class="empty">Se verifică depozitele…</div>';$('#gnote').textContent='';
+  const rows=[];
+  try{
+    const r=await api('/api/guide/overview',{method:'POST',body:JSON.stringify({repos:[...sel].map(repo=>({repo,kind:GKIND(repo)}))})});
+    const rd=r.body.getReader(),dec=new TextDecoder();let buf='';
+    while(true){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});
+      let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i);buf=buf.slice(i+1);if(line)rows.push(JSON.parse(line))}}
+  }catch(e){v.innerHTML=`<div class="empty bad">${esc(e.message)}</div>`;return}
+  const by={};rows.forEach(x=>(by[x.repo]??=[]).push(x));
+  v.innerHTML=[...sel].map(repo=>`<h2 style="font:600 20px var(--serif);margin:18px 0 8px">${esc(repo.split('/')[1])} <span class="kind">${KIND[GKIND(repo)]||''}</span></h2>`+
+    (()=>{const row=x=>{const p=Math.round(100*x.done/x.total);return `<div class="grow"><div><b>${esc(x.name)}</b><small>${x.done} din ${x.total} pași${x.done===x.total?' · gata':''}</small><div class="gbar"><i style="width:${p}%"></i></div></div><button class="btn${x.done===x.total?' quiet':''}" data-g="${esc(repo)}|${x.store}">${x.done===x.total?'Revizuiește':x.done?'Continuă':'Începe'}</button></div>`};
+      const all=(by[repo]||[]).sort((a,b)=>b.done/b.total-a.done/a.total);const auto=all.filter(x=>STORES.find(s=>s.id===x.store)?.templates.length),rest=all.filter(x=>!auto.includes(x));
+      return (auto.map(row).join('')||'<div class="empty">Niciun magazin cu publicare automată pentru acest tip de aplicație.</div>')+(rest.length?`<details class="aud"><summary>Alte magazine, cu pași manuali (${rest.length})</summary>${rest.map(row).join('')}</details>`:'')})()).join('');
+  v.onclick=e=>{const k=e.target.dataset.g;if(k){const[repo,store]=k.split('|');openGuide(repo,store)}};
+}
+async function openGuide(repo,store){
+  GD.repo=repo;GD.store=store;const v=$('#gview');v.onclick=null;
+  v.innerHTML='<div class="empty">Se verifică…</div>';
+  const [g,c]=await Promise.all([api('/api/guide?store='+store).then(r=>r.json()),api('/api/guide/check',{method:'POST',body:JSON.stringify({repo,store})}).then(r=>r.json())]);
+  GD.data={g,c};drawGuide();
+}
+function drawGuide(){
+  const {g,c}=GD.data,v=$('#gview'),st=g.store;
+  const stt=Object.fromEntries(c.steps.map(x=>[x.id,x]));
+  const p=Math.round(100*c.done/c.total);
+  const fld=(f,t)=>`<label class="fld" style="display:grid;gap:3px;margin:6px 0;font-size:13px">${esc(f.label)}${f.optional?' (opțional)':''}<input type="${t==='secrets'?'password':'text'}" data-gf="${t}|${f.name}" autocomplete="off" placeholder="${esc(f.placeholder||'')}" style="font:inherit;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit"></label>`;
+  v.innerHTML=`<div class="row" style="margin:12px 0"><button class="btn quiet" id="gback">Toate aplicațiile</button></div>
+  <h2 style="font:600 22px var(--serif);margin:0">${esc(st.name)} · ${esc(GD.repo.split('/')[1])}</h2><div class="meta" style="color:var(--muted)">${esc(st.cost)} · ${c.done} din ${c.total} pași</div><div class="gbar"><i style="width:${p}%"></i></div>
+  <ol class="gsteps">${g.steps.map((s,i)=>{const x=stt[s.id];const done=x.state==='done';const isNext=c.next===s.id;
+    let body=`<b>${esc(s.title)}</b>${s.text?`<p>${esc(s.text)}</p>`:''}${x.detail&&!done?`<div class="det">${esc(x.detail)}</div>`:''}`;
+    if(s.link)body+=`<p><a href="${esc(s.link)}" target="_blank" rel="noopener noreferrer" style="color:var(--wax)">${esc(s.linkLabel||'Deschide')}</a></p>`;
+    if(s.form)body+=`<div>${st.secrets.map(f=>fld(f,'secrets')).join('')}${st.vars.map(f=>fld(f,'vars')).join('')}<div class="row"><button class="btn" data-ginst>Instalează și salvează</button><span class="mono" id="ginfo" style="color:var(--muted)"></span></div></div>`;
+    if(s.action==='run')body+=`<div class="row"><button class="btn" data-grun>Pornește acum</button><span class="mono" id="grunf" style="color:var(--muted)"></span></div>`;
+    if(s.auto==='account')body+=`<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-gacc ${done?'checked':''}> Am creat contul</label>`;
+    else if(s.manual)body+=`<label style="display:flex;gap:8px;align-items:center;font-size:14px"><input type="checkbox" data-gtick="${s.id}" ${done?'checked':''}> Gata</label>`;
+    return `<li class="gstep ${done?'done':''} ${isNext?'next':''}"><span class="gd">${done?'✓':i+1}</span><div>${body}</div></li>`}).join('')}</ol>
+  ${st.notes&&st.notes.length?`<details class="aud"><summary>Detalii utile</summary><ul>${st.notes.map(n=>`<li>${esc(n)}</li>`).join('')}</ul></details>`:''}`;
+  $('#gback').onclick=()=>{GD.store=null;renderGuide()};
+  v.onchange=async e=>{const t=e.target;
+    if(t.dataset.gtick){await api('/api/guide/tick',{method:'POST',body:JSON.stringify({repo:GD.repo,store:GD.store,step:t.dataset.gtick,value:t.checked})});openGuide(GD.repo,GD.store)}
+    if(t.dataset.gacc!==undefined){const done=(await (await api('/api/accounts')).json()).done||{};done[GD.store]=t.checked;await api('/api/accounts',{method:'POST',body:JSON.stringify({done})});openGuide(GD.repo,GD.store)}};
+  v.onclick=async e=>{const t=e.target;
+    if(t.dataset.ginst!==undefined){
+      const secrets={},vars={};$$('#gview [data-gf]').forEach(i=>{const[ty,k]=i.dataset.gf.split('|');if(i.value.trim())(ty==='secrets'?secrets:vars)[k]=i.value});
+      t.disabled=true;$('#ginfo').textContent='Se instalează…';
+      try{const r=await api('/api/publish',{method:'POST',body:JSON.stringify({repos:[{repo:GD.repo,stores:[GD.store],vars}],secrets})});const txt=await r.text();const lines=txt.trim().split('\n').map(JSON.parse);const bad=lines.filter(l=>l.ok===false&&l.step!=='final'&&l.step!=='gata');
+        if(bad.length){$('#ginfo').textContent='Erori: '+bad.map(b=>b.msg).join('; ');t.disabled=false;return}
+        openGuide(GD.repo,GD.store)}catch(er){$('#ginfo').textContent=er.message;t.disabled=false}}
+    if(t.dataset.grun!==undefined){t.disabled=true;$('#grunf').textContent='Se pornește…';
+      try{const r=await (await api('/api/guide/run',{method:'POST',body:JSON.stringify({repo:GD.repo,store:GD.store})})).json();const bad=r.results.filter(x=>!x.ok);
+        $('#grunf').textContent=bad.length?'Eroare: '+bad[0].msg:'Pornit. Verifică peste un minut.';t.disabled=false}catch(er){$('#grunf').textContent=er.message;t.disabled=false}}};
+}
+$('#gref').onclick=()=>GD.store?openGuide(GD.repo,GD.store):renderGuide();
+
+refresh().then(()=>show(S.gh.authed?(S.key.exists?3:2):1)).catch(e=>{$('#ghbox').innerHTML='<span class="bad">'+esc(e.message)+'</span>'});
+
+/* ---- pasul 8: plan în valuri ---- */
+let NATIVE=new Set();
+const OUT={failed:'workflow eșuat',queued:'în coadă',submitted:'trimis',in_review:'în review',live:'publicat',rejected:'respins',skipped:'omis'};
+function rnote(t,bad){const n=$('#rnote');n.hidden=!t;n.textContent=t||'';n.style.borderColor=bad?'var(--bad,#a33)':''}
+async function renderRollout(){
+  if(!STORES.length)STORES=await (await api('/api/stores')).json();
+  $('#rstore').innerHTML='';fillRstore();if(sel.size)showRank();
+  if(!$('#rstart').value)$('#rstart').value=new Date().toISOString().slice(0,10);
+  let st;try{st=await (await api('/api/rollout')).json()}catch(e){$('#rview').innerHTML=`<div class="empty bad">${esc(e.message)}</div>`;return}
+  drawRollout(st);
+}
+function drawRollout(st){
+  const v=$('#rview');const name=id=>STORES.find(s=>s.id===id)?.name||id;
+  $('#rhalt').textContent=st.halted?'Reia publicarea':'Oprește tot';
+  if(st.halted)rnote('OPRIT: '+(st.haltReason||'întrerupătorul de urgență este activ')+'. Nu se trimite nimic până nu reiei.',true);
+  const htmlApps=[...sel].filter(r=>GKIND(r)==='html');
+  let out=htmlApps.length?`<details class="aud" open><summary>Aplicații HTML (${htmlApps.length}): implicit merg doar pe itch.io</summary><p style="margin:8px 0">Magazinele Microsoft, Google Play și App Store resping des site-urile reambalate și aplicațiile asemănătoare. Bifează doar aplicațiile care au și funcții native (fișiere locale, notificări, offline real) ca să poată intra și acolo. Pentru restul, mai sigur e o singură aplicație-colecție.</p>${htmlApps.slice(0,200).map(r=>`<label style="display:block"><input type="checkbox" data-nat="${esc(r)}" ${NATIVE.has(r)?'checked':''}> ${esc(r.split('/')[1])}</label>`).join('')}</details>`:'';
+  if(!st.has){v.innerHTML=out+'<div class="note">Nu există încă plan. Alege aplicațiile la pasul 3, apoi apasă „Creează planul”.</div>';bindNat();return}
+  const p=st.progress;
+  out+=`<div class="row" style="margin:14px 0"><b>Progres</b><span class="mono">${p.live||0} publicate · ${(p.submitted||0)+(p.in_review||0)} în review · ${p.queued||0} în coadă · ${p.rejected||0} respinse${p.failed?` · ${p.failed} eșuate`:''}</span></div>`;
+  out+='<h2 style="font:600 20px var(--serif);margin:14px 0 8px">Pe magazine</h2>'+Object.entries(st.summary).map(([id,m])=>{const h=st.health.stores[id]||{};return `<div class="grow"><div><b>${esc(name(id))}</b><small>${m.count} aplicații în ${m.waves} valuri, ${m.first} până la ${m.last}${st.auto.includes(id)?' · pornire automată':' · trimitere manuală'}</small>${h.paused?`<small class="bad">În pauză: ${esc(h.reason)}</small>`:''}</div>${st.items.some(i=>i.store===id&&i.status==='rejected'&&!i.ack)?`<button class="btn quiet" data-ack="${id}">Continuă după respingeri</button>`:''}</div>`}).join('');
+  const next=st.items.filter(i=>i.status==='queued').slice(0,40);
+  out+='<h2 style="font:600 20px var(--serif);margin:18px 0 8px">Următoarele și cele trimise</h2>'+st.items.filter(i=>i.status!=='queued').concat(next).slice(0,120).map(i=>`<div class="grow"><div><b>${esc(i.repo.split('/')[1])}</b> pe ${esc(name(i.store))}<small>val ${i.wave} · ${esc(i.date)} ·${i.score!=null?` șansă ${i.score}/100 ·`:''} ${OUT[i.status]||i.status}${i.note?' · '+esc(i.note):''}</small></div><span>${['queued'].includes(i.status)?`<button class="btn quiet" data-mk="${esc(i.repo)}|${i.store}|submitted">Trimis</button>`:i.status==='failed'?`<button class="btn quiet" data-mk="${esc(i.repo)}|${i.store}|queued">Reîncearcă</button>`:i.status==='submitted'||i.status==='in_review'?['live|Publicat','rejected|Respins','warning|Avertisment cont'].map(x=>{const[o,l]=x.split('|');return `<button class="btn quiet" data-mk="${esc(i.repo)}|${i.store}|${o}">${l}</button>`}).join(' '):''}</span></div>`).join('');
+  v.innerHTML=out;bindNat();
+  $$('[data-ack]').forEach(b=>b.onclick=async()=>{if(confirm('Ai citit motivul respingerii și ai corectat aplicațiile asemănătoare? Valul următor va putea porni.'))drawRollout(await (await api('/api/rollout/ack',{method:'POST',body:JSON.stringify({store:b.dataset.ack})})).json())});
+  $$('[data-mk]').forEach(b=>b.onclick=async()=>{const[repo,store,outcome]=b.dataset.mk.split('|');let note='';if(outcome==='rejected'){note=prompt('Motivul respingerii (ex. 4.3 spam):')||''}
+    if(outcome==='warning'&&!confirm('Asta oprește TOATĂ publicarea până o reiei. Continui?'))return;
+    drawRollout(await (await api('/api/rollout/mark',{method:'POST',body:JSON.stringify({repo,store,outcome,note})})).json())});
+}
+function bindNat(){$$('[data-nat]').forEach(c=>c.onchange=()=>{c.checked?NATIVE.add(c.dataset.nat):NATIVE.delete(c.dataset.nat)})}
+$('#to8').onclick=()=>show(8);
+$('#rplan').onclick=async()=>{
+  if(!sel.size){rnote('Alege mai întâi aplicațiile la pasul 3.',true);return}
+  const apps=[...sel].map(repo=>({repo,kind:GKIND(repo),native:NATIVE.has(repo),ready:true}));
+  try{drawRollout(await (await api('/api/rollout/plan',{method:'POST',body:JSON.stringify({apps,start:$('#rstart').value,settings:rsettings()})})).json());rnote('Plan creat. Nimic nu a fost trimis încă.')}catch(e){rnote(e.message,true)}
+};
+async function rtick(execute){
+  try{const r=await (await api('/api/rollout/tick',{method:'POST',body:JSON.stringify({execute})})).json();const t=r.tick;
+    const go=t.actions.filter(a=>!['wait'].includes(a.action));
+    rnote(t.note||`Azi (${t.day}): ${go.length} de trimis, ${t.actions.length-go.length} în așteptare. `+go.slice(0,8).map(a=>`${a.action==='manual'?'manual':a.action==='dispatched'?'pornit':a.action==='failed'?'EROARE':'automat'}: ${a.repo.split('/')[1]} → ${a.store}`).join('; '),t.actions.some(a=>a.action==='failed'));
+    drawRollout(r)}catch(e){rnote(e.message,true)}
+}
+$('#rtick').onclick=()=>rtick(false);
+$('#rrun').onclick=()=>{if(confirm('Pornește acum publicarea automată pentru ce e permis azi? Magazinele cu pași manuali nu se trimit singure.'))rtick(true)};
+$('#rhalt').onclick=async()=>{const on=!/Reia/.test($('#rhalt').textContent);drawRollout(await (await api('/api/rollout/halt',{method:'POST',body:JSON.stringify({on,reason:on?'oprire manuală din interfață':''})})).json());if(!on)rnote('')};
+
+/* clasament + setări */
+const rapps=()=>[...sel].map(repo=>({repo,kind:GKIND(repo),native:NATIVE.has(repo),ready:true}));
+function fillRstore(){const o=$('#rstore');if(o.options.length||!STORES.length)return;const ids=[...new Set(rapps().flatMap(a=>(({html:['itch'],rust:['winget','msstore','snap','flathub','itch'],android:['play','fdroid','izzy','galaxy','huawei'],ios:['altstore','appstore'],extension:['extensions'],node:['snap','winget'],other:['itch']})[a.kind]||['itch'])))];
+  const list=ids.length?ids:STORES.map(s=>s.id);o.innerHTML=list.map(id=>`<option value="${id}">${esc(STORES.find(s=>s.id===id)?.name||id)}</option>`).join('')}
+async function showRank(){
+  const v=$('#rrk');if(!sel.size){v.innerHTML='<div class="empty">Alege aplicațiile la pasul 3.</div>';return}
+  fillRstore();v.innerHTML='<div class="empty">Se calculează…</div>';
+  try{const r=await (await api('/api/rank',{method:'POST',body:JSON.stringify({apps:rapps(),store:$('#rstore').value})})).json();
+    const rows=r[$('#rstore').value]||[];
+    v.innerHTML=rows.length?rows.map((x,i)=>`<div class="grow"><div><b>${i+1}. ${esc(x.repo.split('/')[1])}</b><div class="gbar"><i style="width:${x.score}%"></i></div><details><summary>${x.score} din 100 · de ce</summary><small>${x.reasons.map(esc).join('<br>')}</small></details></div></div>`).join(''):'<div class="empty">Nicio aplicație selectată nu se potrivește acestui magazin.</div>'}
+  catch(e){v.innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}
+}
+$('#rrank').onclick=showRank;$('#rstore').onchange=showRank;
+const rsettings=()=>({globalPerDay:+$('#sglob').value||6,firstWave:+$('#swave').value||3,groupPerWeek:+$('#sgrp').value||3,rejectPauseDays:+$('#spause').value||7,maxRejects30d:+$('#srej').value||6,maxRejectsGlobal30d:+$('#srej').value||6,...($('#stz').value.trim()?{tz:$('#stz').value.trim()}:{})});
+$('#rrec').onclick=async()=>{rnote('Se verifică workflow-urile…');try{const r=await (await post('/api/rollout/reconcile')).json();rnote(`Verificate: ${r.ok} reușite, ${r.failed} eșuate, ${r.pending} în curs.`,r.failed>0);drawRollout(r)}catch(e){rnote(e.message,true)}};
+
+/* ===== pasul 9: unelte ===== */
+async function post(path,body){return (await api(path,{method:'POST',body:JSON.stringify(body||{})}))}
+async function stream(path,body,on){const r=await post(path,body),rd=r.body.getReader(),dec=new TextDecoder();let buf='',last=null;
+  for(;;){const{value,done}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});const L=buf.split('\n');buf=L.pop();for(const l of L){if(!l.trim())continue;try{last=JSON.parse(l);on&&on(last)}catch{}}}return last}
+const pathBox=(label,p)=>`<b>${esc(label)}</b> <span class="mono">${esc(p)}</span> <button class="btn quiet" data-cp="${esc(p)}">Copiază calea</button>`;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cp]');if(b){copy(b.dataset.cp);toast('Copiat')}});
+function say(id,t,bad,html){const n=$(id);n.hidden=!t;if(html)n.innerHTML=t;else n.textContent=t||'';n.style.borderColor=bad?'var(--bad,#a33)':''}
+var renderTools=function(){
+  const nm=[...sel].map(r=>r.split('/')[1]);
+  $('#tsubr').innerHTML=[...sel].map(r=>`<option value="${esc(r)}">${esc(r.split('/')[1])}</option>`).join('')||'<option value="">Alege aplicații la pasul 3</option>';
+  loadSim();
+};
+async function loadSim(){
+  try{const r=await (await api('/api/similarity')).json();drawSim(r)}catch{}
+}
+function drawSim(r){
+  const v=$('#tsimv');if(!r.count){v.innerHTML='<div class="empty">Nicio analiză încă. Rulează auditul la pasul 5, apoi apasă butonul.</div>';return}
+  $('#tsimn').textContent=`${r.count} aplicații · ${(r.at||'').slice(0,16).replace('T',' ')}`;
+  const pairs=r.pairs.slice(0,30);
+  v.innerHTML=(pairs.length?`<h3 style="margin:14px 0 6px">Perechi cu asemănare</h3>`+pairs.map(p=>`<div class="grow"><div><b>${esc(p.a)}</b> și <b>${esc(p.b)}</b><div class="gbar"><i style="width:${Math.round(p.score*100)}%"></i></div><small>${Math.round(p.score*100)}% · risc ${esc(p.risk)} · cod ${Math.round(p.code*100)}%, text ${Math.round(p.text*100)}%, fișiere ${Math.round(p.files*100)}%</small></div></div>`).join(''):'<div class="note">Nicio pereche nu are asemănare notabilă.</div>')
+   +`<details class="aud" style="margin-top:10px"><summary>Semnale native pe aplicație</summary><small>${Object.entries(r.native||{}).map(([k,n])=>`${esc(k)}: ${n}${n>=3?' (nativă)':''}`).join(' · ')}</small></details>`;
+}
+$('#tsimgo').onclick=async()=>{$('#tsimn').textContent='Se calculează…';try{drawSim(await (await post('/api/similarity')).json())}catch(e){$('#tsimn').textContent=e.message}};
+$('#tcolgo').onclick=async()=>{
+  const html=[...sel].filter(r=>GKIND(r)==='html');if(!html.length){say('#tcolv','Nu ai aplicații HTML selectate la pasul 3.',true);return}
+  say('#tcolv','Se clonează și se construiește…');
+  try{const f=await stream('/api/collection',{repos:html,title:$('#tcolt').value},o=>{if(o.step==='clonare')say('#tcolv',`${o.repo}: ${o.ok?'clonat':'eșuat'}`)});
+    say('#tcolv',f.ok?`Gata: ${f.count} aplicații. `+pathBox('Folder:',f.dir)+(f.skipped?.length?`<br><small>Omise: ${f.skipped.map(s=>esc(s.name)+' ('+esc(s.why)+')').join(', ')}</small>`:''):(f.msg||'Eșec'),!f.ok,true)}catch(e){say('#tcolv',e.message,true)}
+};
+$('#tsubgo').onclick=async()=>{
+  const repo=$('#tsubr').value;if(!repo)return;const v=$('#tsubv');v.innerHTML='<div class="empty">Se generează…</div>';
+  try{const r=await (await post('/api/submission',{repo})).json();
+    v.innerHTML=(r.warnings.length?`<div class="note">${r.warnings.map(esc).join('<br>')}</div>`:'')+`<p style="margin:8px 0">${pathBox('Salvat în',r.dir)}</p>`+Object.entries(r.files).map(([f,t])=>`<details class="aud"><summary>${esc(f)}</summary><div class="row" style="margin:6px 0"><button class="btn quiet" data-cpt="${esc(f)}">Copiază tot</button></div><pre class="mono" style="white-space:pre-wrap;max-height:340px;overflow:auto">${esc(t)}</pre></details>`).join('');
+    $$('[data-cpt]').forEach(b=>b.onclick=()=>{copy(r.files[b.dataset.cpt]);toast('Copiat')})}catch(e){v.innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}
+};
+$('#tsitego').onclick=async()=>{
+  if(!sel.size){say('#tsitev','Alege aplicațiile la pasul 3.',true);return}
+  say('#tsitev','Se citesc versiunile…');
+  try{const f=await stream('/api/site',{repos:[...sel],title:$('#tsitet').value});say('#tsitev',f.ok?`Gata pentru ${f.count} aplicații. `+pathBox('Folder:',f.dir):'Eșec',!f.ok,true)}catch(e){say('#tsitev',e.message,true)}
+};
+
+/* ===== pasul 9: rezultate din magazine, capturi, traduceri, canale ===== */
+const STORE_RO={appstore:'App Store',play:'Google Play',fdroid:'F-Droid',izzy:'IzzyOnDroid',snap:'Snap Store',extensions:'Firefox AMO',msstore:'Microsoft Store',huawei:'Huawei AppGallery'};
+const STATE_RO={live:'publicată',rejected:'respinsă',in_review:'în verificare',submitted:'trimisă',unknown:'necunoscută',not_found:'negăsită',removed:'retrasă',draft:'ciornă'};
+const reposSel=()=>[...sel];
+function fillRepoSelects(){const o=[...sel].map(r=>`<option value="${esc(r)}">${esc(r.split('/')[1])}</option>`).join('')||'<option value="">Alege aplicații la pasul 3</option>';['#tstr','#tshr','#ttrr2'].forEach(s=>$(s).innerHTML=o)}
+let TRC=null;
+async function loadTranslateCfg(){
+  try{TRC=await (await api('/api/translate/config')).json()}catch{return}
+  $('#ttrb').value=TRC.backend||'libretranslate';$('#ttru').value=TRC.url||'';$('#ttrm').value=TRC.model||'';$('#ttrr').checked=!!TRC.allowRemote;
+  if(!$('#ttrl').dataset.done){$('#ttrl').dataset.done=1;$('#ttrl').innerHTML=TRC.langs.filter(l=>l.code!=='ro'||true).map(l=>`<label title="${l.play?'Google Play: '+esc(l.play):'Google Play nu acceptă'}${l.apple?' · Apple: '+esc(l.apple):' · Apple nu acceptă'}"><input type="checkbox" class="ttrlg" value="${esc(l.code)}"> ${esc(l.name)}${l.minorityRO?' <small>(minoritate)</small>':''}${!l.play&&!l.apple?' <small>(omisă în magazine)</small>':''}</label>`).join('')}
+}
+const _rt=renderTools;renderTools=function(){_rt();fillRepoSelects();loadTranslateCfg();loadIds()};
+async function loadIds(){try{window.IDS=await (await api('/api/status/ids')).json()}catch{window.IDS={}}}
+const tnote=(id,t,bad)=>say(id,t,bad);
+$('#tstsave').onclick=async()=>{const repo=$('#tstr').value,m=/^([a-z]+)\s*=\s*(\S+)$/.exec($('#tsti').value.trim());if(!repo)return tnote('#tstn','Alege o aplicație.',true);if(!m)return tnote('#tstn','Scrie în forma magazin=identificator, de exemplu snap=numele-meu.',true);
+  const ids={...(window.IDS||{})};ids[repo]={...(ids[repo]||{}),[m[1]]:m[2]};try{window.IDS=await (await post('/api/status/ids',{ids})).json();tnote('#tstn','Salvat.');$('#tsti').value=''}catch(e){tnote('#tstn',e.message,true)}};
+function drawStatus(all){$('#tstv').innerHTML=all.map(x=>`<div class="grow"><div><b>${esc(x.repo.split('/')[1])}</b> <small>sursă: ${esc(x.source)}</small>${Object.entries(x.results||{}).map(([s,r])=>`<div><span class="${r.state==='rejected'?'bad':r.state==='live'?'ok':''}">${esc(STORE_RO[s]||s)}: ${esc(STATE_RO[r.state]||r.state)}</span>${r.raw&&r.raw!==r.state?` <small class="mono">${esc(String(r.raw).slice(0,40))}</small>`:''}${r.note?` <small>${esc(String(r.note).slice(0,200))}</small>`:''}</div>`).join('')||'<small>Niciun identificator cunoscut. Completează-i mai sus.</small>'}${(x.changed||[]).length?`<div class="ok">Plan actualizat: ${x.changed.map(c=>esc(c.store)+' → '+esc(STATE_RO[c.to]||c.to)).join(', ')}</div>`:''}</div></div>`).join('')}
+$('#tstgo').onclick=async()=>{if(!sel.size)return tnote('#tstn','Alege aplicațiile la pasul 3.',true);tnote('#tstn','Se citesc stările…');const all=[];
+  try{await stream('/api/status/check',{repos:reposSel(),collect:$('#tstcol').checked},o=>{if(o.step==='stare')all.push(o);if(o.step==='workflow')tnote('#tstn',o.repo+': '+o.msg,true)});drawStatus(all);tnote('#tstn',`Gata pentru ${all.length} aplicații.`);if(typeof renderRollout==='function'&&step===8)renderRollout()}catch(e){tnote('#tstn',e.message,true)}};
+async function instOrRun(path,ok){if(!sel.size)return tnote('#tstn','Alege aplicațiile la pasul 3.',true);if(!confirm(ok))return;let good=0,bad=[];
+  try{await stream(path,{repos:reposSel()},o=>{if(o.repo){o.ok?good++:bad.push(o.repo.split('/')[1]+': '+o.msg)}});tnote('#tstn',`Reușit: ${good}.${bad.length?' Probleme: '+bad.slice(0,4).join(' · '):''}`,!!bad.length)}catch(e){tnote('#tstn',e.message,true)}}
+$('#tstins').onclick=()=>instOrRun('/api/status/install','Instalez cititorul de stare și workflow-ul în aplicațiile alese (respectă setările de fixare SHA și cerere de îmbinare)?');
+$('#tstrun').onclick=()=>instOrRun('/api/status/run','Pornesc workflow-ul de citire. Are nevoie de secretele magazinelor puse în depozit. Continui?');
+$('#tshgo').onclick=async()=>{const repo=$('#tshr').value;if(!repo)return tnote('#tshv','Alege o aplicație la pasul 3.',true);const stores=$$('.tshs').filter(c=>c.checked).map(c=>c.value);if(!stores.length)return tnote('#tshv','Alege cel puțin un magazin.',true);
+  tnote('#tshv','Se clonează depozitul și se fac capturile…');
+  try{const f=await stream('/api/shots',{repo,stores,caption:$('#tshc').value,mode:$('#tshimg').checked?'images':''},o=>{if(o.msg&&o.step!=='final')tnote('#tshv',o.msg)});
+    say('#tshv',f.ok?`${f.count} capturi și ${f.icons} pictograme. `+pathBox('Folder:',f.dir)+(f.genericIcon?'<br><b class="bad">Atenție:</b> depozitul nu are pictogramă proprie; am folosit una generică. Înlocuiește-o înainte de trimitere.':''):(f.msg||'Eșec'),!f.ok,true)}catch(e){tnote('#tshv',e.message,true)}};
+$('#ttrsave').onclick=async()=>{try{const r=await post('/api/translate/config',{backend:$('#ttrb').value,url:$('#ttru').value.trim(),model:$('#ttrm').value.trim(),allowRemote:$('#ttrr').checked});if(r.status>=400)throw new Error((await r.json()).error);tnote('#ttrn','Salvat.')}catch(e){tnote('#ttrn',e.message,true)}};
+$('#ttrtest').onclick=async()=>{tnote('#ttrn','Se probează…');try{const r=await post('/api/translate/test');const j=await r.json();if(!r.ok)throw new Error(j.error);tnote('#ttrn','Merge: „'+j.sample+'”')}catch(e){tnote('#ttrn',e.message,true)}};
+$('#ttrgo').onclick=async()=>{const repo=$('#ttrr2').value,langs=$$('.ttrlg').filter(c=>c.checked).map(c=>c.value);if(!repo)return tnote('#ttrv','Alege o aplicație la pasul 3.',true);if(!langs.length)return tnote('#ttrv','Bifează cel puțin o limbă.',true);
+  tnote('#ttrv','Se traduce…');let n=0;
+  try{const f=await stream('/api/translate',{repo,langs,from:$('#ttrf').value},o=>{if(o.step==='limbă'){n++;tnote('#ttrv',`Tradus: ${o.lang} (${n}/${langs.length})`)}});
+    say('#ttrv',f.ok?`Gata: ${f.count} limbi. `+pathBox('Folder:',f.dir)+(f.skipped?.length?`<br><small>Omise (magazinele nu le acceptă): ${f.skipped.map(esc).join(', ')}</small>`:'')+(f.warnTextless?'<br><b class="bad">Atenție:</b> README-ul nu are descriere, deci textele traduse sunt scheletice. Scrie descrierea întâi.':'')+'<br><small>Toate sunt „de revizuit”: vezi REVIZUIRE.md din folder.</small>':(f.msg||'Eșec'),!f.ok,true)}catch(e){tnote('#ttrv',e.message,true)}};
+function drawCov(cv){$('#tchv').innerHTML=cv.map(a=>`<div class="grow"><div><b>${esc(a.repo.split('/')[1])}</b> <small>${esc(a.tag||'fără versiune')}</small> · <span class="${a.risk==='acoperit'?'ok':'bad'}">${esc(a.risk)}</span><div><small>${a.channels.filter(c=>c.possible).map(c=>esc(c.id)+(c.configured?' ✓':'')).join(' · ')||'niciun canal posibil încă'}</small></div></div></div>`).join('')||'<div class="empty">Nimic de arătat.</div>'}
+$('#tchcov').onclick=async()=>{if(!sel.size)return tnote('#tchn','Alege aplicațiile la pasul 3.',true);tnote('#tchn','Se citesc versiunile…');
+  try{const f=await stream('/api/channels/coverage',{repos:reposSel()});drawCov(f.coverage);tnote('#tchn','Gata.')}catch(e){tnote('#tchn',e.message,true)}};
+$('#tchgo').onclick=async()=>{if(!sel.size)return tnote('#tchn','Alege aplicațiile la pasul 3.',true);tnote('#tchn','Se generează…');
+  try{const f=await stream('/api/channels/generate',{repos:reposSel(),sourceName:$('#tchsn').value},()=>{});say('#tchn',f.ok?`Gata: ${f.made.length} fișiere. `+pathBox('Folder:',f.dir)+f.made.filter(m=>m.warn).map(m=>`<br><small class="bad">${esc(m.file)}: ${esc(m.warn)}</small>`).join(''):'Eșec',!f.ok,true)}catch(e){tnote('#tchn',e.message,true)}};
+$('#tchpub').onclick=async()=>{const target=$('#tcht').value.trim();if(!/^[\w.-]+\/[\w.-]+$/.test(target))return tnote('#tchn','Scrie depozitul în forma proprietar/nume.',true);if(!confirm(`Scriu fișierele canalului în ${target} (îl creez public dacă nu există)?`))return;
+  try{const f=await stream('/api/channels/publish',{channel:$('#tchc').value,target});tnote('#tchn',f.ok?'Publicat în '+f.target:(f.msg||'Eșec'),!f.ok)}catch(e){tnote('#tchn',e.message,true)}};
+$('#tchins').onclick=async()=>{const which=$$('.tchw').filter(c=>c.checked).map(c=>c.value);if(!sel.size||!which.length)return tnote('#tchn','Alege aplicațiile (pasul 3) și cel puțin un workflow.',true);if(!confirm('Instalez workflow-urile alese în aplicațiile selectate?'))return;
+  const msgs=[];try{await stream('/api/channels/install',{repos:reposSel(),which},o=>{if(o.repo)msgs.push(`${o.repo.split('/')[1]}/${o.step}: ${o.ok?'ok':'EȘEC'} ${o.msg||''}`)});say('#tchn',msgs.slice(0,8).map(esc).join('<br>'),msgs.some(m=>m.includes('EȘEC')),true)}catch(e){tnote('#tchn',e.message,true)}};
+
+/* ===== pasul 10: siguranță ===== */
+let SET=null;
+async function renderSafety(){
+  try{SET=await (await api('/api/settings')).json()}catch(e){return}
+  const k=SET.key;
+  $('#skeyst').innerHTML=!k.exists?'<span class="bad">Nu există încă o cheie (pasul 2).</span>':k.protected?(k.unlocked?'<span class="ok">Protejată și deblocată</span> (se blochează singură după 10 minute)':'<span class="bad">Protejată și blocată</span>'):'<span class="bad">Necriptată pe disc</span>';
+  $('#skp').disabled=!k.exists||k.protected;$('#sku').disabled=!k.protected||k.unlocked;$('#skl').disabled=!k.protected||!k.unlocked;$('#skx').disabled=!k.protected;
+  $$('[data-set]').forEach(c=>c.checked=!!SET.settings[c.dataset.set]);
+  $('#ndesk').checked=!!SET.notify.desktop;$('#nurl').value=SET.notify.ntfyUrl||'';$('#ntop').value=SET.notify.ntfyTopic||'';
+  loadKeys();loadRec();
+}
+async function keyOp(op){const pw=$('#skeypw').value;
+  try{await post('/api/key/'+op,{pass:pw});$('#skeypw').value='';say('#skeyn',op==='protect'?'Cheia este criptată. Versiunea necriptată a fost ștearsă.':op==='unlock'?'Deblocată pentru 10 minute.':op==='lock'?'Blocată.':'Protecția a fost scoasă.');renderSafety()}catch(e){say('#skeyn',e.message,true)}}
+$('#skp').onclick=()=>{if(($('#skeypw').value||'').length<12){say('#skeyn','Parola are minimum 12 caractere.',true);return}if(confirm('Parola nu se poate recupera. Ai notat-o într-un loc sigur?'))keyOp('protect')};
+$('#sku').onclick=()=>keyOp('unlock');$('#skl').onclick=()=>keyOp('lock');$('#skx').onclick=()=>keyOp('unprotect');
+$('#soptsave').onclick=async()=>{const s={};$$('[data-set]').forEach(c=>s[c.dataset.set]=c.checked);try{await post('/api/settings',{settings:s});$('#soptn').textContent='Salvat.'}catch(e){$('#soptn').textContent=e.message}};
+async function loadKeys(){
+  try{const r=await (await api('/api/keys')).json();
+    $('#skeysv').innerHTML=(r.repos.length?r.repos.map(x=>`<div class="grow"><div><b>${esc(x.repo.split('/')[1])}</b><small>amprentă <span class="mono">${esc(x.keyId)}</span> · epoca ${x.epoch} · ${x.revoked} revocate</small></div><button class="btn quiet" data-rot="${esc(x.repo)}">Rotește</button></div>`).join(''):'<div class="empty">Nicio cheie pe aplicație încă. Se creează la instalare (pasul 3).</div>')
+     +(r.revoked.length?`<details class="aud"><summary>Chei revocate (${r.revoked.length})</summary><small>${r.revoked.map(x=>`${esc(x.repo)}: ${esc(x.keyId)} (${esc((x.at||'').slice(0,10))})`).join('<br>')}</small></details>`:'');
+    $$('[data-rot]').forEach(b=>b.onclick=async()=>{if(!confirm('Cheia veche va fi revocată și instalatoarele se rescriu. Continui?'))return;b.disabled=true;
+      try{const f=await stream('/api/keys/rotate',{repo:b.dataset.rot,reason:prompt('Motiv (opțional):')||'rotație'});toast(f?.ok?'Cheie rotită. Semnează din nou ultima versiune.':'Rotația a eșuat');loadKeys()}catch(e){toast(e.message);b.disabled=false}})}catch{}
+}
+$('#skeysgo').onclick=loadKeys;
+$('#nsave').onclick=async()=>{try{await post('/api/settings',{settings:{},notify:{desktop:$('#ndesk').checked,ntfyUrl:$('#nurl').value.trim(),ntfyTopic:$('#ntop').value.trim()}});say('#nn','Salvat.')}catch(e){say('#nn',e.message,true)}};
+$('#ntest').onclick=async()=>{try{await post('/api/notify/test');say('#nn','Probă trimisă.')}catch(e){say('#nn',e.message,true)}};
+$('#sjrgo').onclick=async()=>{const r=await (await api('/api/journal?n=100')).json();$('#sjrv').innerHTML=r.entries.slice().reverse().map(e=>`<div>${esc((e.t||'').slice(0,19).replace('T',' '))} · <b>${esc(e.type)}</b> ${esc(JSON.stringify(e.data||{}))}</div>`).join('')||'<div class="empty">Jurnalul e gol.</div>'};
+$('#sjrex').onclick=async()=>{const r=await api('/api/journal/export');const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pecete-jurnal.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+$('#bkgo').onclick=async()=>{const pw=$('#bkpw').value;if(pw.length<12){say('#bkn','Parola are minimum 12 caractere.',true);return}
+  try{const r=await post('/api/backup',{pass:pw});const b=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='pecete-rezerva-'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say('#bkn','Copia a fost descărcată. Păstreaz-o în afara acestui calculator.')}catch(e){say('#bkn',e.message,true)}};
+let BKDATA=null;
+async function restore(apply){const f=$('#bkfile').files[0];if(!f){say('#bkn','Alege fișierul copiei.',true);return}
+  BKDATA=BKDATA&&BKDATA.n===f.name?BKDATA:{n:f.name,t:await f.text()};
+  try{const r=await (await post('/api/restore',{pass:$('#bkpw').value,data:BKDATA.t,apply,overwrite:$('#bkover').checked})).json();
+    const c={};r.plan.forEach(p=>c[p.action]=(c[p.action]||0)+1);
+    say('#bkn',(apply?'Restaurat. ':'Previzualizare. ')+Object.entries(c).map(([k,v])=>`${v} ${k}`).join(', ')+(c.conflict?' · Fișierele în conflict nu se suprascriu decât dacă bifezi „Suprascrie”.':''));
+    $('#bkapply').disabled=apply}catch(e){say('#bkn',e.message,true)}}
+$('#bkprev').onclick=()=>restore(false);$('#bkapply').onclick=()=>{if(confirm('Restaurezi fișierele în ~/.pecete?'))restore(true)};
+$('#sscgo').onclick=async()=>{try{const r=await (await api('/api/selfcheck')).json();
+  say('#sscv',r.error?r.error:r.ok?`Totul se potrivește (${r.files} fișiere). Semnătură: ${r.signature}.`:`Atenție: ${r.changed.length} modificate, ${r.missing.length} lipsă. Semnătură: ${r.signature}. ${r.changed.concat(r.missing).slice(0,8).join(', ')}`,!r.ok)}catch(e){say('#sscv',e.message,true)}};
+let REC=null;
+async function loadRec(){if(!REC)try{REC=await (await api('/api/recovery')).json()}catch{return}drawRec()}
+function drawRec(){const k=$('#srecs').value,x=REC[k],p=REC.profile||{};
+  const fill=t=>t.replaceAll('{{nume}}',p.nume||p.name||'{{nume}}').replaceAll('{{email}}',p.email||'{{email}}');
+  $('#srecv').innerHTML=`<h3 style="margin:10px 0 4px">${esc(x.titlu)}</h3><p style="color:var(--muted)">${esc(x.cand)}</p><ol>${x.pasi.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><textarea id="srect" rows="9" style="width:100%;font:13px var(--mono);background:var(--ink);color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px">${esc(fill(x.sablon))}</textarea><div class="row" style="margin-top:6px"><button class="btn quiet" id="srecc">Copiază mesajul</button><small style="color:var(--muted)">${esc(REC.avertisment)}</small></div>`;
+  $('#srecc').onclick=()=>{copy($('#srect').value);toast('Copiat')}}
+$('#srecs').onchange=()=>REC&&drawRec();
+
+/* ===== runda 4: calitate, incremental, asistent, tablou, memento ===== */
+const SEV_CLS={blocant:'bad',important:'bad',grav:'bad',minor:'',avertisment:''};
+const _rt2=renderTools;renderTools=function(){_rt2();const o=[...sel].map(r=>`<option value="${esc(r)}">${esc(r.split('/')[1])}</option>`).join('')||'<option value="">Alege aplicații la pasul 3</option>';['#tqr','#tasr'].forEach(s=>$(s).innerHTML=o)};
+$('#tqgo').onclick=async()=>{const repo=$('#tqr').value;if(!repo)return say('#tqn','Alege o aplicație la pasul 3.',true);say('#tqn','Se clonează și se verifică…');$('#tqv').innerHTML='';
+  try{const f=await stream('/api/quality/scan',{repos:[repo]},o=>{if(o.step==='calitate'){if(!o.ok){say('#tqn',o.msg,true);return}
+    const c=o.compliance,a=o.a11y;say('#tqn',`Conformitate texte: ${c.score}/100`+(a?` · Accesibilitate: ${a.score}/100`:' · fără pagini HTML de verificat')+(o.hasText?'':' · README-ul nu are descriere: textele sunt goale'));
+    $('#tqv').innerHTML=`<h3 style="margin:10px 0 4px">Texte</h3>`+(c.findings.length?c.findings.map(x=>`<div class="grow"><div><span class="${SEV_CLS[x.sev]||''}"><b>${esc(x.sev)}</b></span> · ${esc(x.field)}: „${esc(String(x.match).slice(0,60))}”<small>${esc(x.why)}<br>Sugestie: ${esc(x.suggest)}</small></div></div>`).join(''):'<div class="empty">Nimic de semnalat.</div>')
+     +(c.disclaimers.length?`<details class="aud"><summary>Mențiuni recomandate</summary><small>${c.disclaimers.map(d=>esc(d.ro)+'<br><i>'+esc(d.en)+'</i>').join('<br><br>')}</small></details>`:'')
+     +(a?`<h3 style="margin:14px 0 4px">Accesibilitate</h3>`+a.pages.map(p=>`<details class="aud"${p.findings.length?' open':''}><summary>${esc(p.file)}: ${p.score}/100</summary>${p.findings.length?p.findings.map(x=>`<div><span class="${SEV_CLS[x.sev]||''}">${esc(x.sev)}</span> ${esc(x.msg)}${x.count>1?' ('+x.count+')':''}</div>`).join(''):'<small>Nimic de semnalat.</small>'}</details>`).join('')+`<small>${esc(a.limits)}</small>`:'')}});}catch(e){say('#tqn',e.message,true)}};
+$('#tqpol').onclick=async()=>{const repo=$('#tqr').value;if(!repo)return say('#tqpn','Alege o aplicație.',true);if($('#tqpub').checked&&!confirm('Scriu politica în docs/ din depozit, cu un commit. Continui?'))return;
+  try{const r=await post('/api/privacy',{repo,developer:$('#tqdev').value.trim(),contact:$('#tqct').value.trim(),publish:$('#tqpub').checked});const j=await r.json();if(!r.ok)throw new Error(j.error);
+    say('#tqpn',(j.complete?'Politica este completă. ':'Politica are câmpuri „[de completat]”. ')+pathBox('Folder:',j.dir)+(j.url?`<br>Adresă (după activarea Pages): <span class="mono">${esc(j.url)}</span>`:'')+j.warnings.map(w=>'<br><small>'+esc(w)+'</small>').join(''),!j.complete,true)}catch(e){say('#tqpn',e.message,true)}};
+let INC=null;
+$('#tincgo').onclick=async()=>{if(!sel.size)return;$('#tincv').innerHTML='<div class="empty">Se citesc commiturile…</div>';
+  try{const r=await (await post('/api/incremental/plan',{repos:[...sel],force:$('#tincf').checked})).json();INC=r.plan;const ch=INC.filter(x=>x.changed);
+    $('#tincv').innerHTML=`<p style="margin:8px 0"><b>${ch.length}</b> schimbate, <b>${INC.length-ch.length}</b> neschimbate.</p>`+INC.map(x=>`<div class="grow"><div><span class="${x.changed?'bad':'ok'}"><b>${esc(x.repo.split('/')[1])}</b></span><small>${esc(x.reason)}</small></div></div>`).join('');$('#tincmk').disabled=!ch.some(x=>x.sha)}catch(e){$('#tincv').innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}};
+$('#tincmk').onclick=async()=>{const items=(INC||[]).filter(x=>x.changed&&x.sha).map(x=>({repo:x.repo,sha:x.sha}));if(!items.length)return;if(!confirm(`Marchezi ${items.length} aplicații ca semnate la commitul curent? Fă asta doar după ce semnarea a reușit.`))return;
+  try{const r=await (await post('/api/incremental/mark',{items})).json();toast(`Marcate: ${r.marked}`);$('#tincmk').disabled=true}catch(e){toast(e.message)}};
+$('#tasgo').onclick=async()=>{const repo=$('#tasr').value,store=$('#tass').value;if(!repo)return;
+  try{const r=await (await api(`/api/assistant?repo=${encodeURIComponent(repo)}&store=${store}`)).json();if(r.error)throw new Error(r.error);
+    $('#tasv').innerHTML=`<p style="margin:8px 0">${esc(r.console.name)} · ${r.done}/${r.total} pași făcuți</p>`+r.steps.map(s=>`<div class="grow"><div><label><input type="checkbox" data-as="${esc(s.id)}"${s.done?' checked':''}> <b>${esc(s.title)}</b></label>${s.note?`<small>${esc(s.note)}</small>`:''}${s.value?`<pre class="mono" style="white-space:pre-wrap;max-height:160px;overflow:auto;margin:4px 0">${esc(s.value)}</pre>`:''}${s.path?`<div>${pathBox('Cale:',s.path)}</div>`:''}${s.paths?`<small>${s.paths.length} fișiere, ex. <span class="mono">${esc(s.paths[0])}</span></small>`:''}</div><div>${s.kind==='copy'?`<button class="btn quiet" data-ascp="${esc(s.id)}">Copiază</button>`:''}${s.url?`<a class="btn quiet" href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">Deschide consola</a>`:''}</div></div>`).join('');
+    $$('[data-ascp]').forEach(b=>b.onclick=()=>{copy(r.steps.find(x=>x.id===b.dataset.ascp).value);toast('Copiat')});
+    $$('[data-as]').forEach(c=>c.onchange=async()=>{try{await post('/api/assistant',{repo,store,step:c.dataset.as,done:c.checked})}catch(e){toast(e.message)}})}catch(e){$('#tasv').innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}};
+$('#tdashgo').onclick=async()=>{try{const r=await (await api('/api/dash')).json(),R=r.rejections,C=r.calibration;
+  $('#tdashv').innerHTML=`<h3 style="margin:10px 0 4px">Respingeri</h3>`+(R.total?`<p>${R.total} respinse din ${R.decided} decise (${Math.round(R.rate*100)}%).</p>`+Object.entries(R.byStore).map(([s,l])=>`<div class="grow"><div><b>${esc(s)}</b>${l.map(x=>`<small>${esc(x.repo.split('/')[1])}: ${esc(x.cat)}${x.note?' · '+esc(x.note.slice(0,120)):''}</small>`).join('')}</div></div>`).join('')+R.repeated.map(x=>`<div class="note bad">${esc(x.hint)} (${x.apps.map(a=>esc(a.split('/')[1])).join(', ')})</div>`).join(''):'<div class="empty">Nicio respingere înregistrată.</div>')
+   +`<h3 style="margin:14px 0 4px">Calibrarea scorurilor</h3><p>${esc(C.note)}</p>`+C.buckets.map(b=>`<div class="grow"><div>Scor ${esc(b.range)}: ${b.n} decise${b.rate!=null?`, ${Math.round(b.rate*100)}% acceptate`:''}<div class="gbar"><i style="width:${b.rate!=null?Math.round(b.rate*100):0}%"></i></div></div></div>`).join('')
+   +`<h3 style="margin:14px 0 4px">Aplicații-pilot propuse</h3>`+(r.pilot.length?r.pilot.map(x=>`<div class="grow"><div><b>${esc(x.repo.split('/')[1])}</b><small>${esc(x.why)}</small></div></div>`).join('')+'<small>Trimite-le primele, într-un singur magazin, și notează rezultatul în plan.</small>':'<div class="empty">Creează întâi planul (pasul 8).</div>')}catch(e){$('#tdashv').innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}};
+async function loadMem(){try{const r=await (await api('/api/memento')).json();
+  $('#smems').innerHTML='<option value="">Sugestii…</option>'+r.suggested.map((s,i)=>`<option value="${i}">${esc(s.title)}</option>`).join('');window.MEMS=r.suggested;
+  $('#smemv').innerHTML=r.items.length?r.items.map(i=>`<div class="grow"><div><span class="${i.state==='ok'?'ok':'bad'}"><b>${esc(i.title)}</b></span><small>${esc(i.due)} · ${i.left<0?'depășit cu '+(-i.left)+' zile':'peste '+i.left+' zile'}${i.repeatDays?' · se repetă la '+i.repeatDays+' zile':''}${i.note?' · '+esc(i.note):''}</small></div><div><button class="btn quiet" data-md="${esc(i.id)}">Făcut</button><button class="btn quiet" data-mx="${esc(i.id)}">Șterge</button></div></div>`).join(''):'<div class="empty">Niciun termen. Adaugă din sugestii.</div>';
+  $$('[data-md]').forEach(b=>b.onclick=async()=>{await post('/api/memento',{op:'done',id:b.dataset.md});loadMem()});$$('[data-mx]').forEach(b=>b.onclick=async()=>{await post('/api/memento',{op:'remove',id:b.dataset.mx});loadMem()})}catch{}}
+$('#smems').onchange=()=>{const s=window.MEMS?.[$('#smems').value];if(s){$('#smemt').value=s.title;$('#smemr').value=s.repeatDays}};
+$('#smema').onclick=async()=>{try{const r=await post('/api/memento',{op:'add',title:$('#smemt').value,due:$('#smemd').value,repeatDays:+$('#smemr').value||0,note:(window.MEMS?.[$('#smems').value]||{}).note||''});const j=await r.json();if(!r.ok)throw new Error(j.error);say('#smemn','Adăugat.');$('#smemt').value='';loadMem()}catch(e){say('#smemn',e.message,true)}};
+$('#shlt').onclick=async()=>{try{const r=await (await api('/api/health')).json();$('#shltv').innerHTML=r.clean?'<div class="note">Totul este în regulă.</div>':r.problems.map(p=>`<div class="grow"><div><span class="${SEV_CLS[p.sev]||''}"><b>${esc(p.sev)}</b></span> ${esc(p.msg)}</div></div>`).join('')}catch(e){$('#shltv').innerHTML=`<div class="empty bad">${esc(e.message)}</div>`}};
+const _rs=renderSafety;renderSafety=async function(){await _rs();loadMem()};
+$('#rretry').onclick=async()=>{if(!confirm('Repornesc doar workflow-urile eșuate din cauze trecătoare (rețea, limită de cereri). Erorile de cod nu se reiau. Continui?'))return;rnote('Se analizează eșecurile…');const m=[];
+  try{await stream('/api/rollout/retry',{},o=>{if(o.repo)m.push(`${o.repo.split('/')[1]}/${o.store}: ${o.msg}`)});rnote(m.length?m.slice(0,5).join(' · '):'Nu există workflow-uri eșuate.')}catch(e){rnote(e.message,true)}};
+</script>
+</body>
+</html>

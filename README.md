@@ -1,0 +1,41 @@
+<p align="center"><img src="docs/seal.svg" width="148" alt="PECETE"></p>
+
+# PECETE
+
+**Seal every release. Publish without getting rejected.**
+
+[Română](README.ro.md) · **English** · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [Български](README.bg.md) · [Српски](README.sr.md) · [Македонски](README.mk.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · [Hrvatski](README.hr.md) · [Shqip](README.sq.md) · [Ελληνικά](README.el.md) · [Հայերեն](README.hy.md) · [Türkçe](README.tr.md) · [Qırımtatarca](README.crh.md) · [Romani čhib](README.rmy.md) · [Русиньскый язык](README.rue.md) · [ייִדיש](README.yi.md) · [Esperanto](README.eo.md) · [Latina](README.la.md)
+
+PECETE signs all your GitHub apps for every operating system, then walks them into the app stores in careful waves. Free, local and open source.
+
+**[Get PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Read the manual](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=en)
+
+## What PECETE does
+
+- **Signing everywhere**. Per-app Ed25519 keys, Android keystores and attestations, verified by the installers themselves.
+- **Keys that stay yours**. Encrypted on disk, never typed into the interface, sent to GitHub only as secrets behind an approval step.
+- **Waves, not floods**. Daily caps, observation periods and a kill switch keep a hundred submissions from looking like spam.
+- **Every store**. Over twenty stores, with step-by-step guides, submission kits and apps ranked by their odds of acceptance.
+- **Reads the results**. Checks store status and moves your plan forward on its own, pausing after rejections.
+- **Screenshots and 27 languages**. Store-sized screenshots, icons and local machine translation of every listing.
+- **A safety net outside the stores**. Obtainium, Scoop, Homebrew, AUR, AltStore, your own F-Droid repository and code mirrors.
+- **Quality before you submit**. Flags risky wording and accessibility gaps, and writes a privacy policy from your real audit.
+
+## Start in three steps
+
+1. Install Node.js 24+ and GitHub CLI, then run gh auth login.
+2. Start the interface:
+   ```
+   git clone https://github.com/chiuta/pecete.git && cd pecete && node pecete.mjs gui
+   ```
+3. Choose your apps and press “Install signing”.
+
+## Honest about its limits
+
+- Windows SmartScreen and macOS Gatekeeper still need a certificate from a recognised authority. PECETE makes every file verifiable and points you to the free routes.
+- Tested against simulated stores and GitHub, not yet against live store accounts. The limits in the plan are our estimates, not store rules.
+- Translations are machine-assisted drafts. Native speakers are warmly invited to correct them.
+
+---
+
+Free software under Apache-2.0. No tracking, no cookies, no external requests. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

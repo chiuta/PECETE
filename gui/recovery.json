@@ -1,0 +1,36 @@
+{
+ "google": {
+  "titlu": "Cont Google Play suspendat sau aplicație eliminată",
+  "cand": "Primești e-mail de la Google Play Console despre încălcarea politicilor sau închiderea contului.",
+  "pasi": [
+   "Nu crea alt cont: Google leagă conturile asociate și poți agrava situația.",
+   "Citește e-mailul și identifică politica invocată; notează data.",
+   "Contestația se depune în Play Console, din notificare. Pentru conturi închise de la 28 ianuarie 2026 există 180 de zile.",
+   "Corectează cauza reală înainte (descriere, permisiuni, funcționalitate) și descrie corecturile concret.",
+   "Oprește publicarea automată către Play până la răspuns (butonul de oprire de urgență din pasul 8)."
+  ],
+  "sablon": "Bună ziua,\nContest decizia privind aplicația {{app}} (cont {{cont}}).\nAplicația este dezvoltată de {{nume}} și {{descriere}}.\nAm verificat politica invocată ({{politica}}) și am făcut următoarele modificări: {{modificari}}.\nVă rog să reexaminați cererea. Rămân la dispoziție pentru orice clarificare: {{email}}.\nMulțumesc,\n{{nume}}"
+ },
+ "apple": {
+  "titlu": "Respingere App Store (4.2 sau 4.3)",
+  "cand": "App Review respinge aplicația ca site reambalat (4.2) sau ca spam/copie (4.3).",
+  "pasi": [
+   "Răspunde în Resolution Center, nu retrimite aceeași versiune fără schimbări.",
+   "Explică ce face aplicația nativ și ce nu poate face un site.",
+   "La 4.3 arată ce o diferențiază de celelalte aplicații ale tale; combină-le într-o colecție dacă sunt foarte asemănătoare.",
+   "Dacă nu ești de acord, cere revizuirea de către App Review Board."
+  ],
+  "sablon": "Bună ziua,\nAplicația {{app}} oferă funcții native pe care un site nu le are: {{functii}}.\nSe deosebește de celelalte aplicații ale mele prin {{diferente}}.\nAm adăugat {{modificari}} în această versiune. Vă rog să o reexaminați.\nMulțumesc,\n{{nume}}"
+ },
+ "microsoft": {
+  "titlu": "Certificare Microsoft Store eșuată",
+  "cand": "Raportul de certificare citează politica 10.1 (funcție distinctă) sau altă politică.",
+  "pasi": [
+   "Deschide raportul în Partner Center și notează codul politicii.",
+   "Corectează și retrimite; dacă rămâi în dezacord, folosește opțiunea de contestație din Partner Center.",
+   "Dacă aplicațiile sunt foarte asemănătoare, publică o singură colecție."
+  ],
+  "sablon": "Bună ziua,\nAplicația {{app}} are o funcție distinctă: {{functii}}. Am corectat {{modificari}}.\nVă rog să reexaminați certificarea.\nMulțumesc,\n{{nume}}"
+ },
+ "avertisment": "Șabloanele sunt puncte de plecare. Politicile și termenele se schimbă: verifică-le în consola fiecărui magazin."
+}

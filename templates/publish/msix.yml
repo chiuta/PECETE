@@ -1,0 +1,105 @@
+# Generat de PECETE. Construiește un pachet MSIX din arhiva Windows a versiunii și îl adaugă în versiune.
+# Microsoft Store semnează gratuit pachetele MSIX trimise, deci aici nu e nevoie de certificat.
+# Variabile necesare (din Partner Center, la „Product identity”): MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME.
+# Opțional: MSIX_EXE (numele executabilului din arhivă) și un logo în .pecete/msix/logo.png.
+name: PECETE msix
+on:
+  workflow_run:
+    workflows: ["PECETE sign"]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Versiunea de publicat (gol = ultima)
+        required: false
+        type: string
+permissions:
+  contents: write
+jobs:
+  msix:
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+    runs-on: windows-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      INPUT_TAG: ${{ inputs.tag }}
+      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
+      MSIX_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
+      MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
+      MSIX_PUBLISHER_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
+      MSIX_EXE: ${{ vars.MSIX_EXE }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Stabilește versiunea
+        shell: bash
+        run: |
+          TAG="$INPUT_TAG"
+          [ -z "$TAG" ] && TAG="$RUN_TAG"
+          if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
+          fi
+          if [ -z "$TAG" ]; then echo "Nicio versiune publicată."; exit 1; fi
+          echo "TAG=$TAG" >> "$GITHUB_ENV"
+          echo "VERSION=${TAG#v}" >> "$GITHUB_ENV"
+      - name: Lipsește configurarea MSIX
+        if: ${{ env.MSIX_NAME == '' || env.MSIX_PUBLISHER == '' }}
+        run: echo "::notice::Setează variabilele MSIX_IDENTITY_NAME și MSIX_PUBLISHER (din Partner Center)."
+      - name: Construiește MSIX
+        if: ${{ env.MSIX_NAME != '' && env.MSIX_PUBLISHER != '' }}
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $repo = $env:GITHUB_REPOSITORY.Split('/')[1]
+          New-Item -ItemType Directory -Force -Path dl, pkg/Assets | Out-Null
+          gh release download $env:TAG -p '*windows*x86_64*.zip' -p '*win*x64*.zip' -D dl --clobber
+          $zip = Get-ChildItem dl -Filter *.zip | Select-Object -First 1
+          if (-not $zip) { Write-Host "::warning::Nu există arhivă zip pentru Windows x64 în versiune."; exit 0 }
+          Expand-Archive $zip.FullName -DestinationPath pkg -Force
+          $exe = if ($env:MSIX_EXE) { $env:MSIX_EXE } else { (Get-ChildItem pkg -Recurse -Filter *.exe | Select-Object -First 1).Name }
+          if (-not $exe) { Write-Host "::warning::Nu am găsit un .exe în arhivă."; exit 0 }
+          # Dacă .exe este într-un subfolder, mută conținutul la rădăcina pachetului
+          $exePath = Get-ChildItem pkg -Recurse -Filter $exe | Select-Object -First 1
+          if ($exePath.DirectoryName -ne (Resolve-Path pkg).Path) {
+            Get-ChildItem $exePath.DirectoryName | Move-Item -Destination pkg -Force
+          }
+          Add-Type -AssemblyName System.Drawing
+          function Make-Logo($size, $w, $h, $name) {
+            $bmp = New-Object System.Drawing.Bitmap $w, $h
+            $g = [System.Drawing.Graphics]::FromImage($bmp)
+            if (Test-Path .pecete/msix/logo.png) {
+              $src = [System.Drawing.Image]::FromFile((Resolve-Path .pecete/msix/logo.png))
+              $g.InterpolationMode = 'HighQualityBicubic'
+              $g.DrawImage($src, 0, 0, $w, $h)
+            } else {
+              $g.Clear([System.Drawing.ColorTranslator]::FromHtml('#16253d'))
+              $font = New-Object System.Drawing.Font('Georgia', [single]($h * 0.5), [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+              $fmt = New-Object System.Drawing.StringFormat; $fmt.Alignment = 'Center'; $fmt.LineAlignment = 'Center'
+              $g.DrawString($repo.Substring(0,1).ToUpper(), $font, [System.Drawing.Brushes]::White, (New-Object System.Drawing.RectangleF 0, 0, $w, $h), $fmt)
+            }
+            $bmp.Save("pkg/Assets/$name.png", [System.Drawing.Imaging.ImageFormat]::Png)
+          }
+          Make-Logo 0 44 44 'Square44x44Logo'; Make-Logo 0 150 150 'Square150x150Logo'; Make-Logo 0 50 50 'StoreLogo'
+          $ver = ($env:VERSION -replace '[^0-9.]','').Split('.')
+          while ($ver.Count -lt 3) { $ver += '0' }
+          $version = ($ver[0..2] -join '.') + '.0'
+          $pubDisp = if ($env:MSIX_PUBLISHER_DISPLAY) { $env:MSIX_PUBLISHER_DISPLAY } else { $env:MSIX_PUBLISHER }
+          $manifest = @"
+          <?xml version="1.0" encoding="utf-8"?>
+          <Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="uap rescap">
+            <Identity Name="$env:MSIX_NAME" Publisher="$env:MSIX_PUBLISHER" Version="$version" ProcessorArchitecture="x64" />
+            <Properties><DisplayName>$repo</DisplayName><PublisherDisplayName>$pubDisp</PublisherDisplayName><Logo>Assets\StoreLogo.png</Logo></Properties>
+            <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" /></Dependencies>
+            <Resources><Resource Language="en-us" /></Resources>
+            <Applications>
+              <Application Id="App" Executable="$exe" EntryPoint="Windows.FullTrustApplication">
+                <uap:VisualElements DisplayName="$repo" Description="$repo" BackgroundColor="transparent" Square150x150Logo="Assets\Square150x150Logo.png" Square44x44Logo="Assets\Square44x44Logo.png" />
+              </Application>
+            </Applications>
+            <Capabilities><rescap:Capability Name="runFullTrust" /></Capabilities>
+          </Package>
+          "@
+          $manifest = ($manifest -split "`n" | ForEach-Object { $_.TrimStart() }) -join "`n"
+          Set-Content -Path pkg/AppxManifest.xml -Value $manifest -Encoding UTF8
+          $mk = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter makeappx.exe | Where-Object { $_.FullName -match 'x64' } | Sort-Object FullName | Select-Object -Last 1
+          $out = "$repo-$env:VERSION-windows-x64.msix"
+          & $mk.FullName pack /d pkg /p $out /o
+          gh release upload $env:TAG $out --clobber

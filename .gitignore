@@ -1,0 +1,10 @@
+node_modules/
+*.key
+*.key.enc
+*.jks
+*.keystore
+android.json
+android.json.enc
+.pecete/
+*.log
+.DS_Store

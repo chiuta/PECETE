@@ -1,0 +1,41 @@
+<p align="center"><img src="docs/seal.svg" width="148" alt="PECETE"></p>
+
+# PECETE
+
+**Zapečatite svako izdanje. Objavljujte bez odbijanja.**
+
+[Română](README.ro.md) · [English](README.md) · [Français](README.fr.md) · [Italiano](README.it.md) · [Español](README.es.md) · [Português](README.pt.md) · [Deutsch](README.de.md) · [Magyar](README.hu.md) · [Українська](README.uk.md) · [Русский](README.ru.md) · [Български](README.bg.md) · [Српски](README.sr.md) · [Македонски](README.mk.md) · [Polski](README.pl.md) · [Čeština](README.cs.md) · [Slovenčina](README.sk.md) · **Hrvatski** · [Shqip](README.sq.md) · [Ελληνικά](README.el.md) · [Հայերեն](README.hy.md) · [Türkçe](README.tr.md) · [Qırımtatarca](README.crh.md) · [Romani čhib](README.rmy.md) · [Русиньскый язык](README.rue.md) · [ייִדיש](README.yi.md) · [Esperanto](README.eo.md) · [Latina](README.la.md)
+
+PECETE potpisuje sve vaše aplikacije s GitHuba za svaki operacijski sustav, a zatim ih opreznim valovima vodi u trgovine. Besplatno, lokalno i otvorenog koda.
+
+**[Preuzmite PECETE](https://github.com/chiuta/pecete/archive/refs/heads/main.zip)** · [Pročitajte priručnik](MANUAL.md) · [chiuta.github.io/pecete](https://chiuta.github.io/pecete/?lang=hr)
+
+## Što PECETE radi
+
+- **Potpis posvuda**. Ed25519 ključevi po aplikaciji, Androidova spremišta ključeva i atestacije koje provjeravaju sami instalateri.
+- **Ključevi koji ostaju vaši**. Šifrirani na disku, nikad upisani u sučelje, na GitHub se šalju samo kao tajne, iza koraka odobrenja.
+- **Valovi, a ne poplava**. Dnevna ograničenja, razdoblja promatranja i hitno zaustavljanje: stotinu slanja ne izgleda kao neželjena pošta.
+- **Sve trgovine**. Više od dvadeset trgovina, vodiči korak po korak, paketi za slanje i aplikacije poredane prema izgledima za prihvaćanje.
+- **Čita rezultate**. Provjerava stanje u trgovinama i sam pomiče vaš plan, uz stanku nakon odbijanja.
+- **Snimke zaslona i 27 jezika**. Snimke zaslona u veličinama trgovina, ikone i lokalni strojni prijevod svakog opisa.
+- **Sigurnosna mreža izvan trgovina**. Obtainium, Scoop, Homebrew, AUR, AltStore, vaše vlastito F-Droid spremište i zrcala koda.
+- **Kvaliteta prije slanja**. Označava rizične formulacije i propuste u pristupačnosti te piše politiku privatnosti prema vašem stvarnom auditu.
+
+## Počnite u tri koraka
+
+1. Instalirajte Node.js 24+ i GitHub CLI, zatim pokrenite gh auth login.
+2. Pokrenite sučelje:
+   ```
+   git clone https://github.com/chiuta/pecete.git && cd pecete && node pecete.mjs gui
+   ```
+3. Odaberite aplikacije i pritisnite „Instaliraj potpisivanje”.
+
+## Iskreno o ograničenjima
+
+- Windows SmartScreen i macOS Gatekeeper i dalje traže certifikat priznatog tijela. PECETE svaku datoteku čini provjerljivom i pokazuje vam besplatne putove.
+- Testirano na simuliranim trgovinama i GitHubu, još ne na stvarnim računima trgovina. Ograničenja u planu naše su procjene, a ne pravila trgovina.
+- Prijevodi su nacrti uz strojnu pomoć. Izvorne govornike lijepo molimo da ih isprave.
+
+---
+
+Slobodan softver pod licencom Apache-2.0. Bez praćenja, bez kolačića, bez vanjskih zahtjeva. [Apache-2.0](LICENSE) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)

@@ -1,0 +1,4 @@
+import { buildKit } from '../submission.mjs'; import assert from 'node:assert';
+const k=buildKit({name:'LUSTRUM',facts:{permissions:['READ_SMS','INTERNET'],externalHosts:['api.x.com'],trackers:false,network:true,readme:'# LUSTRUM\n\nCurăță telefonul Android de fișiere inutile, fără reclame și fără cont. Funcționează complet local.\n\nAre trei moduri de curățare și un raport clar al spațiului eliberat. '.repeat(30)},findings:[{sev:'blocant',msg:'Lipsește LICENSE'}],profile:{email:'a@b.ro'}});
+console.log(Object.keys(k.files)); assert.ok(k.files['google-play.md'].includes('maxim 30')); assert.ok(k.files['google-play.md'].includes('Permisiuni sensibile'));
+const nm=/### Nume[^\n]*\n\n([^\n]*)/.exec(k.files['app-store.md'])[1]; assert.ok(nm.length<=30); assert.ok(k.files['LEAGA-ME.md'].includes('LICENSE')); console.log('kit: OK');
