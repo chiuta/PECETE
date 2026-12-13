@@ -33,13 +33,17 @@ Vyberte svoj systém. Každý balík už obsahuje Node.js, takže netreba inšta
 
 | | |
 |---|---|
-| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-windows-arm64.zip) |
-| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-macos-x64.tar.gz) |
-| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-linux-arm64.tar.gz) |
+| **Windows** | [x64](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-windows-x64.zip) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-windows-arm64.zip) |
+| **macOS** | [Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-macos-arm64.tar.gz) · [Intel](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-macos-x64.tar.gz) |
+| **Linux** | [x64](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-linux-x64.tar.gz) · [ARM64](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-linux-arm64.tar.gz) |
 | **Telefón a tablet** | [Android · Termux](https://github.com/chiuta/pecete/blob/main/INSTALL.md) · [iPhone · iPad · Codespaces](https://codespaces.new/chiuta/PECETE) |
-| | [Zdrojový kód](https://github.com/chiuta/pecete/releases/download/v2.0.0/PECETE-2.0.0-source.zip) · [Súčty SHA-256](https://github.com/chiuta/pecete/releases/download/v2.0.0/SHA256SUMS) · [Všetky vydania na GitHube](https://github.com/chiuta/pecete/releases) · [Návod na inštaláciu](INSTALL.md) |
+| | [Zdrojový kód](https://github.com/chiuta/pecete/releases/download/v2.1.0/PECETE-2.1.0-source.zip) · [Súčty SHA-256](https://github.com/chiuta/pecete/releases/download/v2.1.0/SHA256SUMS) · [Všetky vydania na GitHube](https://github.com/chiuta/pecete/releases) · [Návod na inštaláciu](INSTALL.md) |
 
 Natívna aplikácia neexistuje: PECETE otvorí lokálne rozhranie v prehliadači. Zatiaľ nevyskúšané na skutočnom telefóne ani Codespace.
+
+**Rust edition:** New: a single-file Rust build, with no Node.js needed. Start the interface with “pecete gui”. Same file formats as the Node edition.
+
+[Windows x64](https://github.com/chiuta/pecete/releases/download/v2.1.0/pecete-rust-2.1.0-windows-x64.zip) · [macOS Apple Silicon](https://github.com/chiuta/pecete/releases/download/v2.1.0/pecete-rust-2.1.0-macos-arm64.tar.gz) · [macOS Intel](https://github.com/chiuta/pecete/releases/download/v2.1.0/pecete-rust-2.1.0-macos-x64.tar.gz) · [Linux x64](https://github.com/chiuta/pecete/releases/download/v2.1.0/pecete-rust-2.1.0-linux-x64.tar.gz)
 
 > Balíky nie sú podpísané zakúpeným certifikátom, preto môže Windows alebo macOS pri prvom spustení žiadať potvrdenie. Súbor overte pomocou súčtov SHA-256 a atestácie GitHub.
 

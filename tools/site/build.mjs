@@ -19,8 +19,14 @@ const argv = process.argv.slice(2), opt = (n, d) => (argv.includes(n) ? argv[arg
 const SITE = opt('--site', 'https://pecete.chiuta.ro/').replace(/\/?$/, '/');
 const REPO = 'https://github.com/chiuta/pecete';
 const S0 = { ...A, ...B }, ST = { ...SA, ...SB };
-const S = Object.fromEntries(Object.keys(S0).map((c) => [c, { ...S0[c], ...ST[c], ...DL[c] }]));
+// Varianta Rust: text doar în engleză și română (celelalte limbi afișează engleza până la traducere de către vorbitori nativi).
+const RUSTT = {
+  en: { dru: 'New: a single-file Rust build, with no Node.js needed. Start the interface with “pecete gui”. Same file formats as the Node edition.', drl: 'Rust edition' },
+  ro: { dru: 'Nou: varianta Rust, un singur executabil, fără Node.js. Pornești interfața cu „pecete gui”. Aceleași formate de fișiere ca varianta Node.', drl: 'Varianta Rust' },
+};
+const S = Object.fromEntries(Object.keys(S0).map((c) => [c, { ...S0[c], ...ST[c], ...DL[c], ...RUSTT.en, ...(RUSTT[c] || {}) }]));
 const V = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+const RUST = [['Windows x64', 'windows-x64.zip'], ['macOS Apple Silicon', 'macos-arm64.tar.gz'], ['macOS Intel', 'macos-x64.tar.gz'], ['Linux x64', 'linux-x64.tar.gz']].map(([a, f]) => [a, `pecete-rust-${V}-${f}`]);
 const BASE = `${REPO}/releases/download/v${V}/`;
 const PLAT = [
   ['win', 'Windows', [['x64', `PECETE-${V}-windows-x64.zip`], ['ARM64', `PECETE-${V}-windows-arm64.zip`]]],
@@ -101,6 +107,10 @@ ${PLAT.map(([, n, fs]) => `| **${n}** | ${fs.map(([a, f]) => `[${a}](${BASE}${f}
 | | [${t.dsrc}](${BASE}PECETE-${V}-source.zip) · [${t.dsum}](${BASE}SHA256SUMS) · [${t.dall}](${REPO}/releases) · [${t.di}](INSTALL.md) |
 
 ${t.dmn}
+
+**${t.drl}:** ${t.dru}
+
+${RUST.map(([a, f]) => `[${a}](${BASE}${f})`).join(' · ')}
 
 > ${t.dw}
 
@@ -247,6 +257,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px}
 <div class="dl">${PLAT.map(([id, n, fs]) => `<div class="pk" data-os="${id}"><h3>${n}<span class="rec" data-i="dr" hidden>${esc(T.dr)}</span></h3>${fs.map(([a, f]) => `<a class="get" href="${BASE}${f}" download><b>${a}</b><code dir="ltr">${f.replace(`PECETE-${V}-`, '')}</code></a>`).join('')}</div>`).join('')}
 <div class="pk" data-os="mob"><h3><span data-i="dm">${esc(T.dm)}</span><span class="rec" data-i="dr" hidden>${esc(T.dr)}</span></h3><a class="get" href="${INSTALL}"><b>Android</b><code dir="ltr">Termux</code></a><a class="get" href="${CODESPACES}"><b>iPhone · iPad</b><code dir="ltr">Codespaces</code></a><p class="mn" data-i="dmn">${esc(T.dmn)}</p></div></div>
 <p class="more"><a href="${BASE}PECETE-${V}-source.zip" data-i="dsrc">${esc(T.dsrc)}</a><a href="${BASE}SHA256SUMS" data-i="dsum">${esc(T.dsum)}</a><a href="${REPO}/releases" data-i="dall">${esc(T.dall)}</a><a href="${INSTALL}" data-i="di">${esc(T.di)}</a></p>
+<p class="more rust"><span data-i="dru">${esc(T.dru)}</span>${RUST.map(([a, f]) => `<a href="${BASE}${f}" download>${a}</a>`).join('')}</p>
 <div class="honest"><ul><li data-i="dw">${esc(T.dw)}</li></ul></div></section>
 <section aria-labelledby="h-fl"><h2 id="h-fl" data-i="k6t">${esc(T.k6t)}</h2>
 <video id="film" class="film" controls playsinline preload="none" poster="film/pecete-en.jpg" src="film/pecete-en.mp4" aria-label="${esc(T.ti)}"></video>

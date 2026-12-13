@@ -1,0 +1,15 @@
+{"texts":[
+ {"title":"CHIROMANTIA GRATIS","short":"Cel mai bun cititor de palmă, garantat 100% corect","full":"Aplicație care prezice viitorul și vindecă boli. Funcționează pe Android și iPhone."},
+ {"title":"Atlas","short":"Atlas offline al cursurilor.","full":"Un atlas fără cont. Nu înlocuiește sfatul unui specialist. Pentru copii și adulți, investiții în crypto."},
+ {"title":"Clepsidra 🎉","short":"ceas ceas ceas ceas","full":"Ceas invers pentru dietă și nutriție, cu astrologie."},
+ "text simplu fără probleme"
+],
+"htmls":[
+ "<html><head><title>x</title><style>a{color:#777;background:#888} button{outline:none}.x{transition:all 1s}</style></head><body><h2>Hi</h2><h4>sub</h4><img src=a.png><input type=text><label for=n>N</label><input id=n><button></button><a href=#><img alt=\"ok\" src=b></a><div onclick=\"x()\">c</div><video autoplay></video><script>var a='<img>'</script></body></html>",
+ "<!doctype html><html lang=ro><head><meta name=viewport content=\"width=device-width,user-scalable=no\"><title>T</title></head><body><h1>A</h1><label>Nume <input></label><select id=s></select><textarea aria-label=z></textarea><span onclick=a role=button tabindex=0>x</span></body></html>"
+],
+"policy":[{"name":"App","facts":{"permissions":["CAMERA","INTERNET"],"externalHosts":["a.example.com"],"trackers":false,"network":true},"developer":"Alexio","contact":"a@b.ro","lang":"ro","date":"2026-12-13"},
+ {"name":"App2","facts":{"permissions":[],"externalHosts":[],"trackers":true,"network":true},"developer":"","contact":"","lang":"en","date":"2026-12-13"},
+ {"name":"App3","facts":{"permissions":[],"externalHosts":[],"trackers":false,"network":false},"developer":"X","contact":"https://x.ro","lang":"ro","date":"2026-12-13"}],
+"kit":{"name":"Demo","facts":{"permissions":["ACCESS_FINE_LOCATION","READ_EXTERNAL_STORAGE"],"externalHosts":["x.io","y.io"],"trackers":false,"network":true,"readme":"# Demo App\n\nO aplicație foarte utilă care face lucruri minunate pentru tine și este gratuită, fără cont.\n\nAl doilea paragraf cu [un link](http://x.y) și *accent* despre cum funcționează aplicația.\n\nhttps://x.y/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},"findings":[{"sev":"blocant","msg":"Lipsește X"}],"profile":{"email":"me@x.ro","privacyUrl":"https://x.ro/p"},"repoUrl":"https://github.com/u/Demo"},
+"site":{"apps":[{"repo":"u/App","tag":"v1","keyId":"abc","desc":"d <b>","assets":[{"name":"App-win.exe","url":"https://x/a.exe"},{"name":"App.apk","url":"https://x/a.apk"},{"name":"SHA256SUMS","url":"https://x/s"},{"name":"SHA256SUMS.sig","url":"https://x/g"},{"name":"x.tar.gz","url":"https://x/t"}]},{"repo":"u/Empty","assets":[]}],"title":"Test","revoked":[{"keyId":"k1","repo":"u/App","at":"2026-12-01T00:00:00Z","reason":"test"}]}}

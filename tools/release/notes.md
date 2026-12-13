@@ -10,6 +10,8 @@ Pachete gata de pornit, cu Node.js inclus (nu instalezi nimic în plus):
 | Android | `install-termux.sh` (în arhiva sursă) | în Termux: vezi `INSTALL.md` |
 | iPhone, iPad, orice telefon | GitHub Codespaces | vezi `INSTALL.md` |
 
+**Varianta Rust (nouă):** `pecete-rust-{{VERSION}}-<sistem>.tar.gz` / `.zip` (linux-x64, windows-x64, macos-arm64, macos-x64): un singur executabil, fără Node.js; pornești interfața cu `pecete gui`. Testată pe Linux, Windows și macOS în CI (binarul macOS Intel este compilat încrucișat și nu a rulat). Aceleași formate ca varianta Node.
+
 `PECETE-{{VERSION}}-source.zip` conține doar kitul (cere Node.js 24 sau mai nou).
 
 **Verificare:** compară sumele cu `SHA256SUMS`; arhivele au și atestare de proveniență GitHub (`gh attestation verify <fișier> -R chiuta/PECETE`).

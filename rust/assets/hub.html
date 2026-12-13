@@ -1,0 +1,50 @@
+<!doctype html><html lang="ro"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>@@TITLE@@</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0f1420">
+<style>
+:root{--bg:#0f1420;--panel:#171e2e;--line:#2a3550;--ink:#eef0f6;--mut:#9aa6c2;--acc:#e8b55c;--ok:#7fd1a0}
+@media (prefers-color-scheme:light){:root{--bg:#f6f1e6;--panel:#fffaf0;--line:#d9ceb6;--ink:#1a2036;--mut:#5b6580;--acc:#9a6411}}
+*{box-sizing:border-box}html,body{margin:0;height:100%}body{background:var(--bg);color:var(--ink);font:16px/1.5 Georgia,'Iowan Old Style',serif}
+header{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 10px;z-index:5}
+h1{font-size:20px;margin:0 0 8px;letter-spacing:.01em}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input[type=search]{flex:1;min-width:180px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit}
+button,.btn{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chips{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}.chip{padding:3px 10px;border-radius:99px;font-size:13px}.chip[aria-pressed=true]{background:var(--acc);color:#141414;border-color:var(--acc)}
+main{padding:16px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.card h2{font-size:17px;margin:0}.card p{margin:0;color:var(--mut);font-size:14px;flex:1}.card .act{display:flex;gap:6px}.card .act button:first-child{flex:1;background:var(--acc);color:#141414;border-color:var(--acc);font-weight:700}
+.empty{grid-column:1/-1;color:var(--mut);text-align:center;padding:40px 0}
+#viewer{position:fixed;inset:0;background:var(--bg);display:none;flex-direction:column;z-index:20}#viewer.on{display:flex}
+#viewer .bar{display:flex;gap:8px;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px;border-bottom:1px solid var(--line)}#viewer iframe{flex:1;border:0;width:100%;background:#fff}
+footer{padding:16px;color:var(--mut);font-size:13px;text-align:center}
+</style></head><body>
+<header><h1>@@TITLE@@</h1><div class="row"><input id="q" type="search" placeholder="Caută o aplicație" aria-label="Caută o aplicație"><button id="fav" aria-pressed="false">Doar favoritele</button><button id="rnd">Aleatoriu</button><button id="inst" hidden>Instalează</button><button id="exp">Exportă favorite</button><button id="imp">Importă</button><input id="file" type="file" accept="application/json" hidden></div><div class="chips" id="chips"></div></header>
+<main id="grid" aria-live="polite"></main>
+<div id="viewer" role="dialog" aria-modal="true" aria-label="Aplicație deschisă"><div class="bar"><button id="back">← Înapoi</button><strong id="vt"></strong></div><iframe id="fr" sandbox="allow-scripts allow-same-origin allow-forms allow-modals allow-popups allow-downloads allow-pointer-lock" title="Aplicație"></iframe></div>
+<footer id="foot"></footer>
+<script>
+const $=s=>document.querySelector(s);let DATA={apps:[]},favs=new Set(),recent=[],tag='',onlyFav=false;
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+favs=new Set(ld('fav',[]));recent=ld('rec',[]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function draw(){const q=$('#q').value.trim().toLowerCase();
+ let L=DATA.apps.filter(a=>(!q||(a.title+' '+a.desc+' '+a.tags.join(' ')).toLowerCase().includes(q))&&(!tag||a.tags.includes(tag))&&(!onlyFav||favs.has(a.slug)));
+ L.sort((a,b)=>(favs.has(b.slug)-favs.has(a.slug))||(recent.indexOf(a.slug)<0?99:recent.indexOf(a.slug))-(recent.indexOf(b.slug)<0?99:recent.indexOf(b.slug))||a.title.localeCompare(b.title,'ro'));
+ $('#grid').innerHTML=L.length?L.map(a=>'<article class="card"><h2>'+esc(a.title)+'</h2><p>'+esc(a.desc||'')+'</p><div class="act"><button data-o="'+a.slug+'">Deschide</button><button data-f="'+a.slug+'" aria-pressed="'+favs.has(a.slug)+'" title="Favorit">'+(favs.has(a.slug)?'★':'☆')+'</button></div></article>').join(''):'<div class="empty">Nicio aplicație nu se potrivește.</div>';
+ $('#foot').textContent=DATA.apps.length+' aplicații · merg offline · fără cont, fără urmărire';}
+function open_(slug){const a=DATA.apps.find(x=>x.slug===slug);if(!a)return;recent=[slug,...recent.filter(x=>x!==slug)].slice(0,12);sv('rec',recent);
+ $('#vt').textContent=a.title;$('#fr').src='apps/'+a.slug+'/'+encodeURI(a.entry);$('#viewer').classList.add('on');history.pushState({a:slug},'');}
+function close_(){$('#viewer').classList.remove('on');$('#fr').src='about:blank';draw();}
+$('#grid').onclick=e=>{const o=e.target.closest('[data-o]'),f=e.target.closest('[data-f]');if(o)open_(o.dataset.o);if(f){const s=f.dataset.f;favs.has(s)?favs.delete(s):favs.add(s);sv('fav',[...favs]);draw();}};
+$('#back').onclick=()=>history.state?.a?history.back():close_();addEventListener('popstate',()=>{if($('#viewer').classList.contains('on'))close_()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#viewer').classList.contains('on'))$('#back').click()});
+$('#q').oninput=draw;$('#fav').onclick=e=>{onlyFav=!onlyFav;e.target.setAttribute('aria-pressed',onlyFav);draw()};
+$('#rnd').onclick=()=>{const L=DATA.apps;if(L.length)open_(L[Math.floor(Math.random()*L.length)].slug)};
+$('#exp').onclick=()=>{const b=new Blob([JSON.stringify({favorite:[...favs]},null,1)],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='favorite.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),2000)};
+$('#imp').onclick=()=>$('#file').click();$('#file').onchange=async e=>{try{const j=JSON.parse(await e.target.files[0].text());favs=new Set((j.favorite||[]).filter(x=>DATA.apps.some(a=>a.slug===x)));sv('fav',[...favs]);draw()}catch{alert('Fișier invalid.')}};
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;$('#inst').hidden=false});$('#inst').onclick=async()=>{if(dp){dp.prompt();dp=null;$('#inst').hidden=true}};
+fetch('apps.json').then(r=>r.json()).then(d=>{DATA=d;const tags=[...new Set(d.apps.flatMap(a=>a.tags))].sort();
+ $('#chips').innerHTML=tags.map(t=>'<button class="chip" data-t="'+esc(t)+'" aria-pressed="false">'+esc(t)+'</button>').join('');
+ $('#chips').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tag=tag===b.dataset.t?'':b.dataset.t;document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c.dataset.t===tag));draw()};draw()}).catch(()=>{$('#grid').innerHTML='<div class="empty">Nu pot încărca lista de aplicații.</div>'});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script></body></html>

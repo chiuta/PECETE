@@ -40,3 +40,15 @@ Starea pe fiecare cale: Termux și Codespaces nu au fost încă încercate pe un
 sha256sum -c SHA256SUMS --ignore-missing
 gh attestation verify PECETE-<versiune>-linux-x64.tar.gz -R chiuta/PECETE
 ```
+
+## Varianta Rust (2.1.0)
+
+Din versiunea 2.1.0, fiecare release conține și un executabil Rust, fără Node.js: `pecete-rust-<versiune>-<sistem>.tar.gz` sau `.zip`
+(Windows x64, macOS Apple Silicon, macOS Intel, Linux x64). Dezarhivează, apoi:
+
+```
+./pecete gui        # interfața locală, la http://127.0.0.1:7733, cu cheie de lansare unică
+./pecete sign|verify|audit|rank|rollout|health|selfcheck|keygen
+```
+
+Formatele (chei, semnături, seif, registru) sunt aceleași ca la varianta Node, deci le poți folosi alternativ. Binarul macOS Intel este compilat încrucișat și nu a fost rulat pe un Mac Intel. Pentru ghidul de compilare vezi `rust/README.md`.
