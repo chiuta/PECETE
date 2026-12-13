@@ -1,0 +1,6 @@
+# Fișierele-sursă rămân cu LF pe orice sistem (sumele SHA-256 și testele de paritate depind de asta)
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.zip binary
