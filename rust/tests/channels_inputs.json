@@ -1,0 +1,5 @@
+{"apps":[
+{"repo":"u/Alpha","tag":"v1.2.3","date":"2026-12-01","desc":"Aplicație \"mare\"","license":"MIT","homepage":"","assets":[{"name":"Alpha-windows-x64.zip","url":"https://g/u/Alpha/releases/download/v1.2.3/Alpha-windows-x64.zip","size":10},{"name":"Alpha-1.2.3.dmg","url":"https://g/u/Alpha/releases/download/v1.2.3/Alpha-1.2.3.dmg","size":1},{"name":"alpha-linux-x86_64.tar.gz","url":"https://g/u/Alpha/releases/download/v1.2.3/alpha-linux-x86_64.tar.gz","size":3},{"name":"Alpha.apk","url":"https://g/a.apk","size":5},{"name":"Alpha.ipa","url":"https://g/a.ipa","size":7},{"name":"SHA256SUMS.sig","url":"https://g/s"}],"sums":{"Alpha-windows-x64.zip":"aa11","Alpha-1.2.3.dmg":"bb22"},"keyId":"k"},
+{"repo":"u/Beta App","tag":"","assets":[]},
+{"repo":"u/Gamma","tag":"v0.1","assets":[{"name":"gamma.exe","url":"https://g/v0.1/gamma.exe"},{"name":"Gamma.AppImage","url":"https://g/v0.1/Gamma.AppImage"}],"sums":{"gamma.exe":"cc33"},"pkg":"ro.gamma"}
+],"cfg":{"u/Alpha":{"mirror":true}}}

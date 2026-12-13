@@ -1,0 +1,28 @@
+[package]
+name = "pecete"
+version = "2.0.0"
+license = "Apache-2.0"
+description = "PECETE: semnare, audit și publicare în valuri (varianta Rust)"
+edition = "2024"
+
+[dependencies]
+aes-gcm = "0.11.1"
+base64 = "0.23.1"
+chrono = "0.4.46"
+chrono-tz = "0.10.4"
+ed25519-dalek = { version = "3.0.0", features = ["pkcs8", "pem", "rand_core"] }
+fancy-regex = "0.21.0"
+flate2 = "1.1.11"
+getrandom = "0.4.4"
+hkdf = "0.13.0"
+hmac = "0.13.0"
+iana-time-zone = "0.1.65"
+p256 = { version = "0.14.0", features = ["ecdsa", "pkcs8", "pem"] }
+rsa = { version = "0.10.0", features = ["pkcs1v15"] }
+scrypt = "0.12.0"
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = { version = "1.0.157", features = ["preserve_order"] }
+sha1 = "0.11.0"
+sha2 = "0.11.3"
+unicode-normalization = "0.1.26"
+ureq = "3"
