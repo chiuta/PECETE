@@ -81,3 +81,27 @@ fn regex_find48(s: &str) -> Option<String> {
     while i + 48 <= b.len() { if b[i..i + 48].iter().all(|c| c.is_ascii_hexdigit() && !c.is_ascii_uppercase()) && (i + 48 == b.len() || !b[i + 48].is_ascii_hexdigit()) && (i == 0 || !b[i - 1].is_ascii_hexdigit()) { return Some(s[i..i + 48].to_string()); } i += 1; }
     None
 }
+
+fn raw(s: &Srv, bytes: &[u8]) -> u16 {
+    let mut t = TcpStream::connect(("127.0.0.1", s.port)).unwrap(); let _ = t.write_all(bytes);
+    let mut out = String::new(); let _ = t.read_to_string(&mut out);
+    out.split_whitespace().nth(1).and_then(|c| c.parse().ok()).unwrap_or(0)
+}
+
+#[test]
+fn incadrare_http_stricta() {
+    let home = std::env::temp_dir().join(format!("pecete-gui-frame-{}", std::process::id())); let _ = std::fs::remove_dir_all(&home);
+    let s = start(&home); let h = format!("Host: 127.0.0.1:{}\r\n", s.port);
+    assert_eq!(raw(&s, format!("POST /api/stores HTTP/1.1\r\n{h}Transfer-Encoding: chunked\r\n\r\n0\r\n\r\n").as_bytes()), 400, "chunked");
+    assert_eq!(raw(&s, format!("POST /api/stores HTTP/1.1\r\n{h}Content-Length: 1\r\nContent-Length: 1\r\n\r\nx").as_bytes()), 400, "CL dublat");
+    assert_eq!(raw(&s, format!("POST /api/stores HTTP/1.1\r\n{h}Content-Length: abc\r\n\r\n").as_bytes()), 400, "CL invalid");
+    assert_eq!(raw(&s, format!("GET / HTTP/2\r\n{h}\r\n").as_bytes()), 400, "versiune");
+    assert_eq!(raw(&s, format!("GET / HTTP/1.1\r\n{h}Bad Name: x\r\n\r\n").as_bytes()), 400, "nume de antet cu spațiu");
+    assert_eq!(raw(&s, format!("DELETE /api/keys HTTP/1.1\r\n{h}\r\n").as_bytes()), 405, "metodă");
+    // corp mare, neautentificat: respins din antete, fără a-l citi
+    assert_eq!(raw(&s, format!("POST /api/restore HTTP/1.1\r\n{h}Content-Length: 50000000\r\n\r\n").as_bytes()), 403, "fără jeton");
+    let big = format!("GET / HTTP/1.1\r\n{h}X: {}\r\n\r\n", "a".repeat(40000)); assert_eq!(raw(&s, big.as_bytes()), 431, "antete prea mari");
+    let many: String = (0..150).map(|i| format!("X{i}: 1\r\n")).collect(); assert_eq!(raw(&s, format!("GET / HTTP/1.1\r\n{h}{many}\r\n").as_bytes()), 431, "prea multe antete");
+    // serverul rămâne viu după toate acestea
+    assert_eq!(raw(&s, format!("GET / HTTP/1.1\r\n{h}\r\n").as_bytes()), 403);
+}

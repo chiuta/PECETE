@@ -4,6 +4,7 @@ use crate::crypto::*;
 use crate::seal;
 use crate::util::*;
 use fancy_regex::Regex;
+use std::sync::Mutex;
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -172,7 +173,7 @@ pub fn run_health(home: &Path, root: &Path, tz: &str, now: i64, backup_max_days:
 
 // ---------- copie de rezervă ----------
 fn safe_rel(rel: &str) -> bool {
-    let ok_name = |n: &str| !n.is_empty() && n.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.' || c == '-');
+    let ok_name = |n: &str| !n.is_empty() && !n.chars().all(|c| c == '.') && n.chars().all(|c| c.is_alphanumeric() || c == '_' || c == '.' || c == '-');
     let parts: Vec<&str> = rel.split('/').collect();
     match parts.as_slice() { [n] => ok_name(n), ["audits", n] | ["fp", n] => ok_name(n), _ => false }
 }
@@ -206,19 +207,33 @@ pub fn make_backup(home: &Path, pass: &str) -> R<(String, usize)> {
 pub fn restore_backup(home: &Path, text: &str, pass: &str, apply: bool, overwrite: bool) -> R<Value> {
     let o: Value = serde_json::from_slice(&seal::unseal(text, pass)?)?;
     if o["kind"] != "pecete-backup" { return err("Nu este o copie PECETE."); }
-    let mut plan = vec![];
+    let mut plan = vec![]; let mut writes: Vec<(PathBuf, Vec<u8>, bool)> = vec![];
+    // faza 1: decodăm și validăm TOT, fără a scrie nimic
     for (rel, v) in o["files"].as_object().cloned().unwrap_or_default() {
         if !safe_rel(&rel) { plan.push(json!({"rel": rel, "action": "ignorat (nume nepermis)"})); continue; }
-        let p = home.join(&rel); let data = unb64(v.as_str().unwrap_or(""))?;
+        let p = home.join(&rel); let data = unb64(v.as_str().unwrap_or("")).map_err(|_| Eroare(format!("Fișier corupt în copie: {rel}")))?;
         let cur = std::fs::read(&p).ok(); let exists = cur.is_some(); let same = cur.as_deref() == Some(&data[..]);
         let action = if !exists { "nou" } else if same { "identic" } else if overwrite { "suprascris" } else { "conflict" };
         plan.push(json!({"rel": rel, "action": action}));
-        if apply && (!exists || (overwrite && !same)) { write_atomic(&p, &data, true)?; }
+        if !exists || (overwrite && !same) { writes.push((p, data, exists)); }
+    }
+    // faza 2: scriem, păstrând .bak pentru fișierele suprascrise; la eșec readucem ce s-a scris deja
+    if apply {
+        let mut done: Vec<(PathBuf, bool)> = vec![];
+        for (p, data, exists) in &writes {
+            let r = (|| -> R<()> { if *exists { let mut b = p.as_os_str().to_owned(); b.push(".bak"); std::fs::copy(p, PathBuf::from(b))?; } write_atomic(p, data, true) })();
+            if let Err(e) = r {
+                for (q, ex) in done.iter().rev() { if *ex { let mut b = q.as_os_str().to_owned(); b.push(".bak"); let _ = std::fs::rename(PathBuf::from(b), q); } else { let _ = std::fs::remove_file(q); } }
+                return Err(e);
+            }
+            done.push((p.clone(), *exists));
+        }
     }
     Ok(json!({"at": o["at"], "plan": plan}))
 }
 
 // ---------- jurnal de audit (JSON pe linii, fără secrete) ----------
+static JOURNAL_LOCK: Mutex<()> = Mutex::new(());
 pub struct Journal { pub path: PathBuf }
 impl Journal {
     pub fn new(path: PathBuf) -> Journal { Journal { path } }
@@ -226,12 +241,51 @@ impl Journal {
         let secret = re(r"(?i)pass|secret|token|key|jks|json|b64");
         let _ = (|| -> R<()> {
             if let Some(d) = self.path.parent() { std::fs::create_dir_all(d)?; }
+            let _g = JOURNAL_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+            let (prev, seq) = self.head_line();
             if std::fs::metadata(&self.path).map(|m| m.len() > 5_000_000).unwrap_or(false) { let mut b = self.path.as_os_str().to_owned(); b.push(".1"); let _ = std::fs::rename(&self.path, PathBuf::from(b)); }
-            let mut e = json!({"t": iso_ms(now_ms()), "type": typ});
+            let mut e = json!({"t": iso_ms(now_ms()), "type": typ, "seq": seq + 1, "prev": prev});
             if let Some(o) = data.as_object() { for (k, v) in o { if v.is_null() || secret.is_match(k).unwrap_or(false) { continue; }
                 e[k] = match v { Value::String(s) => json!(s.chars().take(300).collect::<String>()), o => o.clone() }; } }
             use std::io::Write;
             let mut f = std::fs::OpenOptions::new().create(true).append(true).open(&self.path)?; writeln!(f, "{e}")?; secure(&self.path); Ok(()) })();
+    }
+    /// Ultima linie nevidă: (sha256 al liniei, seq-ul ei). Fără jurnal sau fără seq: (zero, 0).
+    fn head_line(&self) -> (String, u64) {
+        use std::io::{Read, Seek, SeekFrom};
+        let Ok(mut f) = std::fs::File::open(&self.path) else { return ("0".repeat(64), 0) };
+        let len = f.metadata().map(|m| m.len()).unwrap_or(0); let from = len.saturating_sub(65536);
+        let mut buf = Vec::new(); if f.seek(SeekFrom::Start(from)).is_err() || f.read_to_end(&mut buf).is_err() { return ("0".repeat(64), 0); }
+        let t = String::from_utf8_lossy(&buf).to_string();
+        match t.lines().rev().find(|l| !l.trim().is_empty()) {
+            Some(l) => { let seq = serde_json::from_str::<Value>(l).ok().and_then(|v| v["seq"].as_u64()).unwrap_or(0); (crate::crypto::sha256_hex(l.as_bytes()), seq) }
+            None => ("0".repeat(64), 0) }
+    }
+    /// Verifică lanțul de hash. Liniile vechi, fără `prev`, sunt acceptate doar înaintea primei linii înlănțuite.
+    /// Detectează modificări, ștergeri și reordonări; nu poate dovedi autorul (cine are acces la fișier poate rescrie tot lanțul).
+    pub fn verify(&self) -> Value {
+        let t = std::fs::read_to_string(&self.path).unwrap_or_default();
+        let (mut legacy, mut chained, mut last_hash, mut last_seq, mut bad): (u64, u64, Option<String>, u64, Option<Value>) = (0, 0, None, 0, None);
+        let mut seen_chain = false;
+        for (i, l) in t.lines().enumerate().filter(|(_, l)| !l.trim().is_empty()) {
+            let v: Option<Value> = serde_json::from_str(l).ok();
+            let Some(v) = v else { bad = Some(json!({"line": i + 1, "why": "linie ilizibilă"})); break };
+            if v["prev"].is_null() {
+                if seen_chain { bad = Some(json!({"line": i + 1, "why": "linie fără lanț după începutul lanțului"})); break; }
+                legacy += 1; last_hash = Some(crate::crypto::sha256_hex(l.as_bytes())); continue;
+            }
+            let (prev, seq) = (v["prev"].as_str().unwrap_or(""), v["seq"].as_u64().unwrap_or(0));
+            if let Some(h) = &last_hash { if prev != h { bad = Some(json!({"line": i + 1, "why": "hash-ul liniei precedente nu se potrivește (linie modificată, ștearsă sau mutată)"})); break; } }
+            else if prev != "0".repeat(64) {
+                // primul rând al unui fișier rotit: se leagă de ultima linie din jurnalul vechi (.1), dacă există
+                let mut b = self.path.as_os_str().to_owned(); b.push(".1"); let old = std::fs::read_to_string(PathBuf::from(b)).unwrap_or_default();
+                if let Some(ol) = old.lines().rev().find(|x| !x.trim().is_empty()) { if crate::crypto::sha256_hex(ol.as_bytes()) != prev { bad = Some(json!({"line": i + 1, "why": "nu se leagă de jurnalul rotit (.1)"})); break; } }
+            }
+            if seen_chain && seq != last_seq + 1 { bad = Some(json!({"line": i + 1, "why": "numărul de ordine nu este consecutiv"})); break; }
+            seen_chain = true; chained += 1; last_seq = seq; last_hash = Some(crate::crypto::sha256_hex(l.as_bytes()));
+        }
+        json!({"ok": bad.is_none(), "legacy": legacy, "chained": chained, "headSeq": last_seq, "headHash": last_hash, "problem": bad,
+               "limits": "Detectează modificări, ștergeri și reordonări în fișier. Nu dovedește cine a scris și nu oprește pe cineva cu acces la fișier să rescrie tot lanțul; păstrează separat valoarea headHash."})
     }
     pub fn tail(&self, n: usize) -> Vec<Value> {
         let t = std::fs::read_to_string(&self.path).unwrap_or_default(); let l: Vec<&str> = t.trim().lines().collect();
@@ -244,9 +298,9 @@ pub fn notify_desktop(cfg: &Value, title: &str, message: &str) -> Value {
     let mut desktop = false;
     if cfg["desktop"] == true {
         let (c, a): (&str, Vec<String>) = if cfg!(target_os = "macos") { ("osascript", vec!["-e".into(), format!("display notification {} with title {}", serde_json::to_string(message).unwrap(), serde_json::to_string(title).unwrap())]) }
-            else if cfg!(windows) { ("powershell", vec!["-NoProfile".into(), "-Command".into(), format!("[reflection.assembly]::loadwithpartialname('System.Windows.Forms')|Out-Null;$n=New-Object System.Windows.Forms.NotifyIcon;$n.Icon=[System.Drawing.SystemIcons]::Information;$n.Visible=$true;$n.ShowBalloonTip(8000,'{}','{}',[System.Windows.Forms.ToolTipIcon]::Warning)", title.replace('\'', ""), message.replace('\'', ""))]) }
+            else if cfg!(windows) { ("powershell", vec!["-NoProfile".into(), "-Command".into(), "[reflection.assembly]::loadwithpartialname('System.Windows.Forms')|Out-Null;$n=New-Object System.Windows.Forms.NotifyIcon;$n.Icon=[System.Drawing.SystemIcons]::Information;$n.Visible=$true;$n.ShowBalloonTip(8000,$env:PECETE_NOTIFY_TITLE,$env:PECETE_NOTIFY_MSG,[System.Windows.Forms.ToolTipIcon]::Warning)".into()]) }
             else { ("notify-send", vec![title.into(), message.into()]) };
-        desktop = std::process::Command::new(c).args(a).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().is_ok();
+        desktop = std::process::Command::new(c).args(a).env("PECETE_NOTIFY_TITLE", title).env("PECETE_NOTIFY_MSG", message).stdin(std::process::Stdio::null()).stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null()).spawn().is_ok();
     }
     // ntfy: adresa și subiectul pot veni ca ntfyUrl/ntfyTopic (cum le salvează interfața) sau ca ntfy.url/ntfy.topic
     let url = cfg["ntfyUrl"].as_str().or(cfg["ntfy"]["url"].as_str()).unwrap_or(""); let topic = cfg["ntfyTopic"].as_str().or(cfg["ntfy"]["topic"].as_str()).unwrap_or("");

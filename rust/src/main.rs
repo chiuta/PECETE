@@ -78,6 +78,21 @@ fn main() {
             for id in ids { let rows = score::rank(&apps, &id); if rows.is_empty() { continue; }
                 println!("\n{id}"); for r in rows { println!("{:>4}  {}  {}", r.score, r.repo, r.reasons.iter().skip(1).take(2).cloned().collect::<Vec<_>>().join(" ")); } }
         }
+        "rehearse" => {
+            if args.len() < 2 { fail("Utilizare: pecete rehearse <audit.json> <magazin>"); }
+            let a: serde_json::Value = std::fs::read_to_string(&args[0]).ok().and_then(|t| serde_json::from_str(&t).ok()).unwrap_or_else(|| fail("audit.json ilizibil"));
+            println!("{}", json1(&pecete::rehearsal::rehearse(&a, &args[1])));
+        }
+        "drill" => {
+            let n: usize = opt(&mut args, "--n").and_then(|v| v.parse().ok()).unwrap_or(5);
+            let r = pecete::drill::run(&[], n); println!("{}", json1(&r));
+            std::process::exit(if r["ok"] == true { 0 } else { 1 });
+        }
+        "journal" => {
+            if args.first().map(|a| a.as_str()) != Some("verify") { fail("Utilizare: pecete journal verify"); }
+            let r = pecete::ops::Journal::new(home().join("journal.log")).verify(); println!("{}", json1(&r));
+            std::process::exit(if r["ok"] == true { 0 } else { 1 });
+        }
         "rollout" => rollout_cmd(&mut args),
         "health" => {
             let json = flag(&mut args, "--json"); let home = home();
@@ -86,6 +101,31 @@ fn main() {
             else if r["clean"] == true { println!("Totul este în regulă."); }
             else { println!("{}", r["problems"].as_array().unwrap().iter().map(|p| format!("[{}] {}", p["sev"].as_str().unwrap_or(""), p["msg"].as_str().unwrap_or(""))).collect::<Vec<_>>().join("\n")); }
             std::process::exit(if r["ok"] == true { 0 } else { 1 });
+        }
+        "verifier" => {
+            let Some(out) = args.first() else { fail("Utilizare: pecete verifier <out.html>") };
+            ok(std::fs::write(out, pecete::verifier::verifier_html()).map_err(|e| pecete::util::Eroare(format!("nu pot scrie {out}: {e}"))));
+            println!("Verificator offline scris în {out}");
+        }
+        "siglog" => {
+            use pecete::siglog as sl;
+            let dir = PathBuf::from(opt(&mut args, "--dir").unwrap_or_else(|| ".".into()));
+            let revoked: Vec<String> = opt(&mut args, "--revoked").map(|s| s.split(',').filter(|x| !x.is_empty()).map(String::from).collect()).unwrap_or_default();
+            match args.first().map(|s| s.as_str()) {
+                Some("add") if args.len() == 5 => {
+                    let leaf = sl::Leaf { repo: args[1].clone(), tag: args[2].clone(), key_id: args[3].clone(), sums_sha256: args[4].clone(), at: chrono::Utc::now().to_rfc3339() };
+                    let i = ok(sl::append(&dir, &leaf));
+                    let (r, n) = ok(sl::root(&dir));
+                    println!("frunză #{i} adăugată; dimensiune {n}; rădăcină {r}");
+                }
+                Some("root") => { let (r, n) = ok(sl::root(&dir)); println!("{r} {n}"); }
+                Some("check") => {
+                    let f = ok(sl::check(&dir, &revoked));
+                    for x in &f { println!("{x:?}"); }
+                    if f.is_empty() { println!("fără constatări"); } else { std::process::exit(1); }
+                }
+                _ => fail("Utilizare: pecete siglog [--dir D] [--revoked id1,id2] add <repo> <tag> <keyId> <sumsSha256> | root | check"),
+            }
         }
         "selfcheck" => {
             let pubp = args.first().and_then(|f| std::fs::read_to_string(f).ok());

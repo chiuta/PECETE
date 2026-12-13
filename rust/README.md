@@ -22,6 +22,14 @@ Colecție, kit și asistent de depunere, stare din API-urile magazinelor (public
 capturi de ecran (Chrome fără interfață), traduceri (motoare locale), canale independente, scanări de calitate
 și confidențialitate, build incremental, notificări ntfy (acceptă atât `ntfyUrl`/`ntfyTopic`, cât și `ntfy.url`/`ntfy.topic`).
 
+## Nou în 2.1.0 (doar în varianta Rust)
+- Server întărit: corpul cererii se citește abia după autentificare, încadrare HTTP strictă, limită de conexiuni, scriere atomică cu drepturi 0600, blocare după încercări greșite fără cursă, blocarea automată a seifului pe un fir propriu, restaurare în două faze cu `.bak`.
+- `pecete journal verify`: jurnal cu lanț de hash. Detectează modificări, ștergeri și reordonări; nu dovedește autorul și nu oprește rescrierea completă a lanțului de către cineva cu acces la fișier. Jurnalele vechi, fără lanț, rămân valide.
+- `pecete verifier <out.html>`: pagină unică, offline, care verifică semnătura Ed25519 și sumele SHA-256 în browser. Dovedește integritatea față de cheia dată, nu identitatea editorului. Netestată într-un browser real.
+- `pecete drill`: simulare de rotire a cheilor într-un dosar temporar (SIMULARE), fără a atinge registrul real, GitHub sau secretele.
+- `pecete siglog add|root|check`: registru Merkle local al semnăturilor, cu un singur martor; nu înlocuiește Sigstore.
+- `pecete rehearse <audit.json> <magazin>` și `/api/rehearsal`: repetiție a respingerilor (PASS / RISK / UNKNOWN), pe euristici, nu pe reguli oficiale; nu trimite nimic.
+
 ## Ce NU este portat
 Rutele `/api/__*` de dezvoltare. Notă: varianta Node salvează setările ntfy ca `ntfyUrl`/`ntfyTopic`, dar `journal.mjs`
 citește `cfg.ntfy.url`, deci acolo ntfy nu pornește din setările interfeței; varianta Rust le acceptă pe ambele.

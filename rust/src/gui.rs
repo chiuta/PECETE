@@ -111,8 +111,12 @@ impl App {
     fn notify_cfg(&self) -> Value { self.rd("notify.json", json!({})) }
     fn key_path(&self) -> PathBuf { self.p("pecete.key") }
     fn pub_path(&self) -> PathBuf { self.p("pecete.pub") }
-    fn lock_keys(&self) { let mut m = self.mem.lock().unwrap(); m.pem = None; m.android = None; }
-    fn mem_pem(&self) -> Option<String> { let mut m = self.mem.lock().unwrap(); if m.pem.is_some() && m.at.elapsed() > Duration::from_secs(600) { m.pem = None; m.android = None; } if m.pem.is_some() { m.at = Instant::now(); } m.pem.clone() }
+    fn reap(&self) {
+        { let mut v = self.vault.lock().unwrap_or_else(|e| e.into_inner()); v.expire(); }
+        let mut m = self.mem.lock().unwrap_or_else(|e| e.into_inner()); if (m.pem.is_some() || m.android.is_some()) && m.at.elapsed() > Duration::from_secs(600) { m.pem = None; m.android = None; }
+    }
+    fn lock_keys(&self) { let mut m = self.mem.lock().unwrap_or_else(|e| e.into_inner()); m.pem = None; m.android = None; }
+    fn mem_pem(&self) -> Option<String> { let mut m = self.mem.lock().unwrap_or_else(|e| e.into_inner()); if m.pem.is_some() && m.at.elapsed() > Duration::from_secs(600) { m.pem = None; m.android = None; } if m.pem.is_some() { m.at = Instant::now(); } m.pem.clone() }
     /// Cheia principală: din memorie (deblocată), din fișier (nesecurizat) sau eroare clară dacă e protejată.
     fn master_pem(&self) -> R<String> {
         if let Some(p) = self.mem_pem() { return Ok(p); }
@@ -121,7 +125,7 @@ impl App {
         err("Generează mai întâi cheia.")
     }
     fn android_meta(&self) -> R<Value> {
-        { let mut m = self.mem.lock().unwrap(); if m.pem.is_some() { if let Some(a) = m.android.clone() { m.at = Instant::now(); return Ok(a); } } }
+        { let mut m = self.mem.lock().unwrap_or_else(|e| e.into_inner()); if m.pem.is_some() { if let Some(a) = m.android.clone() { m.at = Instant::now(); return Ok(a); } } }
         if self.p("android.json").exists() { return Ok(serde_json::from_str(&std::fs::read_to_string(self.p("android.json"))?)?); }
         if self.p("android.json.enc").exists() { return err("Cheia Android este protejată cu parolă. Deblochează-o la pasul 10 (Siguranță)."); }
         err("Nu există cheie Android.")
@@ -173,7 +177,7 @@ impl App {
     fn workflow_content(&self, tpl: &str, s: &Value, notes: &mut Vec<String>) -> String {
         let mut c = tpl.to_string();
         if s["pin"] == true {
-            let mut cache = self.pin_cache.lock().unwrap();
+            let mut cache = self.pin_cache.lock().unwrap_or_else(|e| e.into_inner());
             let (nc, pinned, failed) = pins::pin_workflow(&c, &mut |a| { let r = gh(a, None); (r.code, r.out) }, &mut cache);
             c = nc;
             if !failed.is_empty() { notes.push(format!("Nu am putut fixa pe SHA: {} (rămân pe etichetă)", failed.join(", "))); } else if !pinned.is_empty() { notes.push(format!("{} acțiuni fixate pe SHA", pinned.len())); }
@@ -235,7 +239,7 @@ impl App {
         let mut pub_for_installer: Option<String> = None;
         let res = (|| -> R<()> {
             if st["perAppKeys"] == true {
-                let m = load_priv(&master)?; let mut reg = self.reg.lock().unwrap(); let (k, pubp) = reg.ensure(&m, repo)?;
+                let m = load_priv(&master)?; let mut reg = self.reg.lock().unwrap_or_else(|e| e.into_inner()); let (k, pubp) = reg.ensure(&m, repo)?;
                 let epoch = reg.get(repo).and_then(|e| e["epoch"].as_u64()).unwrap_or(1);
                 dk = Some((priv_pem(&k)?, pubp.clone(), key_id(&k.verifying_key())?, epoch)); pub_for_installer = Some(pubp);
             }
@@ -434,11 +438,29 @@ impl App {
 fn read_json(req: &Req) -> Result<Value, String> {
     if req.body.is_empty() { return Ok(json!({})); }
     if req.body.len() > 1_000_000 && req.path != "/api/restore" { return Err("Cerere prea mare".into()); }
-    let v: Value = serde_json::from_slice(&req.body).unwrap_or(json!({}));
+    let v: Value = serde_json::from_slice(&req.body).map_err(|_| "Corp JSON invalid".to_string())?;
     if !check_body(&v, 0) { return Err("Nume de depozit invalid".into()); } Ok(v)
 }
-fn throttle(g: &Mutex<(u32, i64)>) -> Option<String> { let l = g.lock().unwrap(); if now_ms() < l.1 { Some(format!("Prea multe încercări. Așteaptă {} s.", (l.1 - now_ms() + 999) / 1000)) } else { None } }
-fn guard_fail(g: &Mutex<(u32, i64)>) { let mut l = g.lock().unwrap(); l.0 += 1; if l.0 >= 5 { l.1 = now_ms() + (30i64 * (1i64 << (l.0 - 5).min(20))).min(3600) * 1000; } }
+/// Rezervă atomic o încercare (sub mutex) ÎNAINTE de scrypt: încercările paralele nu pot ocoli blocarea. Succesul o restituie (`guard_ok`).
+fn throttle(g: &Mutex<(u32, i64)>) -> Option<String> { let mut l = g.lock().unwrap_or_else(|e| e.into_inner()); if now_ms() < l.1 { return Some(format!("Prea multe încercări. Așteaptă {} s.", (l.1 - now_ms() + 999) / 1000)); }
+    l.0 += 1; if l.0 >= 5 { l.1 = now_ms() + (30i64 * (1i64 << (l.0 - 5).min(20))).min(3600) * 1000; } None }
+fn guard_ok(g: &Mutex<(u32, i64)>) { let mut l = g.lock().unwrap_or_else(|e| e.into_inner()); *l = (0, 0); }
+fn guard_fail(_g: &Mutex<(u32, i64)>) {} // încercarea a fost deja numărată la rezervare
+
+impl App {
+    /// Verifică Host, cookie și jeton ÎNAINTE de a citi corpul; plafonul corpului: 1 MB (61 MB doar pentru restaurare, după autentificare).
+    fn gate(&self, req: &Req) -> Result<usize, (u16, String)> {
+        if req.method != "GET" && req.method != "POST" { return Err((405, "metodă nepermisă".into())); }
+        let host = req.h("host");
+        if !is(&rx(r"^(127\.0\.0\.1|localhost):\d+$"), host) && !self.fwd_host.as_ref().map(|r| is(r, host)).unwrap_or(false) { return Err((403, "host".into())); }
+        if req.path.starts_with("/api/") {
+            let cookie_ok = req.cookie("pecete").map(|c| safe_eq(c.as_bytes(), self.session.as_bytes())).unwrap_or(false);
+            if !safe_eq(req.h("x-pecete").as_bytes(), self.token.as_bytes()) || !cookie_ok { return Err((403, "jeton invalid".into())); }
+            return Ok(if req.path == "/api/restore" { 61_000_000 } else { 1_000_000 });
+        }
+        Ok(4096)
+    }
+}
 
 fn handle(app: &Arc<App>, req: &Req, o: &mut Out) {
     let host = req.h("host");
@@ -446,7 +468,7 @@ fn handle(app: &Arc<App>, req: &Req, o: &mut Out) {
     let cookie_ok = req.cookie("pecete").map(|c| safe_eq(c.as_bytes(), app.session.as_bytes())).unwrap_or(false);
     if req.method == "GET" && req.path == "/" {
         if let Some(k) = req.query.get("k").filter(|k| !k.is_empty()) {
-            let mut used = app.launch_used.lock().unwrap();
+            let mut used = app.launch_used.lock().unwrap_or_else(|e| e.into_inner());
             if !*used && safe_eq(k.as_bytes(), app.launch.as_bytes()) { *used = true;
                 o.raw(302, &[("location", "/".into()), ("set-cookie", format!("pecete={}; HttpOnly; SameSite=Strict; Path=/", app.session)), ("cache-control", "no-store".into())], b""); return; }
             o.text(403, "Cheia de lansare a fost deja folosită. Repornește PECETE pentru o sesiune nouă."); return;
@@ -500,13 +522,13 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
             app.jr("setări", s.clone()); o.json(200, &json!({"settings": s, "notify": app.notify_cfg()}));
         }
         ("/api/notify/test", true) => o.json(200, &ops::notify_desktop(&app.notify_cfg(), "PECETE", "Notificare de probă: dacă o vezi, alertele funcționează.")),
-        ("/api/keys", false) => { let mut reg = app.reg.lock().unwrap(); *reg = Registry::open(&h.join("registry.json"));
+        ("/api/keys", false) => { let mut reg = app.reg.lock().unwrap_or_else(|e| e.into_inner()); *reg = Registry::open(&h.join("registry.json"));
             let repos: Vec<Value> = reg.d["repos"].as_object().unwrap().iter().map(|(r, v)| json!({"repo": r, "keyId": v["keyId"], "epoch": v["epoch"], "createdAt": v["createdAt"], "revoked": v["revoked"].as_array().map(|a| a.len()).unwrap_or(0)})).collect();
             o.json(200, &json!({"repos": repos, "revoked": reg.revoked_list()})); }
         ("/api/keys/rotate", true) => {
             let repo = b["repo"].as_str().unwrap_or("").to_string(); let reason: String = b["reason"].as_str().unwrap_or("rotație").chars().take(120).collect();
             let master = load_priv(&app.master_pem()?)?;
-            let kid = { let mut reg = app.reg.lock().unwrap(); *reg = Registry::open(&h.join("registry.json")); let (k, _) = reg.rotate(&master, &repo, &reason)?; key_id(&k.verifying_key())? };
+            let kid = { let mut reg = app.reg.lock().unwrap_or_else(|e| e.into_inner()); *reg = Registry::open(&h.join("registry.json")); let (k, _) = reg.rotate(&master, &repo, &reason)?; key_id(&k.verifying_key())? };
             app.jr("rotație cheie", json!({"repo": repo, "keyId": kid}));
             stream!(|emit: &mut dyn FnMut(Value)| { let ok = app.install(&repo, false, false, true, emit); emit(json!({"step": "final", "ok": ok})); });
         }
@@ -520,6 +542,7 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
             let out = json!({"at": iso_ms(now_ms()), "count": fps.len(), "pairs": pairs, "per": r["per"], "native": native}); app.wr("similarity.json", &out); o.json(200, &out);
         }
         ("/api/journal", false) => { let n = req.q("n").parse::<usize>().unwrap_or(200).clamp(1, 1000); o.json(200, &json!({"entries": app.journal.tail(n)})); }
+        ("/api/journal/verify", false) => o.json(200, &app.journal.verify()),
         ("/api/journal/export", false) => o.raw(200, &[("content-type", "text/plain; charset=utf-8".into()), ("content-disposition", "attachment; filename=\"pecete-jurnal.txt\"".into())], app.journal.raw().as_bytes()),
         ("/api/backup", true) => {
             let (text, n) = ops::make_backup(h, b["pass"].as_str().unwrap_or(""))?; ops::mark_backup(h, now_ms()); app.jr("copie de rezervă", json!({"fisiere": n}));
@@ -529,7 +552,7 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
             if let Some(m) = throttle(&app.key_guard) { o.json(429, &json!({"error": m})); return Ok(()); }
             let data = match &b["data"] { Value::String(s) => s.clone(), v => v.to_string() };
             match ops::restore_backup(h, &data, b["pass"].as_str().unwrap_or(""), b["apply"] == true, b["overwrite"] == true) {
-                Ok(r) => { app.key_guard.lock().unwrap().0 = 0; if b["apply"] == true { app.jr("restaurare", json!({"fisiere": r["plan"].as_array().map(|a| a.len()).unwrap_or(0)})); } o.json(200, &r); }
+                Ok(r) => { guard_ok(&app.key_guard); if b["apply"] == true { app.jr("restaurare", json!({"fisiere": r["plan"].as_array().map(|a| a.len()).unwrap_or(0)})); } o.json(200, &r); }
                 Err(e) => { guard_fail(&app.key_guard); o.json(400, &json!({"error": if is(&rx(r"(?i)parol|autentific|decript"), &e.0) { "Parolă greșită sau fișier alterat.".to_string() } else { e.0 }})); } }
         }
         ("/api/state/files", false) => o.json(200, &json!({"home": h.to_string_lossy(), "files": ops::list_state(h)})),
@@ -545,7 +568,7 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
             match r { Ok(_) => o.json(200, &json!({"items": m.status(&today, 30)})), Err(e) => o.json(400, &json!({"error": e.0})) }
         }
         ("/api/dash", false) => {
-            let mut ro = app.ro.lock().unwrap(); ro.reload(); let items = ro.s["items"].as_object().cloned().unwrap_or_default();
+            let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload(); let items = ro.s["items"].as_object().cloned().unwrap_or_default();
             let mut best: Vec<Value> = vec![];
             for i in items.values() { if let Some(sc) = i["score"].as_f64() { let repo = i["repo"].as_str().unwrap_or(""); match best.iter_mut().find(|x| x["repo"] == repo) { Some(x) => { if x["score"].as_f64().unwrap_or(-1.0) < sc { x["score"] = json!(sc); } } None => best.push(json!({"repo": repo, "score": sc})) } } }
             let apps: Vec<Value> = best.iter().map(|x| { let repo = x["repo"].as_str().unwrap_or(""); let q = app.rd(&format!("quality/{}.json", repo.split('/').nth(1).unwrap_or("")), Value::Null);
@@ -575,7 +598,7 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
                     if let Some(r) = app.eval_guide(repo, st["id"].as_str().unwrap_or(""), &facts) { o.emit(&json!({"repo": repo, "store": st["id"], "name": st["name"], "done": r["done"], "total": r["total"], "next": r["next"]})); } }
             }
         }
-        ("/api/rollout", false) => { let mut ro = app.ro.lock().unwrap(); o.json(200, &app.rollout_state(&mut ro)); }
+        ("/api/rollout", false) => { let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); o.json(200, &app.rollout_state(&mut ro)); }
         ("/api/rollout/plan", true) => {
             let mut apps: Vec<Value> = b["apps"].as_array().cloned().unwrap_or_default().into_iter().take(500).filter(|a| is(&rx(r"^[\w.-]+/[\w.-]+$"), a["repo"].as_str().unwrap_or(""))).collect();
             if apps.is_empty() { o.json(400, &json!({"error": "Alege aplicațiile la pasul 3."})); return Ok(()); }
@@ -583,7 +606,7 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
             for a in apps.iter_mut() { let n = a["repo"].as_str().unwrap_or("").split('/').nth(1).unwrap_or("").to_string(); let au = app.rd(&format!("audits/{n}.json"), Value::Null); if !au.is_null() { a["audit"] = au; } }
             app.with_similarity(&mut apps);
             let plan = rollout::build_plan(&apps, &start, &b["settings"]);
-            let mut ro = app.ro.lock().unwrap(); ro.reload();
+            let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload();
             for (key, f) in [("kinds", false), ("groups", true)] { if !ro.s[key].is_object() { ro.s[key] = json!({}); } for a in &apps { let repo = a["repo"].as_str().unwrap_or("").to_string(); let v = if f { a["group"].as_str().filter(|g| !g.is_empty()).unwrap_or(a["kind"].as_str().unwrap_or("")).to_string() } else { a["kind"].as_str().unwrap_or("").to_string() }; ro.s[key][&repo] = json!(v); } }
             ro.set_plan(&plan)?; o.json(200, &app.rollout_state(&mut ro));
         }
@@ -596,27 +619,27 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
             o.json(200, &Value::Object(out));
         }
         ("/api/rollout/tick", true) => {
-            let mut ro = app.ro.lock().unwrap(); let auto = app.auto_stores(); let now = now_ms();
+            let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); let auto = app.auto_stores(); let now = now_ms();
             if b["execute"] == true { let wf_of = |st: &str| -> Vec<String> { app.store(st).map(|s| s["templates"].as_array().unwrap().iter().filter_map(|t| t.as_str().map(tpl_file)).collect()).unwrap_or_default() };
                 rollout::reconcile(&mut ro, &mut |repo, wf| gh_json(&sv(&["run", "list", "-R", repo, "--workflow", wf, "--limit", "5", "--json", "status,conclusion,createdAt"])).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default(), &wf_of, now); }
             let r = rollout::execute_tick(&mut ro, &auto, &mut |repo, tpl| { let x = gh(&sv(&["workflow", "run", &tpl_file(tpl), "-R", repo]), None); (x.code == 0, first_line(&x)) }, b["execute"] == true, now);
             let mut s = app.rollout_state(&mut ro); s["tick"] = r; o.json(200, &s);
         }
         ("/api/rollout/mark", true) => {
-            let mut ro = app.ro.lock().unwrap(); ro.reload(); let (repo, store) = (b["repo"].as_str().unwrap_or(""), b["store"].as_str().unwrap_or(""));
+            let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload(); let (repo, store) = (b["repo"].as_str().unwrap_or(""), b["store"].as_str().unwrap_or(""));
             let r = if b["outcome"] == "submitted" { ro.mark_submitted(repo, store, now_ms()) } else { ro.record(repo, store, b["outcome"].as_str().unwrap_or(""), b["note"].as_str().unwrap_or(""), now_ms()) };
             match r { Ok(_) => o.json(200, &app.rollout_state(&mut ro)), Err(e) => o.json(400, &json!({"error": e.0})) }
         }
-        ("/api/rollout/ack", true) => { if !is(&rx(r"^[\w-]+$"), b["store"].as_str().unwrap_or("")) { o.json(400, &json!({"error": "Magazin invalid"})); return Ok(()); } let mut ro = app.ro.lock().unwrap(); ro.reload(); ro.ack(b["store"].as_str().unwrap_or(""))?; o.json(200, &app.rollout_state(&mut ro)); }
-        ("/api/rollout/halt", true) => { let mut ro = app.ro.lock().unwrap(); ro.reload(); ro.halt(b["on"] == true, b["reason"].as_str().unwrap_or(""), now_ms())?; o.json(200, &app.rollout_state(&mut ro)); }
+        ("/api/rollout/ack", true) => { if !is(&rx(r"^[\w-]+$"), b["store"].as_str().unwrap_or("")) { o.json(400, &json!({"error": "Magazin invalid"})); return Ok(()); } let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload(); ro.ack(b["store"].as_str().unwrap_or(""))?; o.json(200, &app.rollout_state(&mut ro)); }
+        ("/api/rollout/halt", true) => { let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload(); ro.halt(b["on"] == true, b["reason"].as_str().unwrap_or(""), now_ms())?; o.json(200, &app.rollout_state(&mut ro)); }
         ("/api/rollout/reconcile", true) => {
-            let mut ro = app.ro.lock().unwrap();
+            let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner());
             let wf_of = |st: &str| -> Vec<String> { app.store(st).map(|s| s["templates"].as_array().unwrap().iter().filter_map(|t| t.as_str().map(tpl_file)).collect()).unwrap_or_default() };
             let r = rollout::reconcile(&mut ro, &mut |repo, wf| gh_json(&sv(&["run", "list", "-R", repo, "--workflow", wf, "--limit", "5", "--json", "status,conclusion,createdAt"])).ok().and_then(|v| v.as_array().cloned()).unwrap_or_default(), &wf_of, now_ms());
             app.jr("verificare workflow-uri", r.clone()); let mut s = app.rollout_state(&mut ro); if let (Some(so), Some(ro_)) = (s.as_object_mut(), r.as_object()) { for (k, v) in ro_ { so.insert(k.clone(), v.clone()); } } o.json(200, &s);
         }
         ("/api/rollout/retry", true) => {
-            let mut ro = app.ro.lock().unwrap(); ro.reload(); let mut tries = app.rd("retries.json", json!({})); let mut n = 0;
+            let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload(); let mut tries = app.rd("retries.json", json!({})); let mut n = 0;
             let items: Vec<Value> = ro.s["items"].as_object().unwrap().values().filter(|i| i["status"] == "failed").cloned().collect();
             o.stream();
             for it in items {
@@ -652,7 +675,7 @@ fn route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<()> {
 }
 
 fn vault_route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out, op: &str) {
-    let mut v = app.vault.lock().unwrap();
+    let mut v = app.vault.lock().unwrap_or_else(|e| e.into_inner());
     if op == "status" { let (e, u) = (v.exists(), v.unlocked()); o.json(200, &json!({"exists": e, "unlocked": u})); return; }
     if !req.post() { o.json(405, &json!({"error": "Metodă nepermisă"})); return; }
     let s = |k: &str| b[k].as_str().unwrap_or("").to_string();
@@ -660,7 +683,7 @@ fn vault_route(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out, op: &str) {
         "init" => { v.init(&s("pass"))?; json!({"ok": true}) }
         "unlock" => {
             if let Some(m) = throttle(&app.vault_guard) { o.json(429, &json!({"error": m})); return Err(Eroare("__sent".into())); }
-            match v.unlock(&s("pass")) { Ok(_) => { app.vault_guard.lock().unwrap().0 = 0; json!({"ok": true}) } Err(e) => { guard_fail(&app.vault_guard); return Err(e); } } }
+            match v.unlock(&s("pass")) { Ok(_) => { guard_ok(&app.vault_guard); json!({"ok": true}) } Err(e) => { guard_fail(&app.vault_guard); return Err(e); } } }
         "lock" => { v.lock(); json!({"ok": true}) }
         "list" => json!({"entries": v.list()?}),
         "secret" => json!({"value": v.get(&s("id"), &s("field"))?}),
@@ -691,8 +714,8 @@ fn key_route(app: &Arc<App>, b: &Value, o: &mut Out, op: &str) -> R<()> {
         if !enc_k.exists() { o.json(400, &json!({"error": "Cheia nu este protejată."})); return Ok(()); }
         let res = (|| -> R<(String, Option<Value>)> { let pem = String::from_utf8_lossy(&seal::unseal(&std::fs::read_to_string(&enc_k)?, pass)?).to_string();
             let android = if enc_a.exists() { Some(serde_json::from_slice::<Value>(&seal::unseal(&std::fs::read_to_string(&enc_a)?, pass)?)?) } else { None }; Ok((pem, android)) })();
-        let (pem, android) = match res { Ok(x) => { app.key_guard.lock().unwrap().0 = 0; x } Err(_) => { guard_fail(&app.key_guard); o.json(400, &json!({"error": "Parolă greșită sau fișier alterat."})); return Ok(()); } };
-        if op == "unlock" { { let mut m = app.mem.lock().unwrap(); m.pem = Some(pem); m.android = android; m.at = Instant::now(); } app.jr("cheie deblocată", json!({})); o.json(200, &app.key_state()); return Ok(()); }
+        let (pem, android) = match res { Ok(x) => { guard_ok(&app.key_guard); x } Err(_) => { guard_fail(&app.key_guard); o.json(400, &json!({"error": "Parolă greșită sau fișier alterat."})); return Ok(()); } };
+        if op == "unlock" { { let mut m = app.mem.lock().unwrap_or_else(|e| e.into_inner()); m.pem = Some(pem); m.android = android; m.at = Instant::now(); } app.jr("cheie deblocată", json!({})); o.json(200, &app.key_state()); return Ok(()); }
         write_atomic(&plain_k, pem.as_bytes(), true)?; if let Some(a) = android { write_atomic(&plain_a, a.to_string().as_bytes(), true)?; let _ = std::fs::remove_file(&enc_a); }
         std::fs::remove_file(&enc_k)?; app.lock_keys(); app.jr("protecție scoasă", json!({})); o.json(200, &app.key_state()); return Ok(());
     }
@@ -739,13 +762,22 @@ pub fn start(port: u16, open: bool) -> R<()> {
             let _ = std::fs::write(a.p("health-last.txt"), &sig);
             std::thread::sleep(Duration::from_millis(every)); } });
     }
+    { // paznic: golește din RAM seiful și cheile după inactivitate, fără să aștepte o cerere
+        let a = app.clone();
+        std::thread::spawn(move || loop { std::thread::sleep(Duration::from_secs(5)); a.reap(); });
+    }
+    let active = Arc::new(std::sync::atomic::AtomicUsize::new(0));
     for conn in listener.incoming() {
         let Ok(mut s) = conn else { continue }; let a = app.clone();
+        if active.load(std::sync::atomic::Ordering::SeqCst) >= 64 { let mut o = Out::new(s); o.text(503, "ocupat"); continue; }
+        active.fetch_add(1, std::sync::atomic::Ordering::SeqCst); let act = active.clone();
         std::thread::spawn(move || {
-            let cl = match s.try_clone() { Ok(c) => c, Err(_) => return };
-            match read_request(&mut s, 61_000_000) {
-                Ok(req) => { let mut out = Out::new(cl); handle(&a, &req, &mut out); }
-                Err(m) => { let mut out = Out::new(cl.try_clone().unwrap_or(cl.try_clone().unwrap())); out.json(400, &json!({"error": m})); let _ = cl.shutdown(std::net::Shutdown::Both); } }
+            let cl = match s.try_clone() { Ok(c) => c, Err(_) => { act.fetch_sub(1, std::sync::atomic::Ordering::SeqCst); return; } };
+            let gate = |r: &Req| a.gate(r);
+            match read_request(&mut s, &gate) {
+                Ok(req) => { let mut out = Out::new(cl); let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| handle(&a, &req, &mut out))); if r.is_err() { out.json(500, &json!({"error": "eroare internă"})); } }
+                Err((c, m)) => { let mut out = Out::new(cl); if c == 403 { out.text(403, &m); } else { out.json(c, &json!({"error": m})); } } }
+            act.fetch_sub(1, std::sync::atomic::Ordering::SeqCst);
         });
     }
     Ok(())
@@ -786,7 +818,7 @@ impl App {
             if s.code == 0 { let re = rx(r"^([0-9a-f]{64})\s+\*?(.+)$"); for l in s.out.lines() { if let Ok(Some(c)) = re.captures(l.trim()) { app["sums"][&c[2]] = json!(c[1].to_string()); } } } }
         let meta = gh(&sv(&["repo", "view", repo, "--json", "description,licenseInfo,homepageUrl"]), None);
         if let Ok(j) = serde_json::from_str::<Value>(&meta.out) { app["desc"] = json!(j["description"].as_str().unwrap_or("")); app["license"] = json!(j["licenseInfo"]["spdxId"].as_str().unwrap_or("")); app["homepage"] = json!(j["homepageUrl"].as_str().unwrap_or("")); }
-        let reg = self.reg.lock().unwrap(); if let Some(k) = reg.get(repo).and_then(|v| v["keyId"].as_str()) { app["keyId"] = json!(k); } app
+        let reg = self.reg.lock().unwrap_or_else(|e| e.into_inner()); if let Some(k) = reg.get(repo).and_then(|v| v["keyId"].as_str()) { app["keyId"] = json!(k); } app
     }
     fn audit_of(&self, name: &str) -> Option<Value> { let a = self.rd(&format!("audits/{name}.json"), Value::Null); if a.is_null() { None } else { Some(a) } }
 }
@@ -795,6 +827,7 @@ fn route_extra(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<bool> {
     let (p, post) = (req.path.as_str(), req.post()); let h = &app.home;
     match (p, post) {
         /* ===== calitate ===== */
+        ("/api/drill", true) => { let n = b["n"].as_u64().unwrap_or(5).min(20) as usize; o.json(200, &crate::drill::run(&repos_of(b, "repos", 20), n)); }
         ("/api/quality/scan", true) => {
             o.stream();
             for repo in repos_of(b, "repos", 40) {
@@ -870,16 +903,23 @@ fn route_extra(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<bool> {
             for (f, t) in kit["files"].as_object().unwrap() { std::fs::write(d.join(f), sv_(t))?; }
             o.json(200, &json!({"dir": d.to_string_lossy(), "files": kit["files"], "warnings": kit["warnings"]}));
         }
+        ("/api/rehearsal", true) => {
+            if bad_repo(&b["repo"]) { o.json(400, &json!({"error": "Depozit invalid"})); return Ok(true); }
+            let name = sv_(&b["repo"]).split('/').nth(1).unwrap_or("").to_string();
+            let Some(a) = app.audit_of(&name).filter(|a| !a["facts"].is_null()) else { o.json(400, &json!({"error": "Rulează mai întâi auditul (pasul 4) pentru această aplicație."})); return Ok(true) };
+            let store: String = if sv_(&b["store"]).is_empty() { "generic".into() } else { sv_(&b["store"]).to_string() };
+            o.json(200, &crate::rehearsal::rehearse(&a, &store));
+        }
         ("/api/site", true) => {
             let repos = repos_of(b, "repos", 300); o.stream(); let mut apps: Vec<Value> = vec![];
-            let kid = app.key_state()["id"].clone(); { let mut r = app.reg.lock().unwrap(); *r = Registry::open(&h.join("registry.json")); }
+            let kid = app.key_state()["id"].clone(); { let mut r = app.reg.lock().unwrap_or_else(|e| e.into_inner()); *r = Registry::open(&h.join("registry.json")); }
             for repo in repos {
                 let r = gh(&sv(&["release", "view", "-R", &repo, "--json", "tagName,assets"]), None); let rel: Option<Value> = serde_json::from_str(&r.out).ok();
-                let key = app.reg.lock().unwrap().get(&repo).and_then(|v| v["keyId"].as_str().map(String::from)).map(Value::from).unwrap_or(kid.clone());
+                let key = app.reg.lock().unwrap_or_else(|e| e.into_inner()).get(&repo).and_then(|v| v["keyId"].as_str().map(String::from)).map(Value::from).unwrap_or(kid.clone());
                 apps.push(json!({"repo": repo, "tag": rel.as_ref().map(|x| x["tagName"].clone()).unwrap_or(json!("")), "keyId": key, "assets": rel.as_ref().and_then(|x| x["assets"].as_array()).map(|a| a.iter().map(|x| json!({"name": x["name"], "url": x["url"], "size": x["size"]})).collect::<Vec<_>>()).unwrap_or_default()}));
                 o.emit(&json!({"repo": repo, "step": "versiune", "ok": rel.is_some(), "msg": rel.as_ref().map(|x| sv_(&x["tagName"])).unwrap_or_else(|| "fără versiune publicată".into())}));
             }
-            let revoked = app.reg.lock().unwrap().revoked_list(); let dir = h.join("site"); std::fs::create_dir_all(&dir)?;
+            let revoked = app.reg.lock().unwrap_or_else(|e| e.into_inner()).revoked_list(); let dir = h.join("site"); std::fs::create_dir_all(&dir)?;
             let title: String = if sv_(&b["title"]).is_empty() { "Descărcări verificate".into() } else { sv_(&b["title"]).chars().take(80).collect() };
             std::fs::write(dir.join("index.html"), quality::build_site(&apps, &title, &revoked))?; std::fs::write(dir.join("revoked.json"), serde_json::to_string_pretty(&json!(revoked)).unwrap())?;
             o.emit(&json!({"step": "final", "ok": true, "dir": dir.to_string_lossy(), "count": apps.len()}));
@@ -940,7 +980,7 @@ fn route_extra(app: &Arc<App>, req: &Req, b: &Value, o: &mut Out) -> R<bool> {
                         } else { o.emit(&json!({"repo": repo, "step": "workflow", "ok": false, "msg": format!("Citirea cu credențiale: {}{}", sv_(&run["status"]), if sv_(&run["conclusion"]).is_empty() { String::new() } else { format!("/{}", sv_(&run["conclusion"])) })})); }
                     }
                 }
-                let ch = { let mut ro = app.ro.lock().unwrap(); ro.reload(); status::apply_to_rollout(&mut ro, &repo, &results, now_ms()) }; changed += ch.len();
+                let ch = { let mut ro = app.ro.lock().unwrap_or_else(|e| e.into_inner()); ro.reload(); status::apply_to_rollout(&mut ro, &repo, &results, now_ms()) }; changed += ch.len();
                 o.emit(&json!({"repo": repo, "step": "stare", "ok": true, "source": source, "results": results, "changed": ch}));
             }
             if changed > 0 { app.jr("stare citită din magazine", json!({"schimbari": changed})); } o.emit(&json!({"step": "final", "ok": true, "changed": changed}));

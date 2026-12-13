@@ -56,15 +56,18 @@ pub fn secure(p: &Path) {
     }
 }
 
-/// Scriere atomică: fișier temporar în același dosar, apoi redenumire.
+/// Scriere atomică: fișier temporar cu nume aleatoriu în același dosar (creat direct cu drepturi 0600 pentru secrete),
+/// `sync_all`, apoi redenumire. Pentru secrete, eșecul restrângerii drepturilor este eroare.
 pub fn write_atomic(p: &Path, data: &[u8], secret: bool) -> R<()> {
+    use std::io::Write;
     if let Some(d) = p.parent() { std::fs::create_dir_all(d)?; }
-    let mut t = p.as_os_str().to_owned(); t.push(".tmp");
+    let mut t = p.as_os_str().to_owned(); t.push(format!(".{}.tmp", rand_hex::<6>()));
     let t = PathBuf::from(t);
-    std::fs::write(&t, data)?;
-    if secret { secure(&t); }
-    std::fs::rename(&t, p)?;
-    Ok(())
+    let mut o = std::fs::OpenOptions::new(); o.write(true).create_new(true);
+    #[cfg(unix)] { use std::os::unix::fs::OpenOptionsExt; if secret { o.mode(0o600); } }
+    let res = (|| -> R<()> { let mut f = o.open(&t)?; f.write_all(data)?; f.sync_all()?; drop(f); if secret { secure(&t); } std::fs::rename(&t, p)?; Ok(()) })();
+    if res.is_err() { let _ = std::fs::remove_file(&t); }
+    res
 }
 
 pub fn home() -> PathBuf {

@@ -6,7 +6,7 @@ use aes_gcm::aead::{Aead, KeyInit};
 use aes_gcm::Aes256Gcm;
 use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use ed25519_dalek::pkcs8::{DecodePrivateKey, DecodePublicKey, EncodePrivateKey, EncodePublicKey, spki::der::pem::LineEnding};
-use ed25519_dalek::{Signature, Signer, SigningKey, Verifier, VerifyingKey};
+use ed25519_dalek::{Signature, Signer, SigningKey, VerifyingKey};
 use sha2::{Digest, Sha256};
 
 pub fn sha256_hex(b: &[u8]) -> String { hex(&Sha256::digest(b)) }
@@ -37,7 +37,7 @@ pub fn sign(k: &SigningKey, msg: &[u8]) -> String { b64(&k.sign(msg).to_bytes())
 pub fn verify(v: &VerifyingKey, msg: &[u8], sig_b64: &str) -> bool {
     let Ok(raw) = unb64(sig_b64) else { return false };
     let Ok(arr) = <[u8; 64]>::try_from(raw.as_slice()) else { return false };
-    v.verify(msg, &Signature::from_bytes(&arr)).is_ok()
+    v.verify_strict(msg, &Signature::from_bytes(&arr)).is_ok()
 }
 
 /// Cheie derivată pe depozit, din cheia principală (HKDF-SHA256, sare „pecete-v1”).

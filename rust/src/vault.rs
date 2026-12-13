@@ -47,7 +47,7 @@ impl Vault {
     pub fn with_idle(mut self, d: Duration) -> Vault { self.idle = d; self }
     pub fn exists(&self) -> bool { self.path.exists() }
     pub fn unlocked(&mut self) -> bool { self.expire(); self.key.is_some() }
-    fn expire(&mut self) { if self.key.is_some() && self.last.elapsed() > self.idle { self.lock(); } }
+    pub fn expire(&mut self) { if self.key.is_some() && self.last.elapsed() > self.idle { self.lock(); } }
     pub fn lock(&mut self) { self.key = None; self.data = json!({"entries": []}); }
     fn need(&mut self) -> R<()> { self.expire(); if self.key.is_none() { return err("Seiful este blocat."); } self.last = Instant::now(); Ok(()) }
     pub fn init(&mut self, pass: &str) -> R<()> {
@@ -65,9 +65,12 @@ impl Vault {
     }
     fn save(&self) -> R<()> {
         let key = self.key.ok_or_else(|| Eroare("Seiful este blocat.".into()))?;
+        self.save_with(&key, &self.salt)
+    }
+    fn save_with(&self, key: &[u8; 32], salt: &[u8]) -> R<()> {
         let iv = rand_bytes::<12>();
-        let (ct, tag) = aes_seal(&key, &iv, serde_json::to_string(&self.data)?.as_bytes())?;
-        let out = json!({"v":1,"kdf":"scrypt","N":1u32<<17,"salt":b64(&self.salt),"iv":b64(&iv),"tag":b64(&tag),"ct":b64(&ct)});
+        let (ct, tag) = aes_seal(key, &iv, serde_json::to_string(&self.data)?.as_bytes())?;
+        let out = json!({"v":1,"kdf":"scrypt","N":1u32<<17,"salt":b64(salt),"iv":b64(&iv),"tag":b64(&tag),"ct":b64(&ct)});
         write_atomic(&self.path, serde_json::to_string(&out)?.as_bytes(), true)
     }
     fn entries(&self) -> &Vec<Value> { self.data["entries"].as_array().unwrap() }
@@ -122,6 +125,7 @@ impl Vault {
         self.need()?;
         if new_pass.chars().count() < 12 { return err("Parola nouă trebuie să aibă cel puțin 12 caractere."); }
         let mut probe = Vault::new(self.path.clone()); probe.unlock(old_pass).map_err(|_| Eroare("Parola veche este greșită.".into()))?;
-        self.salt = rand_bytes::<16>().to_vec(); self.key = Some(derive(new_pass, &self.salt)?); self.save()
+        let salt = rand_bytes::<16>().to_vec(); let key = derive(new_pass, &salt)?;
+        self.save_with(&key, &salt)?; self.salt = salt; self.key = Some(key); Ok(())
     }
 }
