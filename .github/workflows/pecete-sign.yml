@@ -27,9 +27,8 @@ permissions:
 jobs:
   sign:
     runs-on: ubuntu-latest   # folosește ubuntu-26.04 când eticheta e disponibilă la tine
-    env:
-      PECETE_KEY: ${{ secrets.PECETE_KEY }}
-      ANDROID_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+    # Cheile NU stau în mediul întregului job: fiecare secret e dat doar pasului care semnează cu el,
+    # ca acțiunile terțe (și restul pașilor) să nu le vadă.
     steps:
       - uses: actions/checkout@v5
         with: { path: kit-src }
@@ -43,12 +42,12 @@ jobs:
 
       # 1) Android: semnează APK-urile cu keystore-ul tău propriu (gratuit, valid pentru sideload/F-Droid/GitHub)
       - name: Semnează APK
-        if: ${{ env.ANDROID_KEYSTORE_B64 != '' }}
         env:
-          KS_B64: ${{ env.ANDROID_KEYSTORE_B64 }}
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
           KS_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KS_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
         run: |
+          if [ -z "$KS_B64" ]; then echo "Fără keystore Android: pas omis."; exit 0; fi
           shopt -s nullglob
           apks=(dist/*.apk)
           [ ${#apks[@]} -eq 0 ] && { echo "niciun APK"; exit 0; }
@@ -64,7 +63,7 @@ jobs:
           rm -f "$RUNNER_TEMP/release.jks"
 
       # 2) Sigstore cosign (fără chei): semnătură legată de identitatea acestui workflow
-      - uses: sigstore/cosign-installer@v3
+      - uses: sigstore/cosign-installer@398d4b0eeef1380460a10c8013a76f728fb906ac # v3.9.1
       - name: cosign sign-blob
         run: |
           shopt -s nullglob
@@ -75,8 +74,10 @@ jobs:
 
       # 3) Semnătura proprie Ed25519 pe SHA256SUMS (verificabilă offline cu pecete.pub)
       - name: PECETE Ed25519
-        if: ${{ env.PECETE_KEY != '' }}
+        env:
+          PECETE_KEY: ${{ secrets.PECETE_KEY }}   # doar acest pas vede cheia
         run: |
+          if [ -z "$PECETE_KEY" ]; then echo "Fără PECETE_KEY: pas omis."; exit 0; fi
           shopt -s nullglob
           files=()
           for f in dist/*; do case "$f" in *.sigstore.json) ;; *) [ -f "$f" ] && files+=("$f");; esac; done
@@ -92,5 +93,5 @@ jobs:
 
       - name: Publică în Release
         if: ${{ inputs.publish-release && startsWith(github.ref, 'refs/tags/') }}
-        env: { GH_TOKEN: '${{ github.token }}' }
-        run: gh release upload "${{ github.ref_name }}" dist/* --clobber
+        env: { GH_TOKEN: '${{ github.token }}', REF_NAME: '${{ github.ref_name }}' }
+        run: gh release upload "$REF_NAME" dist/* --clobber
