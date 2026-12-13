@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
 import { createHash, sign as edSign, verify as edVerify, createPrivateKey, createPublicKey } from 'node:crypto';
-const SKIPD = new Set(['.git', 'node_modules', 'examples']);
+const SKIPD = new Set(['.git', 'node_modules', 'examples', 'target']);
 const sha = (b) => createHash('sha256').update(b).digest('hex');
 function files(root, d = root, acc = []) { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.isSymbolicLink() || SKIPD.has(e.name)) continue; const p = join(d, e.name); if (e.isDirectory()) files(root, p, acc); else if (!/^MANIFEST\.sha256(\.sig)?$/.test(e.name)) acc.push(relative(root, p).split('\\').join('/')); } return acc.sort(); }
 export function writeManifest(root, privPem) {

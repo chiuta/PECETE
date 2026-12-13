@@ -7,7 +7,7 @@ use std::process::Command;
 fn node_out() -> Option<Value> {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent()?;
     let script = r#"
-import { readFileSync } from 'node:fs'; const R = process.argv[2] + '/';
+import { readFileSync } from 'node:fs'; const R = (await import('node:url')).pathToFileURL(process.argv[2]).href + '/';
 const { scanText } = await import(R + 'compliance.mjs'); const { auditHtml } = await import(R + 'a11y.mjs'); const { policy } = await import(R + 'privacy.mjs');
 const { buildKit, listingOf, dataSafety } = await import(R + 'submission.mjs'); const { buildSite } = await import(R + 'site.mjs');
 const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));

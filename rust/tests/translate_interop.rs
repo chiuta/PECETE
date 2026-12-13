@@ -12,7 +12,7 @@ fn translate_matches_node() {
     std::fs::write(dir.join("in.json"), INPUT).unwrap();
     std::fs::write(dir.join("n.mjs"), r#"
 import { readFileSync, readdirSync, statSync } from 'node:fs'; import { join } from 'node:path';
-const R = process.argv[2] + '/'; const T = await import(R + 'translate.mjs'); const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+const R = (await import('node:url')).pathToFileURL(process.argv[2]).href + '/'; const T = await import(R + 'translate.mjs'); const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 const eng = async (t, from, to) => to === 'sr' ? 'fără jetoane' : `[${to}] ` + t.toUpperCase().replace(/__P/g, '__P');
 const mem = new T.Memory(join(process.argv[4], 'tm.json'));
 const res = await T.translateListing(eng, i.listing, 'ro', i.langs, { limits: i.limits, glossary: i.glossary, memory: mem, engineId: 'e' });

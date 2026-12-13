@@ -6,7 +6,7 @@ use std::process::Command;
 fn shots_match_node_and_render() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let t = std::env::temp_dir().join(format!("psh-{}", std::process::id())); std::fs::create_dir_all(&t).unwrap();
-    std::fs::write(t.join("n.mjs"), r#"const S = await import(process.argv[2] + '/shots.mjs'); console.log(JSON.stringify({ a: S.composeHtml({ w: 1080, h: 1920, image: 'data:x', caption: 'Titlu <b>' }), b: S.composeHtml({ w: 1024, h: 500, image: 'data:y', caption: '', banner: true, bg: ['#111', '#222'] }), p: S.PRESETS }));"#).unwrap();
+    std::fs::write(t.join("n.mjs"), r#"import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); const S = await import(require('node:url').pathToFileURL(require('node:path').join(process.argv[2], 'shots.mjs')).href); console.log(JSON.stringify({ a: S.composeHtml({ w: 1080, h: 1920, image: 'data:x', caption: 'Titlu <b>' }), b: S.composeHtml({ w: 1024, h: 500, image: 'data:y', caption: '', banner: true, bg: ['#111', '#222'] }), p: S.PRESETS }));"#).unwrap();
     if let Ok(o) = Command::new("node").arg(t.join("n.mjs")).arg(root).output() { if o.status.success() {
         let n: Value = serde_json::from_slice(&o.stdout).unwrap();
         assert_eq!(compose_html(1080, 1920, "data:x", "Titlu <b>", None, false), n["a"].as_str().unwrap());

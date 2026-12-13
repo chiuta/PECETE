@@ -7,7 +7,7 @@ fn channels_match_node() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
     let dir = std::env::temp_dir().join(format!("pch-{}", std::process::id())); std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("n.mjs"), r#"
-import { readFileSync } from 'node:fs'; const R = process.argv[2] + '/'; const C = await import(R + 'channels.mjs'); const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+import { readFileSync } from 'node:fs'; const R = (await import('node:url')).pathToFileURL(process.argv[2]).href + '/'; const C = await import(R + 'channels.mjs'); const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 console.log(JSON.stringify({ per: i.apps.map((a) => ({ s: C.scoop(a), h: C.homebrew(a), a: C.aur(a) })), o: C.obtainium(i.apps), alt: C.altstore(i.apps, { name: 'Test', identifier: undefined }), cov: C.coverage(i.apps, i.cfg), ch: C.CHANNELS }, (k, v) => v === undefined ? null : v));
 "#).unwrap();
     std::fs::write(dir.join("in.json"), include_str!("channels_inputs.json")).unwrap();

@@ -12,7 +12,7 @@ fn collection_matches_node() {
     let a2 = mk("Șoim & Ăla", &[("big.html", "<title>Bbb</title>aaa"), ("small.htm", "x"), ("sub/file.txt", "x"), ("lib.rs", "fn main(){}")]); let a3 = mk("Fără html", &[("readme.txt", "n")]); let a4 = mk("prima app", &[("index.html", "<title>Dublura</title>")]);
     let nd = t.join("node"); let script = t.join("n.mjs");
     std::fs::write(&script, r#"
-import { readdirSync, readFileSync } from 'node:fs'; import { join } from 'node:path'; const R = process.argv[2] + '/'; const C = await import(R + 'collection.mjs'); const [a1, a2, a3, a4, out] = process.argv.slice(3);
+import { readdirSync, readFileSync } from 'node:fs'; import { join } from 'node:path'; const R = (await import('node:url')).pathToFileURL(process.argv[2]).href + '/'; const C = await import(R + 'collection.mjs'); const [a1, a2, a3, a4, out] = process.argv.slice(3);
 const r = C.buildCollection([{ name: 'Prima App', dir: a1, tags: ['x'] }, { name: 'Șoim & Ăla', dir: a2 }, { name: 'Fără html', dir: a3 }, { name: 'prima app', dir: a4 }], { out, title: 'Colecția <test>' });
 const walk = (d, b = '') => readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(join(d, e.name), b + e.name + '/') : [b + e.name]);
 console.log(JSON.stringify({ r: { count: r.count, skipped: r.skipped, apps: r.apps }, files: walk(out).sort(), apps: JSON.parse(readFileSync(join(out, 'apps.json'), 'utf8')), man: JSON.parse(readFileSync(join(out, 'manifest.webmanifest'), 'utf8')), idx: readFileSync(join(out, 'index.html'), 'utf8') }));

@@ -57,7 +57,7 @@ console.log(JSON.stringify({ ec, rsa }));"#).unwrap();
     let ids = json!({"appstore": "ro.x.app", "play": "ro.x.app", "fdroid": "ro.x.app", "izzy": "ro.x.app", "snap": "snapx", "extensions": "ext", "msstore": "9ABC", "huawei": "123", "galaxy": "q", "nimic": ""});
     for mode in ["public", "both"] {
         std::fs::write(dir.join("in.json"), json!({"ids": ids, "env": env, "bases": bases, "mode": mode}).to_string()).unwrap();
-        std::fs::write(dir.join("n.mjs"), r#"import { readFileSync } from 'node:fs'; const S = await import(process.argv[2] + '/status.mjs'); const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));
+        std::fs::write(dir.join("n.mjs"), r#"import { readFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url'; import { join } from 'node:path'; const S = await import(pathToFileURL(join(process.argv[2], 'status.mjs')).href); const i = JSON.parse(readFileSync(process.argv[3], 'utf8'));
 console.log(JSON.stringify(await S.checkAll(i.ids, { mode: i.mode, env: i.env, bases: i.bases })));"#).unwrap();
         let o = Command::new("node").arg(dir.join("n.mjs")).arg(root).arg(dir.join("in.json")).output().unwrap(); assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
         let want: Value = serde_json::from_slice(&o.stdout).unwrap(); seen.lock().unwrap().clear();
