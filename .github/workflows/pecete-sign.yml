@@ -26,7 +26,7 @@ permissions:
 
 jobs:
   sign:
-    runs-on: ubuntu-latest   # folosește ubuntu-26.04 când eticheta e disponibilă la tine
+    runs-on: ubuntu-26.04
     # Cheile NU stau în mediul întregului job: fiecare secret e dat doar pasului care semnează cu el,
     # ca acțiunile terțe (și restul pașilor) să nu le vadă.
     steps:
