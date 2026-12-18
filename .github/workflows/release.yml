@@ -27,7 +27,7 @@ jobs:
           - { id: macos-x64, os: macos-latest, target: x86_64-apple-darwin, ext: tar.gz }   # compilat încrucișat pe runner Apple Silicon
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version: '>=24', check-latest: true }
       - name: Versiunea
@@ -70,7 +70,7 @@ jobs:
       id-token: write      # atestare de proveniență
       attestations: write
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v5
         with: { node-version: '>=24', check-latest: true }   # cel mai recent Node.js stabil (kitul cere 24 sau mai nou)
       - name: Versiunea
