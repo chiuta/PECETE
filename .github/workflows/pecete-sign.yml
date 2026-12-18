@@ -34,7 +34,7 @@ jobs:
         with: { path: kit-src }
       - uses: actions/setup-node@v5
         with: { node-version: '24' }
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with:
           pattern: ${{ inputs.artifact-pattern }}
           merge-multiple: true

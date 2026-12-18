@@ -85,7 +85,7 @@ jobs:
       - run: npm test
       - name: Construiește pachetele (descarcă Node.js de pe nodejs.org și îi verifică SHA-256)
         run: node tools/release/bundle.mjs --version "${{ steps.v.outputs.version }}" --out dist
-      - uses: actions/download-artifact@v5
+      - uses: actions/download-artifact@v8
         with: { pattern: 'rust-*', path: dist, merge-multiple: true }
       - name: Actualizează SHA256SUMS cu binarele Rust
         run: |
