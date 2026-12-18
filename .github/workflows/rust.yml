@@ -15,7 +15,7 @@ jobs:
         os: [ubuntu-26.04, windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4   # testele de interoperabilitate compară cu varianta Node
         with: { node-version: 24 }
       - run: rustup update stable
