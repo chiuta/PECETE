@@ -60,7 +60,7 @@ jobs:
           cd dist
           if [ "${{ matrix.ext }}" = zip ]; then 7z a -tzip "$NAME.zip" "$NAME" >/dev/null; else tar -czf "$NAME.tar.gz" "$NAME"; fi
           rm -rf "$NAME"
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v7
         with: { name: 'rust-${{ matrix.id }}', path: dist/*, if-no-files-found: error }
   build:
     needs: rust
