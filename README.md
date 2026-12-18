@@ -65,3 +65,7 @@ There is no native app: PECETE opens a local interface in the browser. Not yet t
 ---
 
 Free software under Apache-2.0. No tracking, no cookies, no external requests. [Apache-2.0](LICENSE) · [INSTALL](INSTALL.md) · [MANUAL](MANUAL.md) · [SECURITY](SECURITY.md)
+
+## Quality and security
+
+Checked locally: `cargo fmt --check` on `rust/` — fails (formatting differences, not yet fixed); `cargo clippy` and `cargo test` on `rust/` — not completed (timed out in the build environment, so not claimed as passing); `cargo audit` — not run (tool unavailable); `node --test` — not completed (timed out). Vulnerability reporting: see [SECURITY.md](SECURITY.md). Dependency updates: Dependabot (cargo, npm, GitHub Actions).
