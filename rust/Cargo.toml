@@ -11,7 +11,7 @@ base64 = "0.23.1"
 chrono = "0.4.46"
 chrono-tz = "0.10.4"
 ed25519-dalek = { version = "3.0.0", features = ["pkcs8", "pem", "rand_core"] }
-fancy-regex = "0.21.0"
+fancy-regex = "0.22.0"
 flate2 = "1.1.11"
 getrandom = "0.4.4"
 hkdf = "0.13.0"
