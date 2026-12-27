@@ -13,7 +13,7 @@ O PECETE semninel savore tire aplikaciji andar o GitHub vaś sako operativno sis
 ## So kerel o PECETE
 
 - **Semnaturo sakothe**. Ed25519 chavi vaś sako aplikacija, Android keystore thaj atestaciji, so dikhen len o instalatora korkoro.
-- **Chavi so ačhon tire**. Šifrime pe disko, na čhivde ando interfejso, bičhaldi ko GitHub numa sar sekreti, palal jekh hapi vaś aprobacija.
+- **Chavi so ačhon tire**. Na čhivde ando interfejso; e privato chavia vaś semnaturo bičhalde ko GitHub sar šifrime sekretura.
 - **Valuri, na paj**. Limiti sako dives, vaxt vaś dikhipen thaj stopo ando nasul: šel bičhaldipe na dikhen sar spam.
 - **Sako dukjan**. Buteder sar biš dukjana, ghidi hapi hapi, kitovi vaś bičhaldipe thaj aplikaciji rendime pale šansa te len len.
 - **Genel o rezultati**. Dikhel e situacija andi dukjana thaj tromal o plano korkoro, ačhel pale e refuzuri.

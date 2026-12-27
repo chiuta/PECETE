@@ -13,7 +13,7 @@ PECETE subskribas ĉiujn viajn GitHub-aplikaĵojn por ĉiu operaciumo, kaj poste
 ## Kion faras PECETE
 
 - **Subskribo ĉie**. Ed25519-ŝlosiloj por ĉiu aplikaĵo, Android-ŝlosilujoj kaj atestoj, kontrolataj de la instalaj programoj mem.
-- **Ŝlosiloj, kiuj restas viaj**. Ĉifritaj sur disko, neniam tajpitaj en la interfacon, senditaj al GitHub nur kiel sekretoj, post aprobo-paŝo.
+- **Ŝlosiloj, kiuj restas viaj**. Neniam tajpitaj en la interfacon; la privataj subskribaj ŝlosiloj estas sendataj al GitHub kiel ĉifritaj sekretoj.
 - **Ondoj, ne inundo**. Tagaj limoj, observaj periodoj kaj krizhaltigo: cent sendoj ne aspektas kiel spamo.
 - **Ĉiu vendejo**. Pli ol dudek vendejoj, paŝo-post-paŝaj gvidiloj, senda pakaĵoj kaj aplikaĵoj ordigitaj laŭ la ŝanco de akcepto.
 - **Legas la rezultojn**. Kontrolas la staton en la vendejoj kaj mem antaŭenigas vian planon, paŭzante post malakceptoj.

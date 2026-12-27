@@ -14,14 +14,14 @@ const titleOf = (md, fallback) => (/^#\s+(.+)$/m.exec(md)?.[1] || fallback).repl
 export function dataSafety(facts, kind) {
   const P = facts.permissions || [], uses = (re) => P.some((p) => re.test(p));
   const rows = [
-    ['Colectează date personale', facts.trackers ? 'DA (urmărire/analitice detectate): declară tipurile exacte' : (facts.network ? 'Verifică: aplicația face cereri de rețea; declară ce trimite' : 'NU am găsit nicio colectare (fără rețea, fără urmăritoare)')],
-    ['Partajează date cu terți', facts.trackers ? 'DA, probabil (urmăritoare)' : (facts.externalHosts?.length ? `Verifică serverele contactate: ${facts.externalHosts.slice(0, 6).join(', ')}` : 'NU am găsit servere externe')],
+    ['Colectează date personale', facts.trackers ? 'DA (urmărire/analitice detectate): declară tipurile exacte' : (facts.network ? 'Verifică: aplicația face cereri de rețea; declară ce trimite' : '[de completat: confirmă că aplicația nu trimite date] (auditul nu a detectat rețea sau urmăritoare)')],
+    ['Partajează date cu terți', facts.trackers ? 'DA, probabil (urmăritoare)' : (facts.externalHosts?.length ? `Verifică serverele contactate: ${facts.externalHosts.slice(0, 6).join(', ')}` : '[de completat: confirmă] (auditul nu a detectat servere externe)')],
     ['Locație', uses(/LOCATION/) ? 'Permisiune de locație prezentă: declară' : 'Nicio permisiune de locație'],
     ['Fotografii / fișiere', uses(/STORAGE|MEDIA|CAMERA/) ? 'Acces la stocare sau cameră: declară' : 'Nicio permisiune de stocare sau cameră'],
     ['Microfon', uses(/RECORD_AUDIO/) ? 'Permisiune de microfon prezentă: declară' : 'Nicio permisiune de microfon'],
     ['Contacte, SMS, apeluri', uses(/CONTACTS|SMS|CALL_LOG|PHONE/) ? 'Permisiuni sensibile prezente: justificare obligatorie' : 'Niciuna'],
-    ['Datele sunt criptate în tranzit', facts.network ? 'Verifică: folosești doar HTTPS' : 'Nu este cazul (fără trafic)'],
-    ['Utilizatorul poate cere ștergerea datelor', facts.network ? 'Trebuie să existe o cale (e-mail sau în aplicație)' : 'Datele rămân local; dezinstalarea le șterge'],
+    ['Datele sunt criptate în tranzit', facts.network ? 'Verifică: folosești doar HTTPS' : '[de completat: confirmă că nu există trafic]'],
+    ['Utilizatorul poate cere ștergerea datelor', facts.network ? 'Trebuie să existe o cale (e-mail sau în aplicație)' : '[de completat: confirmă că datele rămân doar local]'],
   ];
   return rows;
 }

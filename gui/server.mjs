@@ -157,8 +157,14 @@ async function inspect(repo) {
 function generateKey() {
   mkdirSync(HOME, { recursive: true });
   if (existsSync(pubPath())) return keyState();
+  if (existsSync(keyPath())) {
+    // cheia privată există: refacem doar partea publică, nu o suprascriem
+    writeFileSync(pubPath(), createPublicKey(readFileSync(keyPath(), 'utf8')).export({ type: 'spki', format: 'pem' }));
+    return { ...keyState(), recovered: true };
+  }
+  if (existsSync(keyPath() + '.enc')) throw new Error('Există deja o cheie protejată cu parolă (pecete.key.enc), dar lipsește pecete.pub. Restaurează pecete.pub din copie; nu generez alta peste ea.');
   const { publicKey, privateKey } = generateKeyPairSync('ed25519');
-  writeFileSync(keyPath(), privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600 });
+  writeFileSync(keyPath(), privateKey.export({ type: 'pkcs8', format: 'pem' }), { mode: 0o600, flag: 'wx' });
   writeFileSync(pubPath(), publicKey.export({ type: 'spki', format: 'pem' }));
   secure(keyPath());
   return keyState();

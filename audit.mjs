@@ -40,6 +40,7 @@ const SECRET_RES = [
   [/\bxox[baprs]-[A-Za-z0-9-]{10,}\b/, 'token Slack'],
 ];
 const TRACKERS = /(google-analytics\.com|googletagmanager\.com|connect\.facebook\.net|hotjar\.com|segment\.com\/analytics|mixpanel\.com|sentry\.io|doubleclick\.net|crashlytics)/i;
+const SDK_TRACKERS = /com\.google\.firebase[.:](firebase-)?analytics|firebase-analytics|crashlytics|play-services-ads|com\.facebook\.android|sentry-android|io\.sentry:|appsflyer|amplitude/i;
 
 /** returnează [{id, sev: 'blocant'|'avertisment'|'sugestie', stores:[...], msg, fix?}] */
 export function audit(root) {
@@ -149,8 +150,8 @@ export function audit(root) {
   const facts = {
     permissions: [...mf.matchAll(/uses-permission[^>]{0,200}android:name="([^"]{1,120})"/g)].map((m) => m[1].replace('android.permission.', '')).slice(0, 40),
     externalHosts: [...new Set([...web.matchAll(/https?:\/\/([a-z0-9.-]{3,60})/gi)].map((m) => m[1].toLowerCase()))].filter((h) => !/^(localhost|127\.|www\.w3\.org|schema\.org)/.test(h)).slice(0, 30),
-    trackers: TRACKERS.test(web) || /com\.google\.firebase\.analytics|crashlytics/i.test(mf + [...text].filter(([p]) => /\.gradle/.test(p)).map(([, t]) => t).join('')),
-    network: /\bfetch\s*\(|XMLHttpRequest|WebSocket|HttpURLConnection|OkHttp|reqwest|URLSession/.test(web + [...text].filter(([p]) => /\.(kt|java|rs|swift)$/.test(p)).map(([, t]) => t).join('').slice(0, 2e6)),
+    trackers: TRACKERS.test(web) || SDK_TRACKERS.test(mf + [...text].filter(([p]) => /\.gradle|\.toml$|pubspec/.test(p)).map(([, t]) => t).join('\n')),
+    network: /android\.permission\.INTERNET/.test(mf) || /\b(retrofit2?|okhttp3?|volley|ktor)\b|package:dio\//i.test([...text].filter(([p]) => /\.gradle|\.toml$|pubspec|\.(kt|java|dart)$/.test(p)).map(([, t]) => t).join('\n')) || /\bfetch\s*\(|XMLHttpRequest|WebSocket|HttpURLConnection|OkHttp|reqwest|URLSession/.test(web + [...text].filter(([p]) => /\.(kt|java|rs|swift)$/.test(p)).map(([, t]) => t).join('').slice(0, 2e6)),
     readme: readmeKey ? text.get(readmeKey).slice(0, 20000) : '',
   };
   return { kind: Object.keys(kind).filter((k) => kind[k]), findings: F, files: files.length, facts };

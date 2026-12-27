@@ -2,9 +2,6 @@
 # Prima versiune a aplicației se creează manual în App Store Connect. Fișierul din versiune trebuie să se potrivească cu *appstore*.ipa.
 name: PECETE publish App Store
 on:
-  workflow_run:
-    workflows: ["PECETE sign"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -15,12 +12,10 @@ permissions:
   contents: read
 jobs:
   appstore:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: macos-latest
     env:
       GH_TOKEN: ${{ github.token }}
       INPUT_TAG: ${{ inputs.tag }}
-      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER: ${{ secrets.ASC_ISSUER_ID }}
       ASC_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
@@ -29,7 +24,6 @@ jobs:
         shell: bash
         run: |
           TAG="$INPUT_TAG"
-          [ -z "$TAG" ] && TAG="$RUN_TAG"
           if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
           fi

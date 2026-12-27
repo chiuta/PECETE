@@ -3,9 +3,6 @@
 # Atenție: tokenul de acces Samsung poate expira; dacă trimiterea eșuează cu 401, generează unul nou și actualizează secretul.
 name: PECETE publish Galaxy Store
 on:
-  workflow_run:
-    workflows: ["PECETE sign"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -16,12 +13,10 @@ permissions:
   contents: read
 jobs:
   galaxy:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-26.04
     env:
       GH_TOKEN: ${{ github.token }}
       INPUT_TAG: ${{ inputs.tag }}
-      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
       GS_TOKEN: ${{ secrets.GALAXY_STORE_ACCESS_TOKEN }}
       GS_SERVICE: ${{ secrets.GALAXY_STORE_SERVICE_ACCOUNT_ID }}
       GS_CONTENT: ${{ vars.GALAXY_STORE_CONTENT_ID }}
@@ -30,7 +25,6 @@ jobs:
         shell: bash
         run: |
           TAG="$INPUT_TAG"
-          [ -z "$TAG" ] && TAG="$RUN_TAG"
           if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
           fi

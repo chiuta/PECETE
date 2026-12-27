@@ -13,7 +13,7 @@ PECETE bütün GitHub ilovelerinizni er bir operatsion sistema içün imzalay, s
 ## PECETE ne yapa
 
 - **Er yerde imza**. Er ilove içün Ed25519 açqıçları, Android açqıç saqlayıcıları ve tasdıqlar; olarnı quruvcılarnıñ ozü teşkere.
-- **Sizniki qalğan açqıçlar**. Diskte şifrelengen, interfeysge asla yazılmay, GitHub'qa tek tasdıq adımından soñ sır olaraq yollana.
+- **Sizniki qalğan açqıçlar**. İnterfeysge asla yazılmay; hususiy imza açqıçları GitHub'qa şifrelengen sır olaraq yollana.
 - **Sel degil, dalğalar**. Kündelik sıñırlar, közetüv devirleri ve acil toqtatuv: yüz yollama spamğa beñzemey.
 - **Er mağaza**. Yigirmiden ziyade mağaza, adım-adım qılavuzlar, yollama toplamları ve qabul olunuv ihtimalına köre tizilgen ilovelerle.
 - **Netijelerni oqup çıqa**. Mağazalardaki alnı teşkere ve planını ozü ilerletip, red etkeninden soñ toqtap tura.

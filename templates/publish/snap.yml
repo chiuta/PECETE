@@ -3,9 +3,6 @@
 # Credențiale: snapcraft export-login --snaps=NUME --channels=stable,candidate - (rezultatul se pune în secretul SNAPCRAFT_STORE_CREDENTIALS).
 name: PECETE publish Snap Store
 on:
-  workflow_run:
-    workflows: ["PECETE sign"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -16,19 +13,16 @@ permissions:
   contents: read
 jobs:
   snap:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-26.04
     env:
       GH_TOKEN: ${{ github.token }}
       INPUT_TAG: ${{ inputs.tag }}
-      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
       SNAP_CREDS: ${{ secrets.SNAPCRAFT_STORE_CREDENTIALS }}
     steps:
       - name: Stabilește versiunea
         shell: bash
         run: |
           TAG="$INPUT_TAG"
-          [ -z "$TAG" ] && TAG="$RUN_TAG"
           if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
           fi

@@ -51,7 +51,7 @@ Limite: `install.ps1` nu a putut fi rulat aici (fără PowerShell); `install.sh`
 
 ## Publicare automată în magazine (pasul 4 din interfață)
 
-Pasul „Magazine” instalează în fiecare aplicație aleasă câte un workflow `pecete-publish-*.yml`. Datele de acces pleacă direct în secrete GitHub criptate (`gh secret set`), iar identificatorii în variabile (`gh variable set`). Workflow-urile pornesc după „PECETE sign” sau manual din Actions.
+Pasul „Magazine” instalează în fiecare aplicație aleasă câte un workflow `pecete-publish-*.yml`. Datele de acces pleacă direct în secrete GitHub criptate (`gh secret set`), iar identificatorii în variabile (`gh variable set`). Workflow-urile nu pornesc singure: le lansează publicarea în valuri (`rollout tick --execute`, pasul 8) sau tu, manual, din Actions. Astfel „Oprește tot” și limitele zilnice se aplică. Depozitele care au deja workflow-urile vechi trebuie actualizate din pasul 4.
 
 | Magazin | Cost | Automat | Manual, o singură dată |
 |---|---|---|---|

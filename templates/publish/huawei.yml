@@ -3,9 +3,6 @@
 # API client: AppGallery Connect > Users and permissions > API key > Connect API.
 name: PECETE publish Huawei AppGallery
 on:
-  workflow_run:
-    workflows: ["PECETE sign"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -16,12 +13,10 @@ permissions:
   contents: read
 jobs:
   huawei:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: ubuntu-26.04
     env:
       GH_TOKEN: ${{ github.token }}
       INPUT_TAG: ${{ inputs.tag }}
-      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
       HW_ID: ${{ secrets.HUAWEI_CLIENT_ID }}
       HW_SECRET: ${{ secrets.HUAWEI_CLIENT_SECRET }}
       HW_APP: ${{ vars.HUAWEI_APP_ID }}
@@ -30,7 +25,6 @@ jobs:
         shell: bash
         run: |
           TAG="$INPUT_TAG"
-          [ -z "$TAG" ] && TAG="$RUN_TAG"
           if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
           fi

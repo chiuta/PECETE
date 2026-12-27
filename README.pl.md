@@ -13,7 +13,7 @@ PECETE podpisuje wszystkie Twoje aplikacje z GitHuba dla każdego systemu operac
 ## Co robi PECETE
 
 - **Podpisywanie wszędzie**. Klucze Ed25519 dla każdej aplikacji, magazyny kluczy Androida i atestacje weryfikowane przez same instalatory.
-- **Klucze, które zostają Twoje**. Szyfrowane na dysku, nigdy nie wpisywane w interfejsie, wysyłane do GitHuba tylko jako sekrety, za krokiem zatwierdzenia.
+- **Klucze, które zostają Twoje**. Nigdy nie wpisywane w interfejsie; prywatne klucze podpisu trafiają na GitHub jako zaszyfrowane sekrety.
 - **Fale, nie powódź**. Dzienne limity, okresy obserwacji i wyłącznik awaryjny sprawiają, że sto zgłoszeń nie wygląda jak spam.
 - **Każdy sklep**. Ponad dwadzieścia sklepów, przewodniki krok po kroku, zestawy zgłoszeniowe i aplikacje uszeregowane według szans akceptacji.
 - **Czyta wyniki**. Sprawdza stan w sklepach i sam posuwa plan naprzód, z przerwą po odrzuceniach.

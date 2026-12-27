@@ -4,9 +4,6 @@
 # Opțional: MSIX_EXE (numele executabilului din arhivă) și un logo în .pecete/msix/logo.png.
 name: PECETE msix
 on:
-  workflow_run:
-    workflows: ["PECETE sign"]
-    types: [completed]
   workflow_dispatch:
     inputs:
       tag:
@@ -17,12 +14,10 @@ permissions:
   contents: write
 jobs:
   msix:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
     runs-on: windows-latest
     env:
       GH_TOKEN: ${{ github.token }}
       INPUT_TAG: ${{ inputs.tag }}
-      RUN_TAG: ${{ github.event.workflow_run.head_branch }}
       MSIX_NAME: ${{ vars.MSIX_IDENTITY_NAME }}
       MSIX_PUBLISHER: ${{ vars.MSIX_PUBLISHER }}
       MSIX_PUBLISHER_DISPLAY: ${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}
@@ -33,7 +28,6 @@ jobs:
         shell: bash
         run: |
           TAG="$INPUT_TAG"
-          [ -z "$TAG" ] && TAG="$RUN_TAG"
           if [ -z "$TAG" ] || ! gh release view "$TAG" -R "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             TAG=$(gh release view -R "$GITHUB_REPOSITORY" --json tagName -q .tagName || true)
           fi

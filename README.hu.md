@@ -13,7 +13,7 @@ A PECETE minden GitHub-alkalmazásodat aláírja minden operációs rendszerre, 
 ## Mit csinál a PECETE
 
 - **Aláírás mindenhol**. Alkalmazásonkénti Ed25519-kulcsok, Android-keystore-ok és tanúsítások, amelyeket maguk a telepítők ellenőriznek.
-- **Kulcsok, amelyek a tieid maradnak**. Lemezen titkosítva, a felületbe sosem begépelve, csak jóváhagyási lépés mögött, titokként küldve a GitHubra.
+- **Kulcsok, amelyek a tieid maradnak**. A felületbe sosem begépelve; a privát aláíró kulcsok titkosított titokként kerülnek a GitHubra.
 - **Hullámok, nem áradat**. Napi korlátok, megfigyelési időszakok és vészleállító: száz beküldés nem hat kéretlen levélnek.
 - **Minden áruház**. Húsznál több áruház, lépésenkénti útmutatókkal, beküldési csomagokkal és az elfogadás esélye szerint rendezett alkalmazásokkal.
 - **Olvassa az eredményeket**. Ellenőrzi az áruházak állapotát, és magától halad a tervvel, elutasítások után szünetet tartva.

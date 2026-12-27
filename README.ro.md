@@ -13,7 +13,7 @@ PECETE semnează toate aplicațiile tale de pe GitHub pentru fiecare sistem de o
 ## Ce face PECETE
 
 - **Semnare peste tot**. Chei Ed25519 pe aplicație, keystore Android și atestări, verificate chiar de instalatoare.
-- **Chei care rămân ale tale**. Criptate pe disc, niciodată scrise în interfață, trimise la GitHub doar ca secrete, cu pas de aprobare.
+- **Chei care rămân ale tale**. Niciodată scrise în interfață; cheile private de semnare se trimit la GitHub ca secrete criptate.
 - **Valuri, nu potop**. Plafoane zilnice, perioade de observare și oprire de urgență: o sută de trimiteri nu arată ca spam.
 - **Toate magazinele**. Peste douăzeci de magazine, cu ghiduri pas cu pas, kituri de trimitere și aplicații ordonate după șansa de acceptare.
 - **Citește rezultatele**. Verifică starea din magazine și avansează planul singur, cu pauză după respingeri.

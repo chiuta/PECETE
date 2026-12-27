@@ -89,7 +89,7 @@
   ],
   "manual": [
    "Creează aplicația în Partner Center și rezervă numele; de acolo copiezi Identity name și Publisher.",
-   "Fă prima trimitere manual, apoi workflow-ul construiește MSIX-ul și îl trimite la fiecare versiune."
+   "Fă prima trimitere manual, apoi workflow-ul (pornit din pasul 8 sau manual) construiește MSIX-ul și îl trimite."
   ],
   "signup": "https://partner.microsoft.com/dashboard/registration",
   "account": "cont Microsoft; verificare identitate; fără taxă pentru persoane fizice"
@@ -589,7 +589,7 @@
   ],
   "manual": [
    "Creează pagina proiectului pe itch.io (fără aprobare); tu alegi partea platformei, de la 0% la 100%, implicit 10%, plus taxele de plată.",
-   "Primele fișiere pot fi trimise manual sau cu primul rulaj; după aceea workflow-ul trimite fiecare versiune pe canalul potrivit.",
+   "Primele fișiere pot fi trimise manual sau cu primul rulaj; după aceea workflow-ul (pornit din pasul 8 sau manual) trimite versiunea pe canalul potrivit.",
    "Jocurile HTML5 se trimit ca .zip cu index.html la rădăcină; bifează „This file will be played in the browser”."
   ],
   "signup": "https://itch.io/register",

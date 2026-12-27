@@ -24,4 +24,7 @@ jobs:
           if [ -z "$MIRROR_URL" ] || [ -z "$MIRROR_TOKEN" ]; then echo "Lipsesc secretele oglinzii."; exit 1; fi
           AUTH=$(printf '%s:%s' "${MIRROR_USER:-oauth2}" "$MIRROR_TOKEN" | base64 -w0)
           echo "::add-mask::$AUTH"
-          git -c "http.extraheader=Authorization: Basic $AUTH" push --prune "$MIRROR_URL" '+refs/heads/*:refs/heads/*' '+refs/tags/*:refs/tags/*'
+          # checkout are local doar ramura declanșatoare: aducem toate ramurile, ca --prune să nu le șteargă de pe oglindă
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*' --tags --force
+          git symbolic-ref -d refs/remotes/origin/HEAD || true
+          git -c "http.extraheader=Authorization: Basic $AUTH" push --prune "$MIRROR_URL" '+refs/remotes/origin/*:refs/heads/*' '+refs/tags/*:refs/tags/*'

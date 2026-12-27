@@ -13,7 +13,7 @@ PECETE nënshkruan të gjitha aplikacionet tuaja nga GitHub për çdo sistem ope
 ## Çfarë bën PECETE
 
 - **Nënshkrim kudo**. Çelësa Ed25519 për çdo aplikacion, ruajtës çelësash për Android dhe vërtetime, të verifikuara nga vetë instaluesit.
-- **Çelësa që mbeten tuajt**. Të enkriptuar në disk, kurrë të shkruar në ndërfaqe, dërgohen në GitHub vetëm si sekrete, pas një hapi miratimi.
+- **Çelësa që mbeten tuajt**. Kurrë të shkruar në ndërfaqe; çelësat privatë të nënshkrimit dërgohen në GitHub si sekrete të enkriptuara.
 - **Vala, jo vërshim**. Kufij ditorë, periudha vëzhgimi dhe ndalim emergjent: njëqind dërgesa nuk duken si mesazhe të padëshiruara.
 - **Çdo dyqan**. Mbi njëzet dyqane, udhëzues hap pas hapi, paketa dërgimi dhe aplikacione të renditura sipas shanseve për t’u pranuar.
 - **Lexon rezultatet**. Kontrollon gjendjen në dyqane dhe e çon planin përpara vetë, me pauzë pas refuzimeve.

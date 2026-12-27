@@ -13,7 +13,7 @@ PECETE omnia tua programmata ex GitHub pro omni systemate operativo subscribit, 
 ## Quid PECETE faciat
 
 - **Subscriptio ubique**. Claves Ed25519 pro singulis programmatis, Android-armaria clavium et testimonia, ab ipsis installatoribus probata.
-- **Claves quae tuae manent**. In disco cryptatae, numquam in interfaciem scriptae, ad GitHub solum ut arcana post gradum approbationis missae.
+- **Claves quae tuae manent**. Numquam in interfaciem scriptae; claves privatae subscriptionis ad GitHub ut arcana cryptata mittuntur.
 - **Undae, non diluvium**. Fines cotidiani, tempora observationis et subita cohibitio: centum missa spam non videntur.
 - **Omnis taberna**. Plus quam viginti tabernae, ductus gradatim, fasciculi missionis et programmata ordine probabilitatis acceptionis disposita.
 - **Eventus legit**. Statum in tabernis inspicit et consilium tuum ipse promovet, post repulsas intermittens.

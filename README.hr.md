@@ -13,7 +13,7 @@ PECETE potpisuje sve vaše aplikacije s GitHuba za svaki operacijski sustav, a z
 ## Što PECETE radi
 
 - **Potpis posvuda**. Ed25519 ključevi po aplikaciji, Androidova spremišta ključeva i atestacije koje provjeravaju sami instalateri.
-- **Ključevi koji ostaju vaši**. Šifrirani na disku, nikad upisani u sučelje, na GitHub se šalju samo kao tajne, iza koraka odobrenja.
+- **Ključevi koji ostaju vaši**. Nikad upisani u sučelje; privatni ključevi za potpisivanje šalju se na GitHub kao šifrirane tajne.
 - **Valovi, a ne poplava**. Dnevna ograničenja, razdoblja promatranja i hitno zaustavljanje: stotinu slanja ne izgleda kao neželjena pošta.
 - **Sve trgovine**. Više od dvadeset trgovina, vodiči korak po korak, paketi za slanje i aplikacije poredane prema izgledima za prihvaćanje.
 - **Čita rezultate**. Provjerava stanje u trgovinama i sam pomiče vaš plan, uz stanku nakon odbijanja.

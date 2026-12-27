@@ -13,7 +13,7 @@ PECETE firma tutte le tue app GitHub per ogni sistema operativo, poi le porta ne
 ## Cosa fa PECETE
 
 - **Firma ovunque**. Chiavi Ed25519 per app, keystore Android e attestazioni, verificate dagli installer stessi.
-- **Chiavi che restano tue**. Cifrate su disco, mai digitate nell’interfaccia, inviate a GitHub solo come segreti, dietro un passaggio di approvazione.
+- **Chiavi che restano tue**. Mai digitate nell’interfaccia; le chiavi private di firma sono inviate a GitHub come segreti cifrati.
 - **Ondate, non diluvi**. Limiti giornalieri, periodi di osservazione e arresto d’emergenza: cento invii non sembrano spam.
 - **Ogni store**. Oltre venti store, con guide passo passo, kit di invio e app ordinate per probabilità di accettazione.
 - **Legge i risultati**. Controlla lo stato negli store e fa avanzare il piano da solo, con una pausa dopo i rifiuti.

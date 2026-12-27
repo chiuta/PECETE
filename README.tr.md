@@ -13,7 +13,7 @@ PECETE, tüm GitHub uygulamalarınızı her işletim sistemi için imzalar, sonr
 ## PECETE ne yapar
 
 - **Her yerde imza**. Uygulama başına Ed25519 anahtarları, Android anahtar depoları ve doğrulamalar; kurucuların kendisi tarafından denetlenir.
-- **Sizin kalan anahtarlar**. Diskte şifreli, arayüze asla yazılmaz, GitHub'a yalnızca onay adımının ardından gizli anahtar olarak gönderilir.
+- **Sizin kalan anahtarlar**. Arayüze asla yazılmaz; özel imza anahtarları GitHub'a şifreli gizli değer olarak gönderilir.
 - **Sel değil, dalgalar**. Günlük sınırlar, gözlem süreleri ve acil durdurma: yüz gönderim istenmeyen posta gibi görünmez.
 - **Her mağaza**. Yirmiden fazla mağaza, adım adım kılavuzlar, gönderim paketleri ve kabul edilme olasılığına göre sıralanmış uygulamalar.
 - **Sonuçları okur**. Mağazalardaki durumu denetler ve planı kendiliğinden ilerletir; ret sonrası duraklar.

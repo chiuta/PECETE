@@ -13,7 +13,7 @@ O PECETE assina todas as suas apps do GitHub para cada sistema operativo e leva-
 ## O que o PECETE faz
 
 - **Assinatura em todo o lado**. Chaves Ed25519 por app, keystores Android e atestações, verificadas pelos próprios instaladores.
-- **Chaves que continuam suas**. Cifradas no disco, nunca digitadas na interface, enviadas ao GitHub apenas como segredos, com um passo de aprovação.
+- **Chaves que continuam suas**. Nunca digitadas na interface; as chaves privadas de assinatura são enviadas ao GitHub como segredos cifrados.
 - **Ondas, não inundações**. Limites diários, períodos de observação e paragem de emergência: cem envios não parecem spam.
 - **Todas as lojas**. Mais de vinte lojas, com guias passo a passo, kits de envio e apps ordenadas pela probabilidade de aceitação.
 - **Lê os resultados**. Verifica o estado nas lojas e avança o plano sozinho, com pausa após rejeições.

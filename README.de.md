@@ -13,7 +13,7 @@ PECETE signiert alle Ihre GitHub-Apps für jedes Betriebssystem und führt sie d
 ## Was PECETE tut
 
 - **Signieren überall**. Ed25519-Schlüssel pro App, Android-Keystores und Attestierungen, von den Installern selbst geprüft.
-- **Schlüssel, die Ihnen bleiben**. Auf der Platte verschlüsselt, nie in die Oberfläche getippt, nur als Secrets hinter einer Freigabe an GitHub gesendet.
+- **Schlüssel, die Ihnen bleiben**. Nie in die Oberfläche getippt; private Signaturschlüssel werden als verschlüsselte Secrets an GitHub gesendet.
 - **Wellen statt Flut**. Tageslimits, Beobachtungszeiten und ein Notaus sorgen dafür, dass hundert Einreichungen nicht wie Spam wirken.
 - **Jeder Store**. Über zwanzig Stores, mit Schritt-für-Schritt-Anleitungen, Einreichungspaketen und Apps nach Annahmechance geordnet.
 - **Liest die Ergebnisse**. Prüft den Status in den Stores und führt Ihren Plan selbstständig weiter, mit Pause nach Ablehnungen.

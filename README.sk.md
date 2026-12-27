@@ -13,7 +13,7 @@ PECETE podpíše všetky vaše aplikácie z GitHubu pre každý operačný syst�
 ## Čo PECETE robí
 
 - **Podpis všade**. Kľúče Ed25519 pre každú aplikáciu, úložiská kľúčov Androidu a atestácie, ktoré overujú samotné inštalátory.
-- **Kľúče, ktoré zostávajú vaše**. Šifrované na disku, nikdy nezadávané do rozhrania, na GitHub odosielané len ako tajomstvá za schvaľovacím krokom.
+- **Kľúče, ktoré zostávajú vaše**. Nikdy nezadávané do rozhrania; súkromné podpisové kľúče sa odosielajú na GitHub ako zašifrované tajomstvá.
 - **Vlny, nie potopa**. Denné limity, obdobia pozorovania a núdzové zastavenie: sto odoslaní nevyzerá ako spam.
 - **Každý obchod**. Vyše dvadsať obchodov, sprievodcovia krok za krokom, súpravy na odoslanie a aplikácie zoradené podľa šance na schválenie.
 - **Číta výsledky**. Kontroluje stav v obchodoch a plán posúva sám, po zamietnutiach s pauzou.
