@@ -3,60 +3,164 @@
 //! din versiunile GitHub. Port al `channels.mjs`; intrarea `app` are aceeași formă ca în Node.
 use crate::quality::rxj;
 use crate::util::*;
-use serde_json::{json, Value};
+use serde_json::{Value, json};
 
-fn sv(v: &Value) -> &str { v.as_str().unwrap_or("") }
-fn lc(s: &str) -> String { s.to_lowercase() }
-fn name_of(a: &Value) -> String { let n = sv(&a["name"]); if n.is_empty() { sv(&a["repo"]).split('/').nth(1).unwrap_or("").to_string() } else { n.to_string() } }
-fn slug(a: &Value) -> String { let l = lc(&name_of(a)); rxj(r"^-|-$", false).replace_all(&rxj(r"[^a-z0-9]+", false).replace_all(&l, "-"), "").to_string() }
-fn ver(a: &Value) -> String { let t = if a["tag"].is_null() || sv(&a["tag"]).is_empty() { "0" } else { sv(&a["tag"]) }; rxj(r"^v", true).replace(t, "").to_string() }
-fn owner(a: &Value) -> String { sv(&a["repo"]).split('/').next().unwrap_or("").to_string() }
-fn pick(a: &Value, re: &str) -> Option<Value> {
-    let r = rxj(re, true); let skip = rxj(r"\.(sig|sigstore\.json)$|SHA256SUMS|PECETE", true);
-    a["assets"].as_array()?.iter().find(|x| { let n = sv(&x["name"]); r.is_match(n).unwrap_or(false) && !skip.is_match(n).unwrap_or(false) }).cloned()
+fn sv(v: &Value) -> &str {
+    v.as_str().unwrap_or("")
 }
-fn sum(a: &Value, f: &Value) -> String { sv(&a["sums"][sv(&f["name"])]).to_string() }
-fn pretty(v: &Value) -> String { format!("{}\n", serde_json::to_string_pretty(v).unwrap()) }
-fn orx<'a>(a: &'a str, b: &'a str) -> &'a str { if a.is_empty() { b } else { a } }
-fn homepage(a: &Value) -> String { orx(sv(&a["homepage"]), &format!("https://github.com/{}", sv(&a["repo"]))).to_string() }
-fn license(a: &Value) -> String { orx(sv(&a["license"]), "Apache-2.0").to_string() }
-fn trunc(s: &str, n: usize) -> String { s.chars().take(n).collect() }
+fn lc(s: &str) -> String {
+    s.to_lowercase()
+}
+fn name_of(a: &Value) -> String {
+    let n = sv(&a["name"]);
+    if n.is_empty() {
+        sv(&a["repo"]).split('/').nth(1).unwrap_or("").to_string()
+    } else {
+        n.to_string()
+    }
+}
+fn slug(a: &Value) -> String {
+    let l = lc(&name_of(a));
+    rxj(r"^-|-$", false)
+        .replace_all(&rxj(r"[^a-z0-9]+", false).replace_all(&l, "-"), "")
+        .to_string()
+}
+fn ver(a: &Value) -> String {
+    let t = if a["tag"].is_null() || sv(&a["tag"]).is_empty() {
+        "0"
+    } else {
+        sv(&a["tag"])
+    };
+    rxj(r"^v", true).replace(t, "").to_string()
+}
+fn owner(a: &Value) -> String {
+    sv(&a["repo"]).split('/').next().unwrap_or("").to_string()
+}
+fn pick(a: &Value, re: &str) -> Option<Value> {
+    let r = rxj(re, true);
+    let skip = rxj(r"\.(sig|sigstore\.json)$|SHA256SUMS|PECETE", true);
+    a["assets"]
+        .as_array()?
+        .iter()
+        .find(|x| {
+            let n = sv(&x["name"]);
+            r.is_match(n).unwrap_or(false) && !skip.is_match(n).unwrap_or(false)
+        })
+        .cloned()
+}
+fn sum(a: &Value, f: &Value) -> String {
+    sv(&a["sums"][sv(&f["name"])]).to_string()
+}
+fn pretty(v: &Value) -> String {
+    format!("{}\n", serde_json::to_string_pretty(v).unwrap())
+}
+fn orx<'a>(a: &'a str, b: &'a str) -> &'a str {
+    if a.is_empty() { b } else { a }
+}
+fn homepage(a: &Value) -> String {
+    orx(
+        sv(&a["homepage"]),
+        &format!("https://github.com/{}", sv(&a["repo"])),
+    )
+    .to_string()
+}
+fn license(a: &Value) -> String {
+    orx(sv(&a["license"]), "Apache-2.0").to_string()
+}
+fn trunc(s: &str, n: usize) -> String {
+    s.chars().take(n).collect()
+}
 
-pub fn channels() -> Value { json!([
-    {"id": "obtainium", "name": "Obtainium (Android, direct din GitHub)", "kinds": ["android"], "needs": "un APK în versiune"},
-    {"id": "scoop", "name": "Scoop (Windows)", "kinds": ["rust", "node", "other"], "needs": "un .exe, .msi sau .zip pentru Windows în versiune"},
-    {"id": "homebrew", "name": "Homebrew Cask (macOS)", "kinds": ["rust", "node", "other"], "needs": "un .dmg sau .zip pentru macOS în versiune"},
-    {"id": "aur", "name": "AUR (Arch Linux)", "kinds": ["rust", "node", "other"], "needs": "un .tar.gz sau AppImage pentru Linux în versiune"},
-    {"id": "altstore", "name": "Sursă AltStore / SideStore (iOS)", "kinds": ["ios"], "needs": "un .ipa în versiune"},
-    {"id": "fdroid-repo", "name": "Depozit F-Droid propriu (GitHub Pages)", "kinds": ["android"], "needs": "APK-uri în versiuni și cheie de depozit"},
-    {"id": "mirror", "name": "Oglindă a codului (Codeberg / GitLab)", "kinds": ["*"], "needs": "un cont și un jeton de acces la oglindă"},
-    {"id": "site", "name": "Pagină proprie de descărcări", "kinds": ["*"], "needs": "o versiune publicată (pasul 9)"},
-    {"id": "github", "name": "Versiuni GitHub semnate (PECETE)", "kinds": ["*"], "needs": "semnarea instalată (pasul 3)"},
-]) }
+pub fn channels() -> Value {
+    json!([
+        {"id": "obtainium", "name": "Obtainium (Android, direct din GitHub)", "kinds": ["android"], "needs": "un APK în versiune"},
+        {"id": "scoop", "name": "Scoop (Windows)", "kinds": ["rust", "node", "other"], "needs": "un .exe, .msi sau .zip pentru Windows în versiune"},
+        {"id": "homebrew", "name": "Homebrew Cask (macOS)", "kinds": ["rust", "node", "other"], "needs": "un .dmg sau .zip pentru macOS în versiune"},
+        {"id": "aur", "name": "AUR (Arch Linux)", "kinds": ["rust", "node", "other"], "needs": "un .tar.gz sau AppImage pentru Linux în versiune"},
+        {"id": "altstore", "name": "Sursă AltStore / SideStore (iOS)", "kinds": ["ios"], "needs": "un .ipa în versiune"},
+        {"id": "fdroid-repo", "name": "Depozit F-Droid propriu (GitHub Pages)", "kinds": ["android"], "needs": "APK-uri în versiuni și cheie de depozit"},
+        {"id": "mirror", "name": "Oglindă a codului (Codeberg / GitLab)", "kinds": ["*"], "needs": "un cont și un jeton de acces la oglindă"},
+        {"id": "site", "name": "Pagină proprie de descărcări", "kinds": ["*"], "needs": "o versiune publicată (pasul 9)"},
+        {"id": "github", "name": "Versiuni GitHub semnate (PECETE)", "kinds": ["*"], "needs": "semnarea instalată (pasul 3)"},
+    ])
+}
 
 pub fn scoop(a: &Value) -> Option<Value> {
-    let f = pick(a, r"(win|windows|x64|amd64)[^/]*\.(zip|exe|msi)$|\.(exe|msi)$").or_else(|| pick(a, r"\.zip$"))?;
-    let v = ver(a); let tag = sv(&a["tag"]);
-    let url = sv(&f["url"]).replacen(tag, "$version", 1).replacen(&v, "$version", 1);
+    let f = pick(
+        a,
+        r"(win|windows|x64|amd64)[^/]*\.(zip|exe|msi)$|\.(exe|msi)$",
+    )
+    .or_else(|| pick(a, r"\.zip$"))?;
+    let v = ver(a);
+    let tag = sv(&a["tag"]);
+    let url = sv(&f["url"])
+        .replacen(tag, "$version", 1)
+        .replacen(&v, "$version", 1);
     let mut m = json!({"version": v, "description": trunc(orx(sv(&a["desc"]), &name_of(a)), 200), "homepage": homepage(a), "license": license(a),
         "architecture": {"64bit": {"url": f["url"], "hash": sum(a, &f)}}, "checkver": "github", "autoupdate": {"architecture": {"64bit": {"url": url}}}});
-    if rxj(r"\.exe$", true).is_match(sv(&f["name"])).unwrap_or(false) { m["bin"] = f["name"].clone(); }
-    Some(json!({"file": format!("bucket/{}.json", slug(a)), "content": pretty(&m), "missingHash": sum(a, &f).is_empty()}))
+    if rxj(r"\.exe$", true)
+        .is_match(sv(&f["name"]))
+        .unwrap_or(false)
+    {
+        m["bin"] = f["name"].clone();
+    }
+    Some(
+        json!({"file": format!("bucket/{}.json", slug(a)), "content": pretty(&m), "missingHash": sum(a, &f).is_empty()}),
+    )
 }
 pub fn homebrew(a: &Value) -> Option<Value> {
-    let f = pick(a, r"(mac|darwin|osx|universal)[^/]*\.(dmg|zip)$|\.dmg$")?; let n = name_of(a); let v = ver(a);
-    let sha = sum(a, &f); let desc = trunc(&orx(sv(&a["desc"]), &n).replace('"', "'"), 120);
-    let content = format!("cask \"{}\" do\n  version \"{v}\"\n  sha256 \"{}\"\n\n  url \"{}\"\n  name \"{n}\"\n  desc \"{desc}\"\n  homepage \"{}\"\n\n  app \"{n}.app\"\nend\n",
-        slug(a), if sha.is_empty() { "COMPLETEAZA_SHA256" } else { &sha }, sv(&f["url"]).replacen(&v, "#{version}", 1), homepage(a));
-    Some(json!({"file": format!("Casks/{}.rb", slug(a)), "missingHash": sha.is_empty(), "warn": "Numele pachetului .app este presupus; corectează linia „app”.", "content": content}))
+    let f = pick(a, r"(mac|darwin|osx|universal)[^/]*\.(dmg|zip)$|\.dmg$")?;
+    let n = name_of(a);
+    let v = ver(a);
+    let sha = sum(a, &f);
+    let desc = trunc(&orx(sv(&a["desc"]), &n).replace('"', "'"), 120);
+    let content = format!(
+        "cask \"{}\" do\n  version \"{v}\"\n  sha256 \"{}\"\n\n  url \"{}\"\n  name \"{n}\"\n  desc \"{desc}\"\n  homepage \"{}\"\n\n  app \"{n}.app\"\nend\n",
+        slug(a),
+        if sha.is_empty() {
+            "COMPLETEAZA_SHA256"
+        } else {
+            &sha
+        },
+        sv(&f["url"]).replacen(&v, "#{version}", 1),
+        homepage(a)
+    );
+    Some(
+        json!({"file": format!("Casks/{}.rb", slug(a)), "missingHash": sha.is_empty(), "warn": "Numele pachetului .app este presupus; corectează linia „app”.", "content": content}),
+    )
 }
 pub fn aur(a: &Value) -> Option<Value> {
-    let f = pick(a, r"(linux|x86_64|amd64)[^/]*\.(tar\.gz|tgz|appimage)$|\.appimage$")?; let n = slug(a); let v = ver(a);
-    let is_app = rxj(r"appimage$", true).is_match(sv(&f["name"])).unwrap_or(false); let sha = sum(a, &f);
-    let install = if is_app { format!("  install -Dm755 \"$srcdir/{}\" \"$pkgdir/usr/bin/{n}\"", sv(&f["name"])) } else { format!("  install -Dm755 \"$srcdir/{n}\" \"$pkgdir/usr/bin/{n}\"") };
-    let content = format!("# Maintainer: {}\npkgname={n}-bin\npkgver={}\npkgrel=1\npkgdesc=\"{}\"\narch=('x86_64')\nurl=\"{}\"\nlicense=('{}')\nprovides=('{n}')\nconflicts=('{n}')\nsource=(\"{}\")\nsha256sums=('{}')\n\npackage() {{\n{install}\n}}\n",
-        owner(a), v.replace('-', "_"), trunc(&orx(sv(&a["desc"]), &name_of(a)).replace('"', "'"), 100), homepage(a), license(a), sv(&f["url"]).replacen(&v, "${pkgver}", 1), if sha.is_empty() { "SKIP" } else { &sha });
-    Some(json!({"file": format!("{n}-bin/PKGBUILD"), "missingHash": sha.is_empty(), "content": content, "warn": if is_app { "" } else { "Verifică numele executabilului din arhivă în funcția package()." }}))
+    let f = pick(
+        a,
+        r"(linux|x86_64|amd64)[^/]*\.(tar\.gz|tgz|appimage)$|\.appimage$",
+    )?;
+    let n = slug(a);
+    let v = ver(a);
+    let is_app = rxj(r"appimage$", true)
+        .is_match(sv(&f["name"]))
+        .unwrap_or(false);
+    let sha = sum(a, &f);
+    let install = if is_app {
+        format!(
+            "  install -Dm755 \"$srcdir/{}\" \"$pkgdir/usr/bin/{n}\"",
+            sv(&f["name"])
+        )
+    } else {
+        format!("  install -Dm755 \"$srcdir/{n}\" \"$pkgdir/usr/bin/{n}\"")
+    };
+    let content = format!(
+        "# Maintainer: {}\npkgname={n}-bin\npkgver={}\npkgrel=1\npkgdesc=\"{}\"\narch=('x86_64')\nurl=\"{}\"\nlicense=('{}')\nprovides=('{n}')\nconflicts=('{n}')\nsource=(\"{}\")\nsha256sums=('{}')\n\npackage() {{\n{install}\n}}\n",
+        owner(a),
+        v.replace('-', "_"),
+        trunc(&orx(sv(&a["desc"]), &name_of(a)).replace('"', "'"), 100),
+        homepage(a),
+        license(a),
+        sv(&f["url"]).replacen(&v, "${pkgver}", 1),
+        if sha.is_empty() { "SKIP" } else { &sha }
+    );
+    Some(
+        json!({"file": format!("{n}-bin/PKGBUILD"), "missingHash": sha.is_empty(), "content": content, "warn": if is_app { "" } else { "Verifică numele executabilului din arhivă în funcția package()." }}),
+    )
 }
 pub fn obtainium(apps: &[Value]) -> Value {
     let list: Vec<Value> = apps.iter().filter(|a| pick(a, r"\.apk$").is_some()).map(|a| {

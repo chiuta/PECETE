@@ -26,4 +26,10 @@ pub fn publish_template(name: &str) -> Option<&'static str> {
 }
 pub const STATUS_YML: &str = include_str!("../../templates/pecete-status.yml");
 pub const STATUS_MJS: &str = include_str!("../../status.mjs");
-pub fn channel_template(name: &str) -> Option<&'static str> { Some(match name { "mirror" => include_str!("../../templates/channels/mirror.yml"), "fdroid-repo" => include_str!("../../templates/channels/fdroid-repo.yml"), _ => return None }) }
+pub fn channel_template(name: &str) -> Option<&'static str> {
+    Some(match name {
+        "mirror" => include_str!("../../templates/channels/mirror.yml"),
+        "fdroid-repo" => include_str!("../../templates/channels/fdroid-repo.yml"),
+        _ => return None,
+    })
+}

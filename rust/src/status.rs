@@ -8,53 +8,295 @@ use crate::rollout::Rollout;
 use crate::util::*;
 use rsa::pkcs8::DecodePrivateKey as _;
 use rsa::signature::{SignatureEncoding, Signer};
-use serde_json::{json, Map, Value};
+use serde_json::{Map, Value, json};
 
-fn sv(v: &Value) -> &str { v.as_str().unwrap_or("") }
-pub fn enc(s: &str) -> String { s.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect() }
-fn r(state: &str, raw: impl ToString, note: &str) -> Value { json!({"state": state, "raw": raw.to_string(), "note": note}) }
-fn u(note: &str) -> Value { r("unknown", "", note) }
-fn raw_of(v: &Value) -> String { match v { Value::Null => String::new(), Value::String(s) => s.clone(), o => o.to_string() } }
-struct J { status: u16, j: Value }
-fn jget(url: &str, h: &[(&str, &str)]) -> Result<J, String> { let x = net::get(url, h, 20, true)?; Ok(J { status: x.status, j: serde_json::from_str(&x.text).unwrap_or(Value::Null) }) }
-fn jsend(m: &str, url: &str, h: &[(&str, &str)], body: &str) -> Result<J, String> { let x = net::send(m, url, h, body, 20)?; Ok(J { status: x.status, j: serde_json::from_str(&x.text).unwrap_or(Value::Null) }) }
+fn sv(v: &Value) -> &str {
+    v.as_str().unwrap_or("")
+}
+pub fn enc(s: &str) -> String {
+    s.bytes()
+        .map(|b| {
+            if b.is_ascii_alphanumeric() || b"-_.!~*'()".contains(&b) {
+                (b as char).to_string()
+            } else {
+                format!("%{b:02X}")
+            }
+        })
+        .collect()
+}
+fn r(state: &str, raw: impl ToString, note: &str) -> Value {
+    json!({"state": state, "raw": raw.to_string(), "note": note})
+}
+fn u(note: &str) -> Value {
+    r("unknown", "", note)
+}
+fn raw_of(v: &Value) -> String {
+    match v {
+        Value::Null => String::new(),
+        Value::String(s) => s.clone(),
+        o => o.to_string(),
+    }
+}
+struct J {
+    status: u16,
+    j: Value,
+}
+fn jget(url: &str, h: &[(&str, &str)]) -> Result<J, String> {
+    let x = net::get(url, h, 20, true)?;
+    Ok(J {
+        status: x.status,
+        j: serde_json::from_str(&x.text).unwrap_or(Value::Null),
+    })
+}
+fn jsend(m: &str, url: &str, h: &[(&str, &str)], body: &str) -> Result<J, String> {
+    let x = net::send(m, url, h, body, 20)?;
+    Ok(J {
+        status: x.status,
+        j: serde_json::from_str(&x.text).unwrap_or(Value::Null),
+    })
+}
 
-pub fn apple_state(s: &str) -> Option<&'static str> { Some(match s {
-    "READY_FOR_SALE" | "READY_FOR_DISTRIBUTION" | "ACCEPTED" | "PENDING_APPLE_RELEASE" | "PENDING_DEVELOPER_RELEASE" | "PREORDER_READY_FOR_SALE" => "live",
-    "REJECTED" | "METADATA_REJECTED" | "INVALID_BINARY" => "rejected",
-    "WAITING_FOR_REVIEW" | "IN_REVIEW" | "READY_FOR_REVIEW" | "PROCESSING_FOR_APP_STORE" | "PROCESSING_FOR_DISTRIBUTION" | "WAITING_FOR_EXPORT_COMPLIANCE" => "in_review", _ => return None }) }
-pub fn ms_state(s: &str) -> Option<&'static str> { Some(match s {
-    "Published" | "Release" => "live", "CertificationFailed" | "ReleaseFailed" | "CommitFailed" | "PublishFailed" => "rejected",
-    "Certification" | "PendingCertification" | "PendingPublication" | "Publishing" | "PendingRelease" | "PendingCommit" | "CommitStarted" => "in_review", _ => return None }) }
+pub fn apple_state(s: &str) -> Option<&'static str> {
+    Some(match s {
+        "READY_FOR_SALE"
+        | "READY_FOR_DISTRIBUTION"
+        | "ACCEPTED"
+        | "PENDING_APPLE_RELEASE"
+        | "PENDING_DEVELOPER_RELEASE"
+        | "PREORDER_READY_FOR_SALE" => "live",
+        "REJECTED" | "METADATA_REJECTED" | "INVALID_BINARY" => "rejected",
+        "WAITING_FOR_REVIEW"
+        | "IN_REVIEW"
+        | "READY_FOR_REVIEW"
+        | "PROCESSING_FOR_APP_STORE"
+        | "PROCESSING_FOR_DISTRIBUTION"
+        | "WAITING_FOR_EXPORT_COMPLIANCE" => "in_review",
+        _ => return None,
+    })
+}
+pub fn ms_state(s: &str) -> Option<&'static str> {
+    Some(match s {
+        "Published" | "Release" => "live",
+        "CertificationFailed" | "ReleaseFailed" | "CommitFailed" | "PublishFailed" => "rejected",
+        "Certification"
+        | "PendingCertification"
+        | "PendingPublication"
+        | "Publishing"
+        | "PendingRelease"
+        | "PendingCommit"
+        | "CommitStarted" => "in_review",
+        _ => return None,
+    })
+}
 
-fn base<'a>(b: &'a Value, k: &str, d: &'a str) -> &'a str { b[k].as_str().filter(|s| !s.is_empty()).unwrap_or(d) }
+fn base<'a>(b: &'a Value, k: &str, d: &'a str) -> &'a str {
+    b[k].as_str().filter(|s| !s.is_empty()).unwrap_or(d)
+}
 
 /* ---------- verificări publice ---------- */
 fn public(store: &str, id: &str, b: &Value) -> Option<Result<Value, String>> {
-    Some((|| -> Result<Value, String> { Ok(match store {
-        "appstore" => { let j = jget(&format!("{}/lookup?bundleId={}", base(b, "apple", "https://itunes.apple.com"), enc(id)), &[])?.j; if j["resultCount"].as_u64().unwrap_or(0) > 0 { r("live", raw_of(&j["results"][0]["version"]), "găsit în App Store") } else { u("nu apare (încă) în App Store") } }
-        "play" => { let x = net::get(&format!("{}/store/apps/details?id={}&hl=en", base(b, "play", "https://play.google.com"), enc(id)), &[], 20, false)?; if x.status == 200 { r("live", 200, "pagina din Google Play există") } else { u(&format!("Google Play răspunde {}", x.status)) } }
-        "fdroid" => { let x = jget(&format!("{}/api/v1/packages/{}", base(b, "fdroid", "https://f-droid.org"), enc(id)), &[])?; if x.status == 200 && x.j["packageName"].as_str().map(|s| !s.is_empty()).unwrap_or(false) { r("live", raw_of(if x.j["suggestedVersionName"].as_str().map(|s| !s.is_empty()).unwrap_or(false) { &x.j["suggestedVersionName"] } else { &x.j["suggestedVersionCode"] }), "în F-Droid") } else { u("nu este (încă) în F-Droid") } }
-        "izzy" => { let x = jget(&format!("{}/fdroid/api/v1/packages/{}", base(b, "izzy", "https://apt.izzysoft.de"), enc(id)), &[])?; if x.status == 200 && x.j["packageName"].as_str().map(|s| !s.is_empty()).unwrap_or(false) { r("live", raw_of(if x.j["suggestedVersionName"].as_str().map(|s| !s.is_empty()).unwrap_or(false) { &x.j["suggestedVersionName"] } else { &x.j["suggestedVersionCode"] }), "în IzzyOnDroid") } else { u("nu este (încă) în IzzyOnDroid") } }
-        "snap" => { let x = jget(&format!("{}/v2/snaps/info/{}?fields=version", base(b, "snap", "https://api.snapcraft.io"), enc(id)), &[("Snap-Device-Series", "16")])?; if x.status == 200 && !x.j["snap"].is_null() && x.j["snap"] != json!(false) { r("live", raw_of(&x.j["channel-map"][0]["version"]), "în Snap Store") } else { u("nu este (încă) în Snap Store") } }
-        "extensions" => { let x = jget(&format!("{}/api/v5/addons/addon/{}/", base(b, "amo", "https://addons.mozilla.org"), enc(id)), &[])?; if x.status == 200 && x.j["slug"].as_str().map(|s| !s.is_empty()).unwrap_or(false) { r("live", raw_of(&x.j["current_version"]["version"]), "în Firefox Add-ons") } else { u("nu este (încă) în Firefox Add-ons") } }
-        "msstore" => { let x = net::get(&format!("{}/detail/{}", base(b, "msstore", "https://apps.microsoft.com"), enc(id)), &[], 20, false)?; if x.status == 200 { r("live", 200, "pagina din Microsoft Store există") } else { u(&format!("Microsoft Store răspunde {}", x.status)) } }
-        _ => return Err("__none".into()) }) })()).filter(|x| !matches!(x, Err(e) if e == "__none"))
+    Some((|| -> Result<Value, String> {
+        Ok(match store {
+            "appstore" => {
+                let j = jget(
+                    &format!(
+                        "{}/lookup?bundleId={}",
+                        base(b, "apple", "https://itunes.apple.com"),
+                        enc(id)
+                    ),
+                    &[],
+                )?
+                .j;
+                if j["resultCount"].as_u64().unwrap_or(0) > 0 {
+                    r(
+                        "live",
+                        raw_of(&j["results"][0]["version"]),
+                        "găsit în App Store",
+                    )
+                } else {
+                    u("nu apare (încă) în App Store")
+                }
+            }
+            "play" => {
+                let x = net::get(
+                    &format!(
+                        "{}/store/apps/details?id={}&hl=en",
+                        base(b, "play", "https://play.google.com"),
+                        enc(id)
+                    ),
+                    &[],
+                    20,
+                    false,
+                )?;
+                if x.status == 200 {
+                    r("live", 200, "pagina din Google Play există")
+                } else {
+                    u(&format!("Google Play răspunde {}", x.status))
+                }
+            }
+            "fdroid" => {
+                let x = jget(
+                    &format!(
+                        "{}/api/v1/packages/{}",
+                        base(b, "fdroid", "https://f-droid.org"),
+                        enc(id)
+                    ),
+                    &[],
+                )?;
+                if x.status == 200
+                    && x.j["packageName"]
+                        .as_str()
+                        .map(|s| !s.is_empty())
+                        .unwrap_or(false)
+                {
+                    r(
+                        "live",
+                        raw_of(
+                            if x.j["suggestedVersionName"]
+                                .as_str()
+                                .map(|s| !s.is_empty())
+                                .unwrap_or(false)
+                            {
+                                &x.j["suggestedVersionName"]
+                            } else {
+                                &x.j["suggestedVersionCode"]
+                            },
+                        ),
+                        "în F-Droid",
+                    )
+                } else {
+                    u("nu este (încă) în F-Droid")
+                }
+            }
+            "izzy" => {
+                let x = jget(
+                    &format!(
+                        "{}/fdroid/api/v1/packages/{}",
+                        base(b, "izzy", "https://apt.izzysoft.de"),
+                        enc(id)
+                    ),
+                    &[],
+                )?;
+                if x.status == 200
+                    && x.j["packageName"]
+                        .as_str()
+                        .map(|s| !s.is_empty())
+                        .unwrap_or(false)
+                {
+                    r(
+                        "live",
+                        raw_of(
+                            if x.j["suggestedVersionName"]
+                                .as_str()
+                                .map(|s| !s.is_empty())
+                                .unwrap_or(false)
+                            {
+                                &x.j["suggestedVersionName"]
+                            } else {
+                                &x.j["suggestedVersionCode"]
+                            },
+                        ),
+                        "în IzzyOnDroid",
+                    )
+                } else {
+                    u("nu este (încă) în IzzyOnDroid")
+                }
+            }
+            "snap" => {
+                let x = jget(
+                    &format!(
+                        "{}/v2/snaps/info/{}?fields=version",
+                        base(b, "snap", "https://api.snapcraft.io"),
+                        enc(id)
+                    ),
+                    &[("Snap-Device-Series", "16")],
+                )?;
+                if x.status == 200 && !x.j["snap"].is_null() && x.j["snap"] != json!(false) {
+                    r(
+                        "live",
+                        raw_of(&x.j["channel-map"][0]["version"]),
+                        "în Snap Store",
+                    )
+                } else {
+                    u("nu este (încă) în Snap Store")
+                }
+            }
+            "extensions" => {
+                let x = jget(
+                    &format!(
+                        "{}/api/v5/addons/addon/{}/",
+                        base(b, "amo", "https://addons.mozilla.org"),
+                        enc(id)
+                    ),
+                    &[],
+                )?;
+                if x.status == 200 && x.j["slug"].as_str().map(|s| !s.is_empty()).unwrap_or(false) {
+                    r(
+                        "live",
+                        raw_of(&x.j["current_version"]["version"]),
+                        "în Firefox Add-ons",
+                    )
+                } else {
+                    u("nu este (încă) în Firefox Add-ons")
+                }
+            }
+            "msstore" => {
+                let x = net::get(
+                    &format!(
+                        "{}/detail/{}",
+                        base(b, "msstore", "https://apps.microsoft.com"),
+                        enc(id)
+                    ),
+                    &[],
+                    20,
+                    false,
+                )?;
+                if x.status == 200 {
+                    r("live", 200, "pagina din Microsoft Store există")
+                } else {
+                    u(&format!("Microsoft Store răspunde {}", x.status))
+                }
+            }
+            _ => return Err("__none".into()),
+        })
+    })())
+    .filter(|x| !matches!(x, Err(e) if e == "__none"))
 }
 
 /* ---------- JWT ---------- */
 fn jwt_es256(header: &Value, payload: &Value, pem: &str) -> Result<String, String> {
-    let data = format!("{}.{}", b64url(header.to_string().as_bytes()), b64url(payload.to_string().as_bytes()));
-    let key = p256::ecdsa::SigningKey::from_pkcs8_pem(pem).map_err(|e| format!("cheie .p8 invalidă: {e}"))?;
-    let sig: p256::ecdsa::Signature = key.sign(data.as_bytes()); Ok(format!("{data}.{}", b64url(&sig.to_bytes())))
+    let data = format!(
+        "{}.{}",
+        b64url(header.to_string().as_bytes()),
+        b64url(payload.to_string().as_bytes())
+    );
+    let key = p256::ecdsa::SigningKey::from_pkcs8_pem(pem)
+        .map_err(|e| format!("cheie .p8 invalidă: {e}"))?;
+    let sig: p256::ecdsa::Signature = key.sign(data.as_bytes());
+    Ok(format!("{data}.{}", b64url(&sig.to_bytes())))
 }
 fn jwt_rs256(header: &Value, payload: &Value, pem: &str) -> Result<String, String> {
-    let data = format!("{}.{}", b64url(header.to_string().as_bytes()), b64url(payload.to_string().as_bytes()));
-    let key = rsa::PrivateKey::from_pkcs8_pem(pem).map_err(|e| format!("cheie RSA invalidă: {e}"))?;
-    let sk = rsa::pkcs1v15::SigningKey::<rsa::sha2::Sha256>::new(key); let sig = sk.sign(data.as_bytes()); Ok(format!("{data}.{}", b64url(&sig.to_bytes())))
+    let data = format!(
+        "{}.{}",
+        b64url(header.to_string().as_bytes()),
+        b64url(payload.to_string().as_bytes())
+    );
+    let key =
+        rsa::PrivateKey::from_pkcs8_pem(pem).map_err(|e| format!("cheie RSA invalidă: {e}"))?;
+    let sk = rsa::pkcs1v15::SigningKey::<rsa::sha2::Sha256>::new(key);
+    let sig = sk.sign(data.as_bytes());
+    Ok(format!("{data}.{}", b64url(&sig.to_bytes())))
 }
-fn env_s<'a>(env: &'a Value, k: &str) -> &'a str { env[k].as_str().unwrap_or("") }
-fn form(pairs: &[(&str, &str)]) -> String { pairs.iter().map(|(k, v)| format!("{k}={}", enc(v))).collect::<Vec<_>>().join("&") }
+fn env_s<'a>(env: &'a Value, k: &str) -> &'a str {
+    env[k].as_str().unwrap_or("")
+}
+fn form(pairs: &[(&str, &str)]) -> String {
+    pairs
+        .iter()
+        .map(|(k, v)| format!("{k}={}", enc(v)))
+        .collect::<Vec<_>>()
+        .join("&")
+}
 
 /* ---------- verificări cu credențiale ---------- */
 fn private(store: &str, id: &str, b: &Value, env: &Value) -> Option<Result<Value, String>> {
@@ -110,14 +352,45 @@ fn private(store: &str, id: &str, b: &Value, env: &Value) -> Option<Result<Value
 pub fn check_all(ids: &Value, mode: &str, env: &Value, bases: &Value) -> Value {
     let mut out = Map::new();
     for (store, id) in ids.as_object().cloned().unwrap_or_default() {
-        let id = match &id { Value::String(s) => s.clone(), Value::Null => continue, o => o.to_string() }; if id.is_empty() { continue; }
-        let mut tries: Vec<(&str, Option<Result<Value, String>>)> = vec![];
-        if mode != "private" { if let Some(x) = public(&store, &id, bases) { tries.push(("public", Some(x))); } }
-        if mode != "public" { if let Some(x) = private(&store, &id, bases, env) { tries.push(("private", Some(x))); } }
-        for (src, res) in tries {
-            let mut v = match res.unwrap() { Ok(v) => v, Err(e) => u(&format!("eroare: {}", e.chars().take(120).collect::<String>())) }; let done = v["state"] != "unknown"; v["source"] = json!(src); out.insert(store.clone(), v); if done { break; }
+        let id = match &id {
+            Value::String(s) => s.clone(),
+            Value::Null => continue,
+            o => o.to_string(),
+        };
+        if id.is_empty() {
+            continue;
         }
-        if !out.contains_key(&store) { let mut v = u("magazin fără citire automată"); v["source"] = json!("none"); out.insert(store.clone(), v); }
+        let mut tries: Vec<(&str, Option<Result<Value, String>>)> = vec![];
+        if mode != "private" {
+            if let Some(x) = public(&store, &id, bases) {
+                tries.push(("public", Some(x)));
+            }
+        }
+        if mode != "public" {
+            if let Some(x) = private(&store, &id, bases, env) {
+                tries.push(("private", Some(x)));
+            }
+        }
+        for (src, res) in tries {
+            let mut v = match res.unwrap() {
+                Ok(v) => v,
+                Err(e) => u(&format!(
+                    "eroare: {}",
+                    e.chars().take(120).collect::<String>()
+                )),
+            };
+            let done = v["state"] != "unknown";
+            v["source"] = json!(src);
+            out.insert(store.clone(), v);
+            if done {
+                break;
+            }
+        }
+        if !out.contains_key(&store) {
+            let mut v = u("magazin fără citire automată");
+            v["source"] = json!("none");
+            out.insert(store.clone(), v);
+        }
     }
     Value::Object(out)
 }
@@ -125,12 +398,34 @@ pub fn check_all(ids: &Value, mode: &str, env: &Value, bases: &Value) -> Value {
 pub fn apply_to_rollout(ro: &mut Rollout, repo: &str, results: &Value, now: i64) -> Vec<Value> {
     let mut changed = vec![];
     for (store, rs) in results.as_object().cloned().unwrap_or_default() {
-        let it = ro.s["items"].as_object().and_then(|m| m.values().find(|i| sv(&i["repo"]).to_lowercase() == repo.to_lowercase() && sv(&i["store"]) == store).cloned());
-        let Some(it) = it else { continue }; let st = sv(&it["status"]); if st != "submitted" && st != "in_review" { continue; }
-        let s = sv(&rs["state"]); if s == "unknown" || s == st || (s == "in_review" && st == "in_review") { continue; }
-        let raw = if sv(&rs["raw"]).is_empty() { sv(&rs["note"]) } else { sv(&rs["raw"]) };
-        let note: String = format!("citit automat ({}): {raw}", sv(&rs["source"])).chars().take(200).collect();
-        if ro.record(sv(&it["repo"]), &store, s, &note, now).is_ok() { changed.push(json!({"store": store, "to": s})); }
+        let it = ro.s["items"].as_object().and_then(|m| {
+            m.values()
+                .find(|i| {
+                    sv(&i["repo"]).to_lowercase() == repo.to_lowercase() && sv(&i["store"]) == store
+                })
+                .cloned()
+        });
+        let Some(it) = it else { continue };
+        let st = sv(&it["status"]);
+        if st != "submitted" && st != "in_review" {
+            continue;
+        }
+        let s = sv(&rs["state"]);
+        if s == "unknown" || s == st || (s == "in_review" && st == "in_review") {
+            continue;
+        }
+        let raw = if sv(&rs["raw"]).is_empty() {
+            sv(&rs["note"])
+        } else {
+            sv(&rs["raw"])
+        };
+        let note: String = format!("citit automat ({}): {raw}", sv(&rs["source"]))
+            .chars()
+            .take(200)
+            .collect();
+        if ro.record(sv(&it["repo"]), &store, s, &note, now).is_ok() {
+            changed.push(json!({"store": store, "to": s}));
+        }
     }
     changed
 }

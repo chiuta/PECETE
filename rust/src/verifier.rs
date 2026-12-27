@@ -2,7 +2,9 @@
 //! Pagină HTML unică, offline, pentru verificarea semnăturii PECETE direct în browser.
 //! Fără rețea: CSP `default-src 'none'`, fără fetch/XMLHttpRequest/adrese externe.
 
-pub fn verifier_html() -> String { PAGE.to_string() }
+pub fn verifier_html() -> String {
+    PAGE.to_string()
+}
 
 const PAGE: &str = r##"<!DOCTYPE html>
 <html lang="ro">
